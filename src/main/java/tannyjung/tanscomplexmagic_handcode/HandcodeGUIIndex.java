@@ -5,6 +5,9 @@ import tannyjung.tanscomplexmagic_core.game.screen.GUIManager;
 public class HandcodeGUIIndex {
 
     public static GUIManager.Index book_home = new GUIManager.Index("book", "Home");
+    public static GUIManager.Index book_introduction = new GUIManager.Index("book", "Introduction");
+    public static GUIManager.Index book_getting_started1 = new GUIManager.Index("book", "Getting Started 1");
+    public static GUIManager.Index book_getting_started2 = new GUIManager.Index("book", "Getting Started 2");
     public static GUIManager.Index book_text_display = new GUIManager.Index("book", "Text Display");
     public static GUIManager.Index book_ally_list = new GUIManager.Index("book", "Ally List");
 

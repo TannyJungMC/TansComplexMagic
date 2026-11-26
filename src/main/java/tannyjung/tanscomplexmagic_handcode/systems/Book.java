@@ -93,6 +93,14 @@ public class Book {
         }
 
         vec3 = vec3.add(0.5, 1.5, 0.5);
+
+        if (level_server.getBlockState(BlockPos.containing(vec3)).canBeReplaced() == false) {
+
+            whenRightClick(level_server, player_server);
+            return;
+
+        }
+
         Fly.place(level_server, player_server, vec3);
 
     }
@@ -311,19 +319,15 @@ public class Book {
 
         private static void place (ServerLevel level_server, ServerPlayer player_server, Vec3 vec3) {
 
-            if (Utils.isUser(player_server) == false) {
+            Entity entity_book = get(level_server, player_server);
+
+            if (entity_book != null) {
 
                 return;
 
             }
 
-            if (level_server.getBlockState(BlockPos.containing(vec3)).canBeReplaced() == false) {
-
-                return;
-
-            }
-
-            Entity entity_book = DisplayManager.summonItem(level_server, vec3, (int) (Math.random() * 360), 0, 1, true, "Flying User Book", Utils.Tag.convertSystem(player_server, new String[]{"flying_user_book"}), "tanscomplexmagic:user_book");
+            entity_book = DisplayManager.summonItem(level_server, vec3, (int) (Math.random() * 360), 0, 1, true, "Flying User Book", Utils.Tag.convertSystem(player_server, new String[]{"flying_user_book"}), "tanscomplexmagic:user_book");
 
             if (entity_book == null) {
 
@@ -352,49 +356,39 @@ public class Book {
             ItemManager.removeFromBody(player_server, TanscomplexmagicModItems.USER_BOOK.asItem());
             ItemManager.removeFromBody(player_server, TanscomplexmagicModItems.USER_BOOK_OPEN.asItem());
             GameUtils.playSound(level_server, player_server.position(), (Math.random() * 0.5) + 0.5, 50, "minecraft:block.bell.use");
-            Entity entity_book = Fly.get(level_server, player_server);
 
             Core.DelayedWork.createBasic(20, () -> {
 
                 BasicSpells.cancel(level_server, player_server);
 
                 GameUtils.spawnParticle(level_server, player_server.position(), 0, 0, 0, 0, 1, "minecraft:flash");
+                GameUtils.playSound(level_server, player_server.position(), (Math.random() * 0.5) + 0.5, 50, "minecraft:entity.illusioner.cast_spell");
                 GameUtils.spawnParticle(level_server, player_server.position().add(0, 1, 0), 1, 1, 1, 0, 10, "minecraft:firework");
                 ItemManager.give(player_server, TanscomplexmagicModItems.USER_BOOK.toStack());
 
-                if (entity_book == null) {
-
-                    return;
-
-                }
-
-                if (level_server.getBlockState(entity_book.blockPosition()).getBlock() != Blocks.LIGHT) {
-
-                    return;
-
-                }
-
-                BlockManager.removeNormal(level_server, entity_book.blockPosition());
-
             });
 
-            if (entity_book == null) {
+            for (Entity entity_book : EntityManager.Population.getEverywhereStatic(level_server, "", "", Utils.Tag.convertSystem(player_server, new String[]{"flying_user_book"}))) {
 
-                return;
+                DisplayManager.setItemID(entity_book, "tanscomplexmagic:user_book");
+                GameUtils.playSound(level_server, entity_book.position(), (Math.random() * 0.5) + 0.5, 50, "minecraft:block.bell.use");
+
+                Core.DelayedWork.createBasic(20, () -> {
+
+                    if (level_server.getBlockState(entity_book.blockPosition()).getBlock() == Blocks.LIGHT) {
+
+                        BlockManager.removeNormal(level_server, entity_book.blockPosition());
+
+                    }
+
+                    GameUtils.spawnParticle(level_server, entity_book.position(), 0, 0, 0, 0, 1, "minecraft:flash");
+                    GameUtils.spawnParticle(level_server, entity_book.position(), 0.25, 0.25, 0.25, 0.01, 10, "minecraft:campfire_signal_smoke");
+                    GameUtils.playSound(level_server, player_server.position(), (Math.random() * 0.5) + 0.5, 50, "minecraft:entity.illusioner.cast_spell");
+                    entity_book.discard();
+
+                });
 
             }
-
-            DisplayManager.setItemID(entity_book, "tanscomplexmagic:user_book");
-            GameUtils.playSound(level_server, entity_book.position(), (Math.random() * 0.5) + 0.5, 50, "minecraft:block.bell.use");
-
-            Core.DelayedWork.createBasic(20, () -> {
-
-                GameUtils.spawnParticle(level_server, entity_book.position(), 0, 0, 0, 0, 1, "minecraft:flash");
-                GameUtils.spawnParticle(level_server, entity_book.position(), 0.25, 0.25, 0.25, 0.01, 10, "minecraft:campfire_signal_smoke");
-                GameUtils.playSound(level_server, player_server.position(), (Math.random() * 0.5) + 0.5, 50, "minecraft:entity.illusioner.cast_spell");
-                entity_book.discard();
-
-            });
 
         }
 
@@ -602,8 +596,8 @@ public class Book {
 
                 {
 
-                    int compassX = (int) NBTManager.Mob.getNumber(player_server, "book", "compassX");
-                    int compassZ = (int) NBTManager.Mob.getNumber(player_server, "book", "compassZ");
+                    int compassX = (int) NBTManager.Mob.getNumber(player_server, "book", "custom_compassX");
+                    int compassZ = (int) NBTManager.Mob.getNumber(player_server, "book", "custom_compassZ");
                     text = "You are " + (int) player_server.position().distanceTo(new Vec3(compassX, player_server.getY(), compassZ)) + " block(s) away from custom compass position";
 
                 }
@@ -791,7 +785,7 @@ public class Book {
 
         public static Vec3 getCustom (Player player) {
 
-            return new Vec3(NBTManager.Mob.getNumber(player, "book", "custom_compassX"), 0, NBTManager.Mob.getNumber(player, "book", "compassZ"));
+            return new Vec3(NBTManager.Mob.getNumber(player, "book", "custom_compassX"), 0, NBTManager.Mob.getNumber(player, "book", "custom_compassZ"));
 
         }
 

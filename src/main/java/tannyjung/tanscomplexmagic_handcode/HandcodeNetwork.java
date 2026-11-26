@@ -30,14 +30,6 @@ public class HandcodeNetwork {
                             {
 
                                 NBTManager.Mob.setLogic(player_server, "main", "is_main_key_active", true, false);
-                                Item item = player_server.getItemBySlot(EquipmentSlot.MAINHAND).getItem();
-
-                                if (item == TanscomplexmagicModItems.USER_BOOK.asItem() || item == TanscomplexmagicModItems.USER_BOOK_OPEN.asItem()) {
-
-                                    return;
-
-                                }
-
                                 Entity entity_book = EntityManager.Population.getEverywhereOneStatic(level_server, "", "", Utils.Tag.convertSystem(player_server, new String[]{"flying_user_book"}));
 
                                 if (entity_book != null) {
@@ -60,10 +52,7 @@ public class HandcodeNetwork {
 
                                 Core.DelayedWork.createBasic(5, () -> {
 
-                                    int spam = (int) NBTManager.Mob.getNumber(player_server, "main", "main_key_spam");
-                                    NBTManager.Mob.setNumber(player_server, "main", "main_key_spam", 0, false);
-
-                                    if (spam == 1) {
+                                    if (NBTManager.Mob.getNumber(player_server, "main", "main_key_spam") == 1) {
 
                                         // Flying Book Stay Follow
                                         {
@@ -112,7 +101,16 @@ public class HandcodeNetwork {
 
                                         }
 
-                                    } else if (spam == 2) {
+                                    }
+
+                                });
+
+                                Core.DelayedWork.createBasic(10, () -> {
+
+                                    int spam = (int) NBTManager.Mob.getNumber(player_server, "main", "main_key_spam");
+                                    NBTManager.Mob.setNumber(player_server, "main", "main_key_spam", 0, false);
+
+                                    if (spam == 2) {
 
                                         Book.Fly.pickup(level_server, player_server);
 

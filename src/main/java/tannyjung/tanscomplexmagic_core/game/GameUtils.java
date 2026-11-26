@@ -64,30 +64,6 @@ public class GameUtils {
 
 	}
 
-	public static String randomChooseVariant (String test) {
-
-		if (test.isEmpty() == false) {
-
-			String[] split = null;
-
-			for (String variant : test.split(" \\| ")) {
-
-				split = variant.split(" / ");
-
-				if (Math.random() < Double.parseDouble(split[0])) {
-
-					return split[1];
-
-				}
-
-			}
-
-		}
-
-		return "";
-
-	}
-
 	public static void sendChatMessage (ServerLevel level_server, String data) {
 
 		String[] split = data.split(" \\| ")[0].split(" / ");

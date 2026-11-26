@@ -425,8 +425,8 @@ public class Spell1 {
                 String[] tag_enemy = new String[]{Utils.Tag.getEnemy(player_server)};
                 targets.put("ally_player", EntityManager.Population.filter(list, "minecraft:player", "", tag_ally));
                 targets.put("ally_non_player", EntityManager.Population.filter(list, "!minecraft:player", "", tag_ally));
-                targets.put("enemy_player", EntityManager.Population.filter(list, "minecraft:player", "", tag_enemy));
-                targets.put("enemy_non_player", EntityManager.Population.filter(list, "!minecraft:player", "", tag_enemy));
+                targets.put("non_ally_player", EntityManager.Population.filter(list, "minecraft:player", "", tag_enemy));
+                targets.put("non_ally_non_player", EntityManager.Population.filter(list, "!minecraft:player", "", tag_enemy));
                 targets.put("mark", EntityManager.Population.filter(list, "", "", new String[]{Utils.Tag.getSystemUser(player_server, "spell1_mark")}));
 
             }
@@ -499,10 +499,10 @@ public class Spell1 {
                             target_all.addAll(targets.get("ally_player"));
                         if (NBTManager.Mob.getLogic(player_server, "spell1", "is_card_target_ally_non_player" + number) == true)
                             target_all.addAll(targets.get("ally_non_player"));
-                        if (NBTManager.Mob.getLogic(player_server, "spell1", "is_card_target_enemy_player" + number) == true)
-                            target_all.addAll(targets.get("enemy_player"));
-                        if (NBTManager.Mob.getLogic(player_server, "spell1", "is_card_target_enemy_non_player" + number) == true)
-                            target_all.addAll(targets.get("enemy_non_player"));
+                        if (NBTManager.Mob.getLogic(player_server, "spell1", "is_card_target_non_ally_player" + number) == true)
+                            target_all.addAll(targets.get("non_ally_player"));
+                        if (NBTManager.Mob.getLogic(player_server, "spell1", "is_card_target_non_ally_non_player" + number) == true)
+                            target_all.addAll(targets.get("non_ally_non_player"));
                         if (NBTManager.Mob.getLogic(player_server, "spell1", "is_card_target_mark" + number) == true)
                             target_all.addAll(targets.get("mark"));
 

@@ -268,17 +268,29 @@ public class BasicSpells {
 
             for (Entity entity_scan : EntityManager.Population.sort(available_targets, entity_book.position(), false, 0)) {
 
-                if (target.equals("Enemy Non-Player") == true) {
+                if (target.equals("Attacker") == true) {
 
-                    if (entity_scan instanceof Enemy == false) {
+                    if (entity_scan instanceof ServerPlayer entity_scan_player_server) {
 
-                        continue;
+                        if (entity_scan_player_server.getLastHurtMob() != player_server) {
+
+                            continue;
+
+                        }
+
+                    } else {
+
+                        if (EntityManager.getTarget(entity_scan) != player_server) {
+
+                            continue;
+
+                        }
 
                     }
 
-                } else if (target.equals("Enemy Player") == true) {
+                } else if (target.equals("Enemy Non-Player") == true) {
 
-                    if (entity_scan instanceof ServerPlayer == false) {
+                    if (entity_scan instanceof Enemy == false) {
 
                         continue;
 
@@ -388,7 +400,7 @@ public class BasicSpells {
                 Vec3 vec3 = null;
                 boolean should_stay_above = false;
 
-                if (level_server.getBlockState(entity_book.blockPosition().below(2)).canBeReplaced() == false) {
+                if (level_server.getBlockState(BlockPos.containing(entity_book.position().add(0, -1.4, 0))).canBeReplaced() == false) {
 
                     vec3 = entity_book.position().add(0, distance_to_book, 0);
                     should_stay_above = true;

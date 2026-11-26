@@ -47,7 +47,17 @@ public class ItemManager {
 
     public static void give (ServerPlayer player_server, ItemStack item) {
 
-        player_server.getInventory().setItem(player_server.getInventory().getFreeSlot(), item);
+        int free = player_server.getInventory().getFreeSlot();
+
+        if (free == -1) {
+
+            spawn(player_server.serverLevel(), player_server.position(), item);
+
+        } else {
+
+            player_server.getInventory().setItem(free, item);
+
+        }
 
     }
 

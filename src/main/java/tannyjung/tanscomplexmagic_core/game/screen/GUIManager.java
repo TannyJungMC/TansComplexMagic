@@ -1,6 +1,10 @@
 package tannyjung.tanscomplexmagic_core.game.screen;
 
 import io.netty.buffer.Unpooled;
+import net.minecraft.Util;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.ConfirmLinkScreen;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
@@ -167,6 +171,24 @@ public class GUIManager {
         }
 
         return Objects.requireNonNullElse(map.get(number), "");
+
+    }
+
+    public static void openScreenURLConfirmation (String url) {
+
+        Screen screen_original = Minecraft.getInstance().screen;
+
+        Minecraft.getInstance().setScreen(new ConfirmLinkScreen(test -> {
+
+            if (test == true) {
+
+                Util.getPlatform().openUri(url);
+
+            }
+
+            Minecraft.getInstance().setScreen(screen_original);
+
+        }, url, true));
 
     }
 
@@ -353,7 +375,6 @@ public class GUIManager {
             for (String scan : NBT.getList(player_server, "gui", "board_entity_" + tag + "_list_uuid")) {
 
                 entity = EntityManager.getByUUID(level_server, scan);
-                entity_name = list_name.get(number);
 
                 if (list_id.get(number).equals("minecraft:player") == true) {
 
@@ -397,12 +418,24 @@ public class GUIManager {
 
                 }
 
+                if (entity == null) {
+
+                    entity_name = list_name.get(number);
+
+                } else {
+
+                    entity_name = entity.getDisplayName().getString();
+                    list_name.set(number, entity_name);
+
+                }
+
                 list.add(entity_name_color + entity_name + entity_status);
                 number = number + 1;
 
             }
 
             NBT.setList(player_server, "gui", "board_entity_" + tag, list);
+            NBT.setList(player_server, "gui", "board_entity_" + tag + "_list_name", list_name);
 
         }
 
@@ -418,7 +451,13 @@ public class GUIManager {
             List<String> list_name = new ArrayList<>();
             String uuid = "";
 
-            for (Entity entity : EntityManager.Population.sort(EntityManager.Population.getAreaAny(player_server.serverLevel(), player_server.position(), radius, target_id, target_name, new String[]{"!" + Core.mod_id_big}), player_server.position(), false, 0)) {
+            for (Entity entity : EntityManager.Population.sort(EntityManager.Population.getAreaOnlyLiving(player_server.serverLevel(), player_server.position(), radius, target_id, target_name, new String[]{}), player_server.position(), false, 0)) {
+
+                if (entity == player_server) {
+
+                    // continue;
+
+                }
 
                 uuid = entity.getStringUUID();
 

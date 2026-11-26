@@ -22,16 +22,92 @@ public class HandcodeGUI {
             generateBackground();
 
             ScreenDrawing.Position.set(ScreenDrawing.Anchor.Type.CENTER, 8 * -22 + 0, 8 * -12 + 0);
-            ScreenDrawing.ComponentWidget.Switch.drawText("main", "is_user", "User?");
+            ScreenDrawing.ComponentOverlay.drawTextBasic(1, "Welcome to Tan's Complex Magic!");
+            ScreenDrawing.Position.addZ(8);
+            ScreenDrawing.ComponentOverlay.drawTextParagraph(160, "   If you have a question, issue, or want to see progress of my mods. You can join my small Discord Community link in my website.");
+            ScreenDrawing.Position.addZ(8);
+            ScreenDrawing.ComponentOverlay.drawTextParagraph(160, "   In short, Tan's Complex Magic is a support magic mod. Add a magic spell book with collection of my support spells. Designed with something like classes and idle game style. The magic requires your time as mana, the more time you spend in the game is the more powerful spells you can use.");
+            ScreenDrawing.Position.addZ(8);
+            ScreenDrawing.ComponentOverlay.drawTextParagraph(160, "   Started developing on around October 2019, because I like some magic spells from Electroblob's Wizardry mod, especially support and summon magic. One day, I tried making my own magic systems using command blocks, then became SKYWIZA command block systems. Migrated to its own mod \"Lantern of the Woodlands\" on around September 2021, and now it is Tan's Complex Magic.");
 
-            ScreenDrawing.ComponentWidget.ButtonNormal.drawText(160, "Get User", () -> {
+            ScreenDrawing.Position.set(ScreenDrawing.Anchor.Type.CENTER, 8 * 2 + 0, 8 * -12 + 0);
+            ScreenDrawing.ComponentOverlay.drawTextBasic(1, "From Creator");
+            ScreenDrawing.Position.addZ(8);
+            ScreenDrawing.ComponentOverlay.drawTextParagraph(160, "   My name is TannyJung, an artist from Thailand. Thank you for playing my mods! I am very happy to see people enjoy my hobby. You can support me by donate on Patreon, or simply by playing and sharing screenshots or videos with them. Your support can keep me motivated to continue developing mods. You can also follow me on socials. Some info about me, my social links, and info of my other projects can be found in my small website.");
+            ScreenDrawing.Position.addZ(8);
+            ScreenDrawing.ComponentOverlay.drawTextParagraph(160, "   Hope you understand and respect in my style. I maybe not a good modder who open for requests and suggestions. I made mods for my feelings first, like artworks. Developed them using IntelliJ and MCreator. I might be a bit heretic, my ways maybe weird and different from the standard. If that makes you dislike me, I am sorry." );
+            ScreenDrawing.Position.set(ScreenDrawing.Anchor.Type.CENTER, 8 * 2 + 0, 8 * 10 + 0);
+
+            ScreenDrawing.ComponentWidget.ButtonNormal.drawText(160, "TannyJung's Website", () -> {
+
+                GUIManager.openScreenURLConfirmation("https://sites.google.com/view/tannyjung");
+
+            });
+
+        });
+
+        GUIManager.register(HandcodeGUIIndex.book_introduction, () -> {
+
+            generateBackground();
+
+            ScreenDrawing.Position.set(ScreenDrawing.Anchor.Type.CENTER, 8 * -12 + 0, 8 * 0 + 0);
+            ScreenDrawing.ComponentOverlay.drawTextCenteredBasic(1.5, "Introduction");
+
+            ScreenDrawing.Position.set(ScreenDrawing.Anchor.Type.CENTER, 8 * 2 + 0, 8 * -12 + 0);
+            ScreenDrawing.ComponentOverlay.drawTextParagraph(160, "   A special book by me");
+            ScreenDrawing.ComponentOverlay.drawTextParagraph(160, "   It is a long story, so here is a summary. When I was adopted by a kind old elf who ran a magic shop in the city, so I got a job there. I started to learn the magic, even I am not a person who can control mana by natural. There are a lot of magic spell books there, these are my favorites.");
+
+        });
+
+        GUIManager.register(HandcodeGUIIndex.book_getting_started1, () -> {
+
+            generateBackground();
+
+            ScreenDrawing.Position.set(ScreenDrawing.Anchor.Type.CENTER, 8 * -12 + 0, 8 * 0 + 0);
+            ScreenDrawing.ComponentOverlay.drawTextCenteredBasic(1.5, "Getting Started");
+
+            ScreenDrawing.Position.set(ScreenDrawing.Anchor.Type.CENTER, 8 * 2 + 0, 8 * -12 + 0);
+            ScreenDrawing.ComponentOverlay.drawTextBasic(1, "User Role");
+            ScreenDrawing.Position.addZ(8);
+            ScreenDrawing.ComponentOverlay.drawTextParagraph(160, "   By using my magic, you will need to get the user role first. Please read these important information before sign up for the role.");
+            ScreenDrawing.Position.addZ(8);
+            ScreenDrawing.ComponentOverlay.drawTextParagraph(160, "   User role is a small magic designed to use with the book. It creates magic connection between you and the book, let you see magic statuses and control the spells using your hands from far distance. User role stores book status and your current progress at your body, so you will not lose them when you get a new book.");
+            ScreenDrawing.Position.addZ(8);
+            ScreenDrawing.ComponentOverlay.drawTextParagraph(160, "   There are also the Laws of Magic you need to know and follow. The laws include magic users, all spell books for sale, and my book as well. They established by the Guardians of the Capital, the main guild of adventurer in our kingdom. To prevent the misuse of magic.");
+
+        });
+
+        GUIManager.register(HandcodeGUIIndex.book_getting_started2, () -> {
+
+            generateBackground();
+
+            ScreenDrawing.Position.set(ScreenDrawing.Anchor.Type.CENTER, 8 * -22 + 0, 8 * -12 + 0);
+            ScreenDrawing.ComponentOverlay.drawTextParagraph(160, "   Here is the Laws of Magic by summary. There are 2 important laws related to the use of my book.");
+            ScreenDrawing.Position.addZ(8);
+            ScreenDrawing.ComponentOverlay.drawTextParagraphBulletedList(160, "Do not use magic to harm people.");
+            ScreenDrawing.ComponentOverlay.drawTextParagraphBulletedList(160, "Do not use magic to destroy the structures");
+            ScreenDrawing.Position.addZ(8);
+            ScreenDrawing.ComponentOverlay.drawTextParagraph(160, "   When cancel ...");
+
+            ScreenDrawing.Position.set(ScreenDrawing.Anchor.Type.CENTER, 8 * -22 + 0, 8 * 10 + 0);
+
+            ScreenDrawing.ComponentWidget.ButtonNormal.drawText(160, "Sign Up", () -> {
 
                 NetworkManager.runServer("gui", "get_user", new CompoundTag());
 
             });
 
-            ScreenDrawing.ComponentOverlay.drawTextParagraph(160, "   A special book by me");
-            ScreenDrawing.ComponentOverlay.drawTextParagraph(160, "   It is a long story, so here is a summary. When I was adopted by a kind old elf who ran a magic shop in the city, so I got a job there. I started to learn the magic, even I am not a person who can control mana by natural. There are a lot of magic spell books there, these are my favorites.");
+            ScreenDrawing.Position.set(ScreenDrawing.Anchor.Type.CENTER, 8 * 2 + 0, 8 * -12 + 0);
+            ScreenDrawing.ComponentOverlay.drawTextBasic(1, "Basic Book Functions");
+            ScreenDrawing.Position.addZ(8);
+            ScreenDrawing.ComponentOverlay.drawTextParagraph(160, "   Before go deeper, you may need to know basic of how to use the book first. Here is basic functions of the book.");
+            ScreenDrawing.Position.addZ(8);
+            ScreenDrawing.ComponentOverlay.drawTextParagraphBulletedList(160, "Open and close item book by hold it on right hand, hold the main key, then right click.");
+            ScreenDrawing.ComponentOverlay.drawTextParagraphBulletedList(160, "Open item book page by hold opened book on right hand and right click");
+            ScreenDrawing.ComponentOverlay.drawTextParagraphBulletedList(160, "Make the book fly by hold closed book on right hand, hold the main key, and right click on a block. This step needs user role, sign up in the book to receive it.");
+            ScreenDrawing.ComponentOverlay.drawTextParagraphBulletedList(160, "Pick up flying book by spam the main key 2 times within half second");
+            ScreenDrawing.ComponentOverlay.drawTextParagraphBulletedList(160, "Open flying book page by stand at front of it and click the main key");
+            ScreenDrawing.ComponentOverlay.drawTextParagraphBulletedList(160, "Set flying book mode between follow and stay by hold the main key for half second");
 
         });
 
@@ -52,7 +128,7 @@ public class HandcodeGUI {
             ScreenDrawing.Position.set(ScreenDrawing.Anchor.Type.CENTER, 8 * 2 + 0, 8 * -12 + 0);
             ScreenDrawing.ComponentWidget.Radio.drawBasic("Information Mode", "book", "text_display_information_mode", new String[]{"Current Game Time", "Distance to World Spawn", "Distance to Custom Compass Position", "Distance to Selected Ally"});
             ScreenDrawing.Position.addZ(8);
-            ScreenDrawing.ComponentWidget.Radio.drawBasic("Trigger Mode", "book", "text_display_trigger_mode", new String[]{"Spell Alert", "Mana Full", "Light Level 0", "Insomnia Danger Zone", "Nearby Enemy Non-Player (20 Blocks)", "Nearby Enemy Non-Player (50 Blocks)", "Nearby Enemy Non-Player (100 Blocks)"});
+            ScreenDrawing.ComponentWidget.Radio.drawBasic("Trigger Mode", "book", "text_display_trigger_mode", new String[]{"Mana Full", "Light Level 0", "Insomnia Danger Zone", "Nearby Enemy Non-Player (20 Blocks)", "Nearby Enemy Non-Player (50 Blocks)", "Nearby Enemy Non-Player (100 Blocks)"});
             ScreenDrawing.Position.addZ(8);
             ScreenDrawing.ComponentWidget.Radio.drawBasic("Trigger Sound", "book", "text_display_trigger_sound", new String[]{"Bit", "Chime", "Hat", "Didgeridoo"});
 
@@ -103,7 +179,7 @@ public class HandcodeGUI {
                 ScreenDrawing.Position.addZ(8);
                 ScreenDrawing.ComponentWidget.Switch.drawText("basic_spell", "is_overlay_enable", "Show Overlay");
                 ScreenDrawing.Position.addZ(8);
-                ScreenDrawing.ComponentWidget.Radio.drawTrigger("Select Spell", "main", "basic_spell", new String[]{"None", "Territory Guardian", "Shooting Star", "Wall of Vines"}, () -> {
+                ScreenDrawing.ComponentWidget.Radio.drawTrigger("Select Spell", "main", "basic_spell", new String[]{"None", "Territory Guardian", "Shooting Star", "Wall of Vines", "Spatial Tentacle", "Pigeon Post"}, () -> {
 
                     NetworkManager.runServer("gui", "basic_spell_restart", new CompoundTag());
 
@@ -112,7 +188,7 @@ public class HandcodeGUI {
                 ScreenDrawing.Position.set(ScreenDrawing.Anchor.Type.CENTER, 8 * 2 + 0, 8 * -12 + 0);
                 ScreenDrawing.ComponentOverlay.drawTextBasic(1, "Territory Guardian Settings");
                 ScreenDrawing.Position.addZ(8);
-                ScreenDrawing.ComponentWidget.Radio.drawBasic("Target", "basic_spell1", "target", new String[]{"Enemy Non-Player", "Enemy Player"});
+                ScreenDrawing.ComponentWidget.Radio.drawBasic("Target", "basic_spell1", "target", new String[]{"Attacker", "Enemy Non-Player"});
                 ScreenDrawing.Position.addZ(8);
                 ScreenDrawing.ComponentWidget.Slider.drawText(160, 10, 100, 10, "basic_spell1", "radius", "Radius");
                 ScreenDrawing.Position.addZ(4);
@@ -737,9 +813,9 @@ public class HandcodeGUI {
             ScreenDrawing.Position.addZ(2);
             ScreenDrawing.ComponentWidget.Switch.drawText("spell1", "is_card_target_ally_non_player" + number, "Ally Non-Player");
             ScreenDrawing.Position.addZ(2);
-            ScreenDrawing.ComponentWidget.Switch.drawText("spell1", "is_card_target_enemy_player" + number, "Enemy Player");
+            ScreenDrawing.ComponentWidget.Switch.drawText("spell1", "is_card_target_non_ally_player" + number, "Non-Ally Player");
             ScreenDrawing.Position.addZ(2);
-            ScreenDrawing.ComponentWidget.Switch.drawText("spell1", "is_card_target_enemy_non_player" + number, "Enemy Non-Player");
+            ScreenDrawing.ComponentWidget.Switch.drawText("spell1", "is_card_target_non_ally_non_player" + number, "Non-Ally Non-Player");
             ScreenDrawing.Position.addZ(2);
             ScreenDrawing.ComponentWidget.Switch.drawText("spell1", "is_card_target_mark" + number, "Mark");
 

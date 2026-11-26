@@ -426,7 +426,7 @@ public class NBTManager {
 
         public static void setList (Entity entity, String category, String name, ListTag value, boolean should_sync) {
 
-            if (getList(entity, category, name) == value) {
+            if (getList(entity, category, name).equals(value) == true) {
 
                 return;
 
