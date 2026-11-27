@@ -6,11 +6,11 @@ license="All Rights Reserved"
 modId="tanscomplexmagic"
 version="1.0.0"
 displayName="Tan's Complex Magic"
-displayURL="https://legacy.curseforge.com/members/tannyjung/projects"
+displayURL="https://sites.google.com/view/tannyjung"
 logoFile="logo.png"
-credits="Created with MCreator and IntelliJ"
+credits="Created with IntelliJ and MCreator"
 authors="TannyJung"
-description="Collection of my magic systems"
+description="A support magic mod. Add a magic spell book with collection of my support spells."
 
 # Start of user code block mod configuration
 # End of user code block mod configuration

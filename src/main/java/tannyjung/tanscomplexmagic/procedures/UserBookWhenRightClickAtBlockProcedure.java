@@ -26,8 +26,7 @@ public class UserBookWhenRightClickAtBlockProcedure {
 		if (entity instanceof ServerPlayer == false)
 			return;
 		ServerPlayer player_server = (ServerPlayer) entity;
-		ServerLevel level_server = player_server.serverLevel();
 		Vec3 vec3 = new Vec3(x, y, z);
-		Book.whenRightClickAtBlock(level_server, player_server, vec3);
+		Book.whenRightClickAtBlock(player_server, vec3);
 	}
 }

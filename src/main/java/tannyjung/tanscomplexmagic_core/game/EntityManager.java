@@ -179,7 +179,7 @@ public class EntityManager {
         if (result.getType() == HitResult.Type.BLOCK) {
 
             Vec3 normal = Vec3.atLowerCornerOf(result.getDirection().getNormal());
-            vec3_convert = vec3_convert.add(normal.scale(0.01));
+            vec3_convert = vec3_convert.add(normal.scale(0.1));
 
         }
 
@@ -293,9 +293,9 @@ public class EntityManager {
 
     public static class Population {
 
-        private record Request (String id, String name, List<String> tag) {}
-        private static final Map<Request, List<Entity>> population = new HashMap<>();
-        private static final Set<Request> pause_updatable = new HashSet<>();
+        private record Request(String id, String name, List<String> tags) {}
+        private static final Map<String, Map<Request, List<Entity>>> population = new HashMap<>();
+        private static final  Map<String, Set<Request>> pause_updatable = new HashMap<>();
 
         public static void refresh () {
 
@@ -366,12 +366,12 @@ public class EntityManager {
             // Tag
             {
 
-                if (request.tag.isEmpty() == false) {
+                if (request.tags.isEmpty() == false) {
 
                     Set<String> tag = entity.getTags();
                     boolean is_tag_blacklist = false;
 
-                    for (String scan : request.tag) {
+                    for (String scan : request.tags) {
 
                         if (scan.startsWith("!") == true) {
 
@@ -414,23 +414,40 @@ public class EntityManager {
 
         public static void eventAddRemove (Entity entity, boolean is_join) {
 
-            for (Request request : population.keySet()) {
+            String dimension = GameUtils.Space.getDimensionID((ServerLevel) entity.level());
+            Map<Request, List<Entity>> map = population.get(dimension);
 
-                if (test(entity, request) == true) {
+            if (map == null) {
 
-                    if (is_join == true) {
+                return;
 
-                        population.get(request).add(entity);
+            }
 
-                    } else {
+            for (Map.Entry<Request, List<Entity>> entry : map.entrySet()) {
 
-                        Core.DelayedWork.createBasic(1, () -> {
+                if (test(entity, entry.getKey()) == false) {
 
-                            population.getOrDefault(request, new ArrayList<>()).removeIf(scan -> scan.getId() == entity.getId());
+                    continue;
 
-                        });
+                }
 
-                    }
+                if (is_join == true) {
+
+                    entry.getValue().add(entity);
+
+                } else {
+
+                    Core.DelayedWork.createBasic(1, () -> {
+
+                        if (entry.getValue() == null) {
+
+                            return;
+
+                        }
+
+                        entry.getValue().removeIf(scan -> scan.getId() == entity.getId());
+
+                    });
 
                 }
 
@@ -440,7 +457,9 @@ public class EntityManager {
 
         private static List<Entity> getEverywhere (ServerLevel level_server, Request request) {
 
-            List<Entity> entities = population.get(request);
+            String dimension = GameUtils.Space.getDimensionID(level_server);
+            Map<Request, List<Entity>> map = population.computeIfAbsent(dimension, create -> new HashMap<>());
+            List<Entity> entities = map.get(request);
 
             if (entities == null) {
 
@@ -457,13 +476,18 @@ public class EntityManager {
                 });
 
                 entities = list;
-                population.put(request, entities);
+
+                if (entities.isEmpty() == false) {
+
+                    map.put(request, entities);
+
+                }
 
             } else {
 
                 if (entities.isEmpty() == true) {
 
-                    population.remove(request);
+                    map.remove(request);
 
                 }
 
@@ -475,28 +499,44 @@ public class EntityManager {
 
         public static List<Entity> getEverywhereStatic (ServerLevel level_server, String id, String name, String[] tags) {
 
-            List<String> tags_convert = List.of(tags);
-            Request request = new Request(id, name, tags_convert);
+            Request request = new Request(id, name, List.of(tags));
             return getEverywhere(level_server, request);
 
         }
 
         public static List<Entity> getEverywhereUpdatable (ServerLevel level_server, String id, String name, String[] tags) {
 
-            List<String> tags_convert = List.of(tags);
-            Request request = new Request(id, name, tags_convert);
+            String dimension = GameUtils.Space.getDimensionID(level_server);
 
-            if (pause_updatable.contains(request) == false) {
+            Set<Request> set = pause_updatable.get(dimension);
 
-                pause_updatable.add(request);
+            if (set == null) {
+
+                set = new HashSet<>();
+                pause_updatable.put(dimension, set);
+
+            }
+
+            Request request = new Request(id, name, List.of(tags));
+
+            if (set.contains(request) == false) {
+
+                Map<Request, List<Entity>> map = population.get(dimension);
+
+                if (map != null) {
+
+                    map.remove(request);
+
+                }
+
+                set.add(request);
+                Set<Request> set_final = set;
 
                 Core.DelayedWork.createBasic(20, () -> {
 
-                    pause_updatable.remove(request);
+                    set_final.remove(request);
 
                 });
-
-                population.remove(request);
 
             }
 
@@ -608,8 +648,8 @@ public class EntityManager {
 
         public static List<Entity> filter (List<Entity> entities, String id, String name, String[] tags) {
 
-            List<Entity> list = new ArrayList<>();
             Request request = new Request(id, name, List.of(tags));
+            List<Entity> list = new ArrayList<>();
 
             for (Entity entity : entities) {
 

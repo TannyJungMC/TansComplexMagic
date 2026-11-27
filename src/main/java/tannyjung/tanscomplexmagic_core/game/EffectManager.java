@@ -16,7 +16,7 @@ public class EffectManager {
 
     private static final Map<String, Object> effect_holders = new HashMap<>();
 
-    public static Object getEffect (ServerLevel level_server, String id) {
+    private static Holder<MobEffect> getEffect (ServerLevel level_server, String id) {
 
         Holder<MobEffect> holder = null;
 
@@ -44,11 +44,11 @@ public class EffectManager {
 
     }
 
-    public static Object getInstance (ServerLevel level_server, Entity entity, String id) {
+    private static MobEffectInstance getInstance (Entity entity, String id) {
 
         if (entity instanceof LivingEntity entity_living) {
 
-            Holder<MobEffect> effect = (Holder<MobEffect>) getEffect(level_server, id);
+            Holder<MobEffect> effect = getEffect((ServerLevel) entity.level(), id);
 
             if (effect == null) {
 
@@ -64,9 +64,9 @@ public class EffectManager {
 
     }
 
-    public static Object createInstance (ServerLevel level_server, String id, int level, int duration_tick, boolean is_ambient, boolean is_visible) {
+    private static MobEffectInstance createInstance (ServerLevel level_server, String id, int level, int duration_tick, boolean is_ambient, boolean is_visible) {
 
-        Holder<MobEffect> effect = (Holder<MobEffect>) getEffect(level_server, id);
+        Holder<MobEffect> effect = getEffect(level_server, id);
 
         if (effect == null) {
 
@@ -78,11 +78,11 @@ public class EffectManager {
 
     }
 
-    public static boolean has (ServerLevel level_server, Entity entity, String id) {
+    public static boolean has (Entity entity, String id) {
 
         if (entity instanceof LivingEntity entity_living) {
 
-            Holder<MobEffect> effect = (Holder<MobEffect>) getEffect(level_server, id);
+            Holder<MobEffect> effect = getEffect((ServerLevel) entity.level(), id);
 
             if (effect == null) {
 
@@ -98,11 +98,11 @@ public class EffectManager {
 
     }
 
-    public static boolean hasDuration (ServerLevel level_server, Entity entity, String id, int min_duration_tick) {
+    public static boolean hasDuration (Entity entity, String id, int min_duration_tick) {
 
         if (entity instanceof LivingEntity == true) {
 
-            MobEffectInstance instance = (MobEffectInstance) getInstance(level_server, entity, id);
+            MobEffectInstance instance = getInstance(entity, id);
 
             if (instance == null) {
 
@@ -118,9 +118,9 @@ public class EffectManager {
 
     }
 
-    public static void giveBasic (ServerLevel level_server, Entity entity, String id, int level, int duration_tick) {
+    public static void giveBasic (Entity entity, String id, int level, int duration_tick) {
 
-        MobEffectInstance instance = (MobEffectInstance) createInstance(level_server, id, level, duration_tick, false, false);
+        MobEffectInstance instance = createInstance((ServerLevel) entity.level(), id, level, duration_tick, false, false);
         giveAdvance(entity, instance);
 
     }
@@ -147,11 +147,11 @@ public class EffectManager {
 
     }
 
-    public static void clearSpecific (ServerLevel level_server, Entity entity, String id) {
+    public static void clearSpecific (Entity entity, String id) {
 
         if (entity instanceof LivingEntity entity_living) {
 
-            Holder<MobEffect> effect = (Holder<MobEffect>) getEffect(level_server, id);
+            Holder<MobEffect> effect = getEffect((ServerLevel) entity.level(), id);
 
             if (effect == null) {
 
@@ -179,13 +179,13 @@ public class EffectManager {
 
     }
 
-    public static void copySpecific (ServerLevel level_server, Entity entity_from, Entity entity_to, String id) {
+    public static void copySpecific (Entity entity_from, Entity entity_to, String id) {
 
         if (entity_from instanceof LivingEntity entity_living_from) {
 
             if (entity_to instanceof LivingEntity entity_living_to) {
 
-                MobEffectInstance instance = (MobEffectInstance) getInstance(level_server, entity_from, id);
+                MobEffectInstance instance = (MobEffectInstance) getInstance(entity_from, id);
 
                 if (instance == null) {
 

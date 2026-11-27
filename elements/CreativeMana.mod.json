@@ -32,7 +32,7 @@
     "specialInformation": {
       "fixedValue": [
         "§8--------------------------------------------------",
-        "§8Give user full mana when in inventory",
+        "§8Give full mana when right click",
         "§8--------------------------------------------------"
       ]
     },

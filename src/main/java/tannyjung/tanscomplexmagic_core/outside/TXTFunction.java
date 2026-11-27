@@ -5,7 +5,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.ChunkPos;
-import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
@@ -521,14 +520,14 @@ public class TXTFunction {
 
     }
 
-    public static void loop (ServerLevel level_accessor) {
+    public static void loop (ServerLevel level_server) {
 
-        List<Entity> list = EntityManager.Population.getEverywhereStatic(level_accessor, "", "", new String[]{Core.mod_id_big + "-delayed_command"});
+        List<Entity> list = EntityManager.Population.getEverywhereStatic(level_server, "", "", new String[]{Core.mod_id_big + "-delayed_command"});
         count_delayed_command = list.size();
 
         for (Entity entity : list) {
 
-            TXTFunction.runDelayedCommand(level_accessor, entity);
+            TXTFunction.runDelayedCommand(level_server, entity);
 
         }
 

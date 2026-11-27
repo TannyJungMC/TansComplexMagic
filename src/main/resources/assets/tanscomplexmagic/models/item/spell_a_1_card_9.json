@@ -1,0 +1,7 @@
+{
+  "parent": "tanscomplexmagic:custom/spell_a1_card",
+  "textures": {
+    "0": "tanscomplexmagic:block/spell_a1_card9",
+    "particle": "minecraft:item/oxidized_copper_door"
+  }
+}

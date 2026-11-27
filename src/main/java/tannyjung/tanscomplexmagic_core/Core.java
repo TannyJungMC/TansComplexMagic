@@ -399,35 +399,4 @@ public class Core {
 
     }
 
-    public static class Loop {
-
-        private static int second = 0;
-
-        public static void
-        loopTick (ServerLevel level_server) {
-
-            HandcodeLoop.tick(level_server);
-
-            if (second > 1) {
-
-                second = second - 1;
-
-            } else {
-
-                second = 20;
-                loopSecond(level_server);
-
-            }
-
-        }
-
-        private static void loopSecond (ServerLevel level_server) {
-
-            TXTFunction.loop(level_server);
-            HandcodeLoop.second(level_server);
-
-        }
-
-    }
-
 }

@@ -348,16 +348,16 @@ public class GUIManager {
 
         }
 
-        public static Entity getEntitySelect (ServerLevel level_server, ServerPlayer player_server, String tag) {
+        public static Entity getEntitySelect (ServerPlayer player_server, String tag) {
 
             String select = getSelect(NBT.getList(player_server, "gui", "board_entity_" + tag + "_list_uuid"), (int) NBT.getNumber(player_server, "gui", "board_entity_" + tag + "_select"));
-            return EntityManager.getByUUID(level_server, select);
+            return EntityManager.getByUUID(player_server.serverLevel(), select);
 
         }
 
-        public static void refreshEntity (ServerLevel level_server, ServerPlayer player_server, String tag) {
+        public static void refreshEntity (ServerPlayer player_server, String tag) {
 
-            for (Entity scan : EntityManager.Population.getEverywhereUpdatable(level_server, "", "", new String[]{tag})) {
+            for (Entity scan : EntityManager.Population.getEverywhereUpdatable(player_server.serverLevel(), "", "", new String[]{tag})) {
 
                 scan.removeTag(tag);
 
@@ -374,7 +374,7 @@ public class GUIManager {
 
             for (String scan : NBT.getList(player_server, "gui", "board_entity_" + tag + "_list_uuid")) {
 
-                entity = EntityManager.getByUUID(level_server, scan);
+                entity = EntityManager.getByUUID(player_server.serverLevel(), scan);
 
                 if (list_id.get(number).equals("minecraft:player") == true) {
 
@@ -455,7 +455,7 @@ public class GUIManager {
 
                 if (entity == player_server) {
 
-                    // continue;
+                    continue;
 
                 }
 
@@ -488,17 +488,17 @@ public class GUIManager {
 
         }
 
-        public static void removeEntity (ServerLevel level_server, ServerPlayer player_server, String tag) {
+        public static void removeEntity (ServerPlayer player_server, String tag) {
 
             String mode = NBT.getText(player_server, "gui", "board_entity_" + tag + "_remove_mode");
 
             if (mode.equals("Area") == true) {
 
-                removeEntityScan(level_server, player_server, tag, false);
+                removeEntityScan(player_server, tag, false);
 
             } else if (mode.equals("Overall") == true) {
 
-                removeEntityScan(level_server, player_server, tag, true);
+                removeEntityScan(player_server, tag, true);
 
             } else if (mode.equals("Selection") == true) {
 
@@ -508,7 +508,7 @@ public class GUIManager {
 
         }
 
-        private static void removeEntityScan (ServerLevel level_server, ServerPlayer player_server, String tag, boolean is_mode_overall) {
+        private static void removeEntityScan (ServerPlayer player_server, String tag, boolean is_mode_overall) {
 
             String target_id = NBT.getText(player_server, "gui", "board_entity_" + tag + "_id");
             String target_name = NBT.getText(player_server, "gui", "board_entity_" + tag + "_name");
@@ -551,7 +551,7 @@ public class GUIManager {
 
                     {
 
-                        entity = EntityManager.getByUUID(level_server, scan);
+                        entity = EntityManager.getByUUID(player_server.serverLevel(), scan);
 
                         if (entity != null) {
 

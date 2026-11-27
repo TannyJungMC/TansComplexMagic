@@ -1,6 +1,6 @@
 {
   "parent": "item/generated",
   "textures": {
-    "layer0": "lotw:items/basicspell12"
+    "layer0": "lotw:items/basicspell_a12"
   }
 }

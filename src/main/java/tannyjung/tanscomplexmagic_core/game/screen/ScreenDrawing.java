@@ -1128,7 +1128,7 @@ public class ScreenDrawing {
 
             private static final Set<String> set = new HashSet<>();
 
-            private static void draw (boolean is_active, boolean is_lock, String text, String nbt_category, String nbt_name, String[] nbt_values, Runnable runnable) {
+            private static void draw (boolean is_active, boolean is_lock, String nbt_category, String nbt_name, String[] nbt_values, Runnable runnable) {
 
                 int posX = Position.posX;
                 int posZ = Position.posZ;
@@ -1155,21 +1155,23 @@ public class ScreenDrawing {
 
                 }
 
-                // Ingredient
-                {
-
-                    ComponentOverlay.drawTextBasic(NORMAL_FONT_SCALE, text);
-
-                }
-
-                Position.addZ(2);
+                boolean is_first = true;
+                boolean is_select = false;
                 int scanX = 0;
                 int scanZ = 0;
-                boolean is_select = false;
 
                 for (String scan : nbt_values) {
 
-                    Position.addZ(2);
+                    if (is_first == true) {
+
+                        is_first = false;
+
+                    } else {
+
+                        Position.addZ(2);
+
+                    }
+
                     is_select = GUIManager.NBT.getText(player_local, nbt_category, nbt_name).equals(scan) == true;
                     String scan_final = scan;
 
@@ -1215,21 +1217,59 @@ public class ScreenDrawing {
 
             }
 
-            public static void drawBasic (String text, String nbt_category, String nbt_name, String[] nbt_values) {
+            public static void drawBasic (String nbt_category, String nbt_name, String[] nbt_values) {
 
-                drawBasicLockable(true, false, text, nbt_category, nbt_name, nbt_values);
-
-            }
-
-            public static void drawBasicLockable (boolean is_active, boolean is_lock, String text, String nbt_category, String nbt_name, String[] nbt_values) {
-
-                draw(is_active, is_lock, text, nbt_category, nbt_name, nbt_values, null);
+                drawBasicLockable(true, false, nbt_category, nbt_name, nbt_values);
 
             }
 
-            public static void drawTrigger (String text, String nbt_category, String nbt_name, String[] nbt_values, Runnable runnable) {
+            public static void drawBasicLockable (boolean is_active, boolean is_lock, String nbt_category, String nbt_name, String[] nbt_values) {
 
-                draw(true, false, text, nbt_category, nbt_name, nbt_values, runnable);
+                draw(is_active, is_lock, nbt_category, nbt_name, nbt_values, null);
+
+            }
+
+            public static void drawBasicTrigger (String nbt_category, String nbt_name, String[] nbt_values, Runnable runnable) {
+
+                drawBasicTriggerLockable(true, false, nbt_category, nbt_name, nbt_values, runnable);
+
+            }
+
+            public static void drawBasicTriggerLockable (boolean is_active, boolean is_lock, String nbt_category, String nbt_name, String[] nbt_values, Runnable runnable) {
+
+                draw(is_active, is_lock, nbt_category, nbt_name, nbt_values, runnable);
+
+            }
+
+            public static void drawTopic (String topic, String nbt_category, String nbt_name, String[] nbt_values) {
+
+                drawTopicLockable(true, false, topic, nbt_category, nbt_name, nbt_values);
+
+            }
+
+            public static void drawTopicLockable (boolean is_active, boolean is_lock, String topic, String nbt_category, String nbt_name, String[] nbt_values) {
+
+                drawTopicTriggerLockable(is_active, is_lock, topic, nbt_category, nbt_name, nbt_values, null);
+
+            }
+
+            public static void drawTopicTrigger (String topic, String nbt_category, String nbt_name, String[] nbt_values, Runnable runnable) {
+
+                drawTopicTriggerLockable(true, false, topic, nbt_category, nbt_name, nbt_values, runnable);
+
+            }
+
+            public static void drawTopicTriggerLockable (boolean is_active, boolean is_lock, String topic, String nbt_category, String nbt_name, String[] nbt_values, Runnable runnable) {
+
+                // Ingredient
+                {
+
+                    ComponentOverlay.drawTextBasic(NORMAL_FONT_SCALE, topic);
+
+                }
+
+                Position.addZ(2);
+                drawBasicTriggerLockable(is_active, is_lock, nbt_category, nbt_name, nbt_values, runnable);
 
             }
 
@@ -1358,7 +1398,7 @@ public class ScreenDrawing {
 
                     ScreenDrawing.Position.addZ(8);
                     posZ = ScreenDrawing.Position.posZ;
-                    ScreenDrawing.ComponentWidget.Radio.drawBasic("Removal Mode", "gui", "board_entity_" + tag + "_remove_mode", new String[]{"Area", "Overall", "Selection"});
+                    ScreenDrawing.ComponentWidget.Radio.drawTopic("Removal Mode", "gui", "board_entity_" + tag + "_remove_mode", new String[]{"Area", "Overall", "Selection"});
                     ScreenDrawing.Position.setZ(posZ);
                     ScreenDrawing.Position.add(80, 22);
                     posZ = ScreenDrawing.Position.posZ;

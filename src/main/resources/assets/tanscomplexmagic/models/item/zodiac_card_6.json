@@ -1,7 +1,0 @@
-{
-  "parent": "tanscomplexmagic:custom/zodiac_card",
-  "textures": {
-    "0": "tanscomplexmagic:block/zodiac_card6",
-    "particle": "minecraft:item/oxidized_copper_door"
-  }
-}

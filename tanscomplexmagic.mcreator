@@ -5607,188 +5607,6 @@
       "path": "~/.../Spell4"
     },
     {
-      "name": "ZodiacCard1",
-      "type": "item",
-      "compiles": true,
-      "locked_code": false,
-      "registry_name": "zodiac_card_1",
-      "metadata": {
-        "files": [
-          "src/main/resources/assets/tanscomplexmagic/models/item/zodiac_card_1.json",
-          "src/main/java/tannyjung/tanscomplexmagic/item/ZodiacCard1Item.java"
-        ]
-      },
-      "path": "~/Spell 1"
-    },
-    {
-      "name": "ZodiacCard2",
-      "type": "item",
-      "compiles": true,
-      "locked_code": false,
-      "registry_name": "zodiac_card_2",
-      "metadata": {
-        "files": [
-          "src/main/java/tannyjung/tanscomplexmagic/item/ZodiacCard2Item.java",
-          "src/main/resources/assets/tanscomplexmagic/models/item/zodiac_card_2.json"
-        ]
-      },
-      "path": "~/Spell 1"
-    },
-    {
-      "name": "ZodiacCard3",
-      "type": "item",
-      "compiles": true,
-      "locked_code": false,
-      "registry_name": "zodiac_card_3",
-      "metadata": {
-        "files": [
-          "src/main/java/tannyjung/tanscomplexmagic/item/ZodiacCard3Item.java",
-          "src/main/resources/assets/tanscomplexmagic/models/item/zodiac_card_3.json"
-        ]
-      },
-      "path": "~/Spell 1"
-    },
-    {
-      "name": "ZodiacCard4",
-      "type": "item",
-      "compiles": true,
-      "locked_code": false,
-      "registry_name": "zodiac_card_4",
-      "metadata": {
-        "files": [
-          "src/main/resources/assets/tanscomplexmagic/models/item/zodiac_card_4.json",
-          "src/main/java/tannyjung/tanscomplexmagic/item/ZodiacCard4Item.java"
-        ]
-      },
-      "path": "~/Spell 1"
-    },
-    {
-      "name": "ZodiacCard5",
-      "type": "item",
-      "compiles": true,
-      "locked_code": false,
-      "registry_name": "zodiac_card_5",
-      "metadata": {
-        "files": [
-          "src/main/resources/assets/tanscomplexmagic/models/item/zodiac_card_5.json",
-          "src/main/java/tannyjung/tanscomplexmagic/item/ZodiacCard5Item.java"
-        ]
-      },
-      "path": "~/Spell 1"
-    },
-    {
-      "name": "ZodiacCard6",
-      "type": "item",
-      "compiles": true,
-      "locked_code": false,
-      "registry_name": "zodiac_card_6",
-      "metadata": {
-        "files": [
-          "src/main/resources/assets/tanscomplexmagic/models/item/zodiac_card_6.json",
-          "src/main/java/tannyjung/tanscomplexmagic/item/ZodiacCard6Item.java"
-        ]
-      },
-      "path": "~/Spell 1"
-    },
-    {
-      "name": "ZodiacCard7",
-      "type": "item",
-      "compiles": true,
-      "locked_code": false,
-      "registry_name": "zodiac_card_7",
-      "metadata": {
-        "files": [
-          "src/main/java/tannyjung/tanscomplexmagic/item/ZodiacCard7Item.java",
-          "src/main/resources/assets/tanscomplexmagic/models/item/zodiac_card_7.json"
-        ]
-      },
-      "path": "~/Spell 1"
-    },
-    {
-      "name": "ZodiacCard8",
-      "type": "item",
-      "compiles": true,
-      "locked_code": false,
-      "registry_name": "zodiac_card_8",
-      "metadata": {
-        "files": [
-          "src/main/java/tannyjung/tanscomplexmagic/item/ZodiacCard8Item.java",
-          "src/main/resources/assets/tanscomplexmagic/models/item/zodiac_card_8.json"
-        ]
-      },
-      "path": "~/Spell 1"
-    },
-    {
-      "name": "ZodiacCard9",
-      "type": "item",
-      "compiles": true,
-      "locked_code": false,
-      "registry_name": "zodiac_card_9",
-      "metadata": {
-        "files": [
-          "src/main/resources/assets/tanscomplexmagic/models/item/zodiac_card_9.json",
-          "src/main/java/tannyjung/tanscomplexmagic/item/ZodiacCard9Item.java"
-        ]
-      },
-      "path": "~/Spell 1"
-    },
-    {
-      "name": "ZodiacCard10",
-      "type": "item",
-      "compiles": true,
-      "locked_code": false,
-      "registry_name": "zodiac_card_10",
-      "metadata": {
-        "files": [
-          "src/main/java/tannyjung/tanscomplexmagic/item/ZodiacCard10Item.java",
-          "src/main/resources/assets/tanscomplexmagic/models/item/zodiac_card_10.json"
-        ]
-      },
-      "path": "~/Spell 1"
-    },
-    {
-      "name": "ZodiacCard11",
-      "type": "item",
-      "compiles": true,
-      "locked_code": false,
-      "registry_name": "zodiac_card_11",
-      "metadata": {
-        "files": [
-          "src/main/java/tannyjung/tanscomplexmagic/item/ZodiacCard11Item.java",
-          "src/main/resources/assets/tanscomplexmagic/models/item/zodiac_card_11.json"
-        ]
-      },
-      "path": "~/Spell 1"
-    },
-    {
-      "name": "ZodiacCard12",
-      "type": "item",
-      "compiles": true,
-      "locked_code": false,
-      "registry_name": "zodiac_card_12",
-      "metadata": {
-        "files": [
-          "src/main/resources/assets/tanscomplexmagic/models/item/zodiac_card_12.json",
-          "src/main/java/tannyjung/tanscomplexmagic/item/ZodiacCard12Item.java"
-        ]
-      },
-      "path": "~/Spell 1"
-    },
-    {
-      "name": "ZodiacCard13",
-      "type": "item",
-      "compiles": true,
-      "locked_code": false,
-      "registry_name": "zodiac_card_13",
-      "metadata": {
-        "files": [
-          "src/main/resources/assets/tanscomplexmagic/models/item/zodiac_card_13.json",
-          "src/main/java/tannyjung/tanscomplexmagic/item/ZodiacCard13Item.java"
-        ]
-      },
-      "path": "~/Spell 1"
-    },
-    {
       "name": "CreativeMana",
       "type": "item",
       "compiles": true,
@@ -5922,6 +5740,188 @@
           "src/main/java/tannyjung/tanscomplexmagic/client/particle/BookStayMarkParticle.java"
         ]
       }
+    },
+    {
+      "name": "SpellA1Card1",
+      "type": "item",
+      "compiles": true,
+      "locked_code": false,
+      "registry_name": "spell_a_1_card_1",
+      "metadata": {
+        "files": [
+          "src/main/resources/assets/tanscomplexmagic/models/item/spell_a_1_card_1.json",
+          "src/main/java/tannyjung/tanscomplexmagic/item/SpellA1Card1Item.java"
+        ]
+      },
+      "path": "~/Spell A1"
+    },
+    {
+      "name": "SpellA1Card10",
+      "type": "item",
+      "compiles": true,
+      "locked_code": false,
+      "registry_name": "spell_a_1_card_10",
+      "metadata": {
+        "files": [
+          "src/main/java/tannyjung/tanscomplexmagic/item/SpellA1Card10Item.java",
+          "src/main/resources/assets/tanscomplexmagic/models/item/spell_a_1_card_10.json"
+        ]
+      },
+      "path": "~/Spell A1"
+    },
+    {
+      "name": "SpellA1Card11",
+      "type": "item",
+      "compiles": true,
+      "locked_code": false,
+      "registry_name": "spell_a_1_card_11",
+      "metadata": {
+        "files": [
+          "src/main/resources/assets/tanscomplexmagic/models/item/spell_a_1_card_11.json",
+          "src/main/java/tannyjung/tanscomplexmagic/item/SpellA1Card11Item.java"
+        ]
+      },
+      "path": "~/Spell A1"
+    },
+    {
+      "name": "SpellA1Card12",
+      "type": "item",
+      "compiles": true,
+      "locked_code": false,
+      "registry_name": "spell_a_1_card_12",
+      "metadata": {
+        "files": [
+          "src/main/resources/assets/tanscomplexmagic/models/item/spell_a_1_card_12.json",
+          "src/main/java/tannyjung/tanscomplexmagic/item/SpellA1Card12Item.java"
+        ]
+      },
+      "path": "~/Spell A1"
+    },
+    {
+      "name": "SpellA1Card13",
+      "type": "item",
+      "compiles": true,
+      "locked_code": false,
+      "registry_name": "spell_a_1_card_13",
+      "metadata": {
+        "files": [
+          "src/main/java/tannyjung/tanscomplexmagic/item/SpellA1Card13Item.java",
+          "src/main/resources/assets/tanscomplexmagic/models/item/spell_a_1_card_13.json"
+        ]
+      },
+      "path": "~/Spell A1"
+    },
+    {
+      "name": "SpellA1Card2",
+      "type": "item",
+      "compiles": true,
+      "locked_code": false,
+      "registry_name": "spell_a_1_card_2",
+      "metadata": {
+        "files": [
+          "src/main/java/tannyjung/tanscomplexmagic/item/SpellA1Card2Item.java",
+          "src/main/resources/assets/tanscomplexmagic/models/item/spell_a_1_card_2.json"
+        ]
+      },
+      "path": "~/Spell A1"
+    },
+    {
+      "name": "SpellA1Card3",
+      "type": "item",
+      "compiles": true,
+      "locked_code": false,
+      "registry_name": "spell_a_1_card_3",
+      "metadata": {
+        "files": [
+          "src/main/resources/assets/tanscomplexmagic/models/item/spell_a_1_card_3.json",
+          "src/main/java/tannyjung/tanscomplexmagic/item/SpellA1Card3Item.java"
+        ]
+      },
+      "path": "~/Spell A1"
+    },
+    {
+      "name": "SpellA1Card4",
+      "type": "item",
+      "compiles": true,
+      "locked_code": false,
+      "registry_name": "spell_a_1_card_4",
+      "metadata": {
+        "files": [
+          "src/main/java/tannyjung/tanscomplexmagic/item/SpellA1Card4Item.java",
+          "src/main/resources/assets/tanscomplexmagic/models/item/spell_a_1_card_4.json"
+        ]
+      },
+      "path": "~/Spell A1"
+    },
+    {
+      "name": "SpellA1Card5",
+      "type": "item",
+      "compiles": true,
+      "locked_code": false,
+      "registry_name": "spell_a_1_card_5",
+      "metadata": {
+        "files": [
+          "src/main/resources/assets/tanscomplexmagic/models/item/spell_a_1_card_5.json",
+          "src/main/java/tannyjung/tanscomplexmagic/item/SpellA1Card5Item.java"
+        ]
+      },
+      "path": "~/Spell A1"
+    },
+    {
+      "name": "SpellA1Card6",
+      "type": "item",
+      "compiles": true,
+      "locked_code": false,
+      "registry_name": "spell_a_1_card_6",
+      "metadata": {
+        "files": [
+          "src/main/java/tannyjung/tanscomplexmagic/item/SpellA1Card6Item.java",
+          "src/main/resources/assets/tanscomplexmagic/models/item/spell_a_1_card_6.json"
+        ]
+      },
+      "path": "~/Spell A1"
+    },
+    {
+      "name": "SpellA1Card7",
+      "type": "item",
+      "compiles": true,
+      "locked_code": false,
+      "registry_name": "spell_a_1_card_7",
+      "metadata": {
+        "files": [
+          "src/main/resources/assets/tanscomplexmagic/models/item/spell_a_1_card_7.json",
+          "src/main/java/tannyjung/tanscomplexmagic/item/SpellA1Card7Item.java"
+        ]
+      },
+      "path": "~/Spell A1"
+    },
+    {
+      "name": "SpellA1Card8",
+      "type": "item",
+      "compiles": true,
+      "locked_code": false,
+      "registry_name": "spell_a_1_card_8",
+      "metadata": {
+        "files": [
+          "src/main/java/tannyjung/tanscomplexmagic/item/SpellA1Card8Item.java",
+          "src/main/resources/assets/tanscomplexmagic/models/item/spell_a_1_card_8.json"
+        ]
+      },
+      "path": "~/Spell A1"
+    },
+    {
+      "name": "SpellA1Card9",
+      "type": "item",
+      "compiles": true,
+      "locked_code": false,
+      "registry_name": "spell_a_1_card_9",
+      "metadata": {
+        "files": [
+          "src/main/resources/assets/tanscomplexmagic/models/item/spell_a_1_card_9.json",
+          "src/main/java/tannyjung/tanscomplexmagic/item/SpellA1Card9Item.java"
+        ]
+      },
+      "path": "~/Spell A1"
     }
   ],
   "variable_elements": [
@@ -6642,16 +6642,6 @@
   ],
   "sound_elements": [],
   "tag_elements": {
-    "BLOCKS:mod:passable_blocks": [
-      "TAG:minecraft:replaceable",
-      "TAG:minecraft:replaceable_by_trees",
-      "TAG:minecraft:crops",
-      "TAG:minecraft:flowers"
-    ],
-    "ENTITIES:mod:spell4_attack_blacklist": [
-      "EntityItem",
-      "EntityXPOrb"
-    ],
     "ITEMS:minecraft:enchantable/durability": [
       "~ForgottenSword@CUSTOM:ForgottenSword",
       "~KnightSword@CUSTOM:KnightSword"
@@ -9078,26 +9068,26 @@
       "gui.tanscomplexmagic.gui_index.sliderxxx_prefix": "",
       "gui.tanscomplexmagic.gui_index.asd": "",
       "gui.tanscomplexmagic.gui_index.xxxddd": "",
-      "item.tanscomplexmagic.zodiac_card_1": "For Item Display",
-      "item.tanscomplexmagic.zodiac_card_2": "For Item Display",
-      "item.tanscomplexmagic.zodiac_card_3": "For Item Display",
-      "item.tanscomplexmagic.zodiac_card_4": "For Item Display",
-      "item.tanscomplexmagic.zodiac_card_5": "For Item Display",
-      "item.tanscomplexmagic.zodiac_card_6": "For Item Display",
-      "item.tanscomplexmagic.zodiac_card_7": "For Item Display",
-      "item.tanscomplexmagic.zodiac_card_8": "For Item Display",
-      "item.tanscomplexmagic.zodiac_card_9": "For Item Display",
-      "item.tanscomplexmagic.zodiac_card_10": "For Item Display",
-      "item.tanscomplexmagic.zodiac_card_11": "For Item Display",
-      "item.tanscomplexmagic.zodiac_card_12": "For Item Display",
-      "item.tanscomplexmagic.zodiac_card_13": "For Item Display",
       "item.tanscomplexmagic.creative_mana.description_2": "§8--------------------------------------------------",
       "item.tanscomplexmagic.creative_mana.description_0": "§8--------------------------------------------------",
-      "item.tanscomplexmagic.creative_mana.description_1": "§8Give user full mana when in inventory",
+      "item.tanscomplexmagic.creative_mana.description_1": "§8Give full mana when right click",
       "item.tanscomplexmagic.creative_mana": "Creative Mana",
       "item_group.tanscomplexmagic.tab": "Tan\u0027s Complex Magic",
       "item.tanscomplexmagic.user_book_open.description_9": "§8--------------------------------------------------",
-      "item.tanscomplexmagic.user_book.description_9": "§8--------------------------------------------------"
+      "item.tanscomplexmagic.user_book.description_9": "§8--------------------------------------------------",
+      "item.tanscomplexmagic.spell_a_1_card_1": "For Item Display",
+      "item.tanscomplexmagic.spell_a_1_card_10": "For Item Display",
+      "item.tanscomplexmagic.spell_a_1_card_11": "For Item Display",
+      "item.tanscomplexmagic.spell_a_1_card_12": "For Item Display",
+      "item.tanscomplexmagic.spell_a_1_card_13": "For Item Display",
+      "item.tanscomplexmagic.spell_a_1_card_2": "For Item Display",
+      "item.tanscomplexmagic.spell_a_1_card_3": "For Item Display",
+      "item.tanscomplexmagic.spell_a_1_card_4": "For Item Display",
+      "item.tanscomplexmagic.spell_a_1_card_5": "For Item Display",
+      "item.tanscomplexmagic.spell_a_1_card_6": "For Item Display",
+      "item.tanscomplexmagic.spell_a_1_card_7": "For Item Display",
+      "item.tanscomplexmagic.spell_a_1_card_8": "For Item Display",
+      "item.tanscomplexmagic.spell_a_1_card_9": "For Item Display"
     }
   },
   "metadata": {
@@ -9287,7 +9277,7 @@
         ]
       },
       {
-        "name": "Spell 1",
+        "name": "Spell A1",
         "children": []
       }
     ]
@@ -9296,18 +9286,18 @@
     "modid": "tanscomplexmagic",
     "modName": "Tan\u0027s Complex Magic",
     "version": "1.0.0",
-    "description": "Collection of my magic systems",
+    "description": "A support magic mod. Add a magic spell book with collection of my support spells.",
     "author": "TannyJung",
-    "websiteURL": "https://legacy.curseforge.com/members/tannyjung/projects",
+    "websiteURL": "https://sites.google.com/view/tannyjung",
     "license": "All Rights Reserved",
     "serverSideOnly": false,
-    "modPicture": "banner",
+    "modPicture": "logo",
     "requiredMods": [],
     "dependencies": [],
     "dependants": [],
     "mcreatorDependencies": [],
     "currentGenerator": "neoforge-1.21.1",
-    "credits": "Created with MCreator and IntelliJ",
+    "credits": "Created with IntelliJ and MCreator",
     "modElementsPackage": "tannyjung.tanscomplexmagic"
   },
   "mcreatorVersion": 202600233518

@@ -6,7 +6,6 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.levelgen.feature.Feature;
@@ -39,12 +38,10 @@ import tannyjung.tanscomplexmagic_core.game.screen.GUIScreen;
 import tannyjung.tanscomplexmagic_core.game.screen.ScreenDrawing;
 import tannyjung.tanscomplexmagic_core.game.world_gen.*;
 import tannyjung.tanscomplexmagic_core.outside.NetworkManager;
+import tannyjung.tanscomplexmagic_core.outside.TXTFunction;
 import tannyjung.tanscomplexmagic_core.outside.config.CustomPack;
 import tannyjung.tanscomplexmagic_core.outside.config.TannyPackManager;
-import tannyjung.tanscomplexmagic_handcode.HandcodeCommand;
-import tannyjung.tanscomplexmagic_handcode.HandcodeGUI;
-import tannyjung.tanscomplexmagic_handcode.HandcodeKeyBinding;
-import tannyjung.tanscomplexmagic_handcode.HandcodeOverlay;
+import tannyjung.tanscomplexmagic_handcode.*;
 
 import java.util.Map;
 
@@ -83,6 +80,7 @@ import net.neoforged.api.distmarker.Dist;
 public class EventCenter {
 
     private static boolean first_player_joined = false;
+    private static int loop = 0;
 
     public static void register (IEventBus bus) {
 
@@ -237,34 +235,16 @@ public class EventCenter {
     }
 
     @SubscribeEvent
-    public static void eventPlayerClone (PlayerEvent.Clone event) {
+    public static void eventPlayerChangeDimension (PlayerEvent.PlayerChangedDimensionEvent event) {
 
-        NBTManager.Mob.merge(event.getEntity(), NBTManager.Mob.getAll(event.getOriginal()), true);
+        NetworkManager.runClientCore((ServerPlayer) event.getEntity(), "nbt", "sync", NBTManager.Mob.getAll(event.getEntity()));
 
     }
 
     @SubscribeEvent
-    public static void eventPlayerTick (PlayerTickEvent.Post event) {
+    public static void eventPlayerClone (PlayerEvent.Clone event) {
 
-        Player player = event.getEntity();
-
-        if (player.level().isClientSide == true) {
-
-            return;
-
-        }
-
-        if (GUIManager.server_refresh == true) {
-
-            GUIManager.server_refresh = false;
-
-            for (ServerPlayer player_server : GUIManager.server_player_watching) {
-
-                NetworkManager.runClientCore(player_server, "gui", "refresh", new CompoundTag());
-
-            }
-
-        }
+        NBTManager.Mob.merge(event.getEntity(), NBTManager.Mob.getAll(event.getOriginal()), true);
 
     }
 
@@ -292,9 +272,49 @@ public class EventCenter {
         */
 
 
-        ServerLevel level_server = event.getServer().overworld();
         Core.DelayedWork.tick();
-        Core.Loop.loopTick(level_server);
+
+        if (loop > 1) {
+
+            loop = loop - 1;
+
+        } else {
+
+            loop = 20;
+
+            for (ServerLevel scan : event.getServer().getAllLevels()) {
+
+                TXTFunction.loop(scan);
+                HandcodeLoop.second(scan);
+
+            }
+
+        }
+
+        for (ServerLevel scan : event.getServer().getAllLevels()) {
+
+            HandcodeLoop.tick(scan);
+
+        }
+
+        if (GUIManager.server_refresh == true) {
+
+            GUIManager.server_refresh = false;
+
+            for (ServerPlayer player_server : GUIManager.server_player_watching) {
+
+                NetworkManager.runClientCore(player_server, "gui", "refresh", new CompoundTag());
+
+            }
+
+        }
+
+    }
+
+    private static void secondWorld (ServerLevel level_server) {
+
+        TXTFunction.loop(level_server);
+        HandcodeLoop.second(level_server);
 
     }
 

@@ -10,14 +10,13 @@ import tannyjung.tanscomplexmagic_handcode.HandcodeNetwork;
 
 public class NetworkBuiltInServer {
 
-    public static void run (Level level, Player player, String category, String name, CompoundTag extra, boolean is_core) {
+    public static void run (Player player, String category, String name, CompoundTag extra, boolean is_core) {
 
-        ServerLevel level_server = (ServerLevel) level;
         ServerPlayer player_server = (ServerPlayer) player;
 
         if (is_core == false) {
 
-            HandcodeNetwork.run(level_server, player_server, category, name, extra);
+            HandcodeNetwork.run(player_server, category, name, extra);
             return;
 
         }
@@ -89,11 +88,11 @@ public class NetworkBuiltInServer {
 
                         } else if (name.equals("board_entity_remove") == true) {
 
-                            GUIManager.Board.removeEntity(level_server, player_server, nbt_name);
+                            GUIManager.Board.removeEntity(player_server, nbt_name);
 
                         }
 
-                        GUIManager.Board.refreshEntity(level_server, player_server, nbt_name);
+                        GUIManager.Board.refreshEntity(player_server, nbt_name);
 
                     }
 

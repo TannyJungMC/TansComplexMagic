@@ -41,22 +41,19 @@ public record NetworkManager (boolean is_core, String category, String name, Com
     public static void receive (NetworkManager data, IPayloadContext context) {
 
         boolean is_core = data.is_core == true;
+        boolean is_debug_side_client = false;
         String category = data.category;
         String name = data.name;
         CompoundTag extra = data.extra;
 
-        Player player = context.player();
-        Level level = player.level();
-        boolean is_debug_side_client = false;
+        if (context.player().level().isClientSide == true) {
 
-        if (level.isClientSide == true) {
-
-            NetworkBuiltInClient.run(player, category, name, extra);
+            NetworkBuiltInClient.run(context.player(), category, name, extra);
             is_debug_side_client = true;
 
         } else {
 
-            NetworkBuiltInServer.run(level, player, category, name, extra, is_core == true);
+            NetworkBuiltInServer.run(context.player(), category, name, extra, is_core == true);
 
         }
 

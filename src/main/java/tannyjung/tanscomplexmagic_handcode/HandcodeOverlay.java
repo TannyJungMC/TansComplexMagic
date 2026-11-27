@@ -15,25 +15,25 @@ public class HandcodeOverlay {
     public static void eventInGame () {
 
         ScreenDrawing.Position.set(ScreenDrawing.Anchor.Type.TOP_LEFT, 10, 10);
-        boolean have_basic_spell = false;
+        boolean have_spell_b = false;
 
         // Basic Spells
         {
 
-            String basic_spell = NBTManager.Mob.getText(ScreenDrawing.player_local, "main", "basic_spell");
+            String spell_b = NBTManager.Mob.getText(ScreenDrawing.player_local, "main", "spell_b");
 
-            if (basic_spell.isEmpty() == false && NBTManager.Mob.getLogic(ScreenDrawing.player_local, "basic_spell", "is_overlay_enable") == true) {
+            if (spell_b.isEmpty() == false && NBTManager.Mob.getLogic(ScreenDrawing.player_local, "spell_b", "is_overlay_enable") == true) {
 
-                have_basic_spell = true;
+                have_spell_b = true;
 
-                if (basic_spell.equals("Territory Guardian") == true) {
+                if (spell_b.equals("Territory Guardian") == true) {
 
-                    ScreenDrawing.ComponentOverlay.drawTextBasic(0.4, "§fTertiary Guardian Ammo (" + (int) NBTManager.Mob.getNumber(ScreenDrawing.player_local, "basic_spell1", "ammo") + ")");
+                    ScreenDrawing.ComponentOverlay.drawTextBasic(0.4, "§fTertiary Guardian Ammo (" + (int) NBTManager.Mob.getNumber(ScreenDrawing.player_local, "spell_b1", "ammo") + ")");
 
-                } else if (basic_spell.equals("Shooting Star") == true) {
+                } else if (spell_b.equals("Shooting Star") == true) {
 
-                    double capacitor = NBTManager.Mob.getNumber(ScreenDrawing.player_local, "basic_spell2", "capacitor");
-                    double level = NBTManager.Mob.getNumber(ScreenDrawing.player_local, "basic_spell2", "level");
+                    double capacitor = NBTManager.Mob.getNumber(ScreenDrawing.player_local, "spell_b2", "capacitor");
+                    double level = NBTManager.Mob.getNumber(ScreenDrawing.player_local, "spell_b2", "level");
                     double remaining_time = 0;
 
                     if (capacitor >= level) {
@@ -59,12 +59,12 @@ public class HandcodeOverlay {
 
             if (advanced_spell.isEmpty() == false) {
 
-                // Spell 1
+                // False Divination
                 {
 
-                    if (NBTManager.Mob.getLogic(ScreenDrawing.player_local, "spell1", "is_active") == true && NBTManager.Mob.getLogic(ScreenDrawing.player_local, "spell1", "is_overlay_enable") == true) {
+                    if (NBTManager.Mob.getLogic(ScreenDrawing.player_local, "spell_a1", "is_active") == true && NBTManager.Mob.getLogic(ScreenDrawing.player_local, "spell_a1", "is_overlay_enable") == true) {
 
-                        if (have_basic_spell == true) {
+                        if (have_spell_b == true) {
 
                             ScreenDrawing.Position.addZ(8);
                             ScreenDrawing.ComponentOverlay.drawTextBasic(0.4, "§f------------------------------");
@@ -72,16 +72,16 @@ public class HandcodeOverlay {
 
                         }
 
-                        ScreenDrawing.ComponentOverlay.drawTextBasic(0.4, "§fPause All Cards (" + NBTManager.Mob.getLogic(ScreenDrawing.player_local, "spell1", "is_pause_all") + ")");
+                        ScreenDrawing.ComponentOverlay.drawTextBasic(0.4, "§fPause All Cards (" + NBTManager.Mob.getLogic(ScreenDrawing.player_local, "spell_a1", "is_pause_all") + ")");
                         ScreenDrawing.Position.addZ(2);
-                        ScreenDrawing.ComponentOverlay.drawTextBasic(0.4, "§fRadius (" + (int) NBTManager.Mob.getNumber(ScreenDrawing.player_local, "spell1", "radius") + ")");
+                        ScreenDrawing.ComponentOverlay.drawTextBasic(0.4, "§fRadius (" + (int) NBTManager.Mob.getNumber(ScreenDrawing.player_local, "spell_a1", "radius") + ")");
                         ScreenDrawing.Position.addZ(8);
 
                         // Cards
                         {
 
-                            int empowered_card = (int) NBTManager.Mob.getNumber(ScreenDrawing.player_local, "spell1", "empowered_card");
-                            boolean is_empowered_card_negative = NBTManager.Mob.getLogic(ScreenDrawing.player_local, "spell1", "is_empowered_card_negative");
+                            int empowered_card = (int) NBTManager.Mob.getNumber(ScreenDrawing.player_local, "spell_a1", "empowered_card");
+                            boolean is_empowered_card_negative = NBTManager.Mob.getLogic(ScreenDrawing.player_local, "spell_a1", "is_empowered_card_negative");
                             StringBuilder status = new StringBuilder();
                             boolean is_high_power = false;
                             String positive_negative = "";
@@ -89,21 +89,21 @@ public class HandcodeOverlay {
 
                             for (int number = 1; number <= 13; number++) {
 
-                                if (NBTManager.Mob.getLogic(ScreenDrawing.player_local, "spell1", "is_card_activate" + number) == false) {
+                                if (NBTManager.Mob.getLogic(ScreenDrawing.player_local, "spell_a1", "is_card_activate" + number) == false) {
 
                                     continue;
 
                                 }
 
-                                ScreenDrawing.ComponentOverlay.drawImageBasic(12, 12, "tanscomplexmagic:textures/block/zodiac_card" + number + ".png");
+                                ScreenDrawing.ComponentOverlay.drawImageBasic(12, 12, "tanscomplexmagic:textures/block/spell_a1_card" + number + ".png");
 
                                 // Status
                                 {
 
                                     status.setLength(0);
-                                    is_high_power = NBTManager.Mob.getLogic(ScreenDrawing.player_local, "spell1", "is_card_high_power_mode" + number) == true;
+                                    is_high_power = NBTManager.Mob.getLogic(ScreenDrawing.player_local, "spell_a1", "is_card_high_power_mode" + number) == true;
 
-                                    if (NBTManager.Mob.getLogic(ScreenDrawing.player_local, "spell1", "is_card_negative" + number) == true) {
+                                    if (NBTManager.Mob.getLogic(ScreenDrawing.player_local, "spell_a1", "is_card_negative" + number) == true) {
 
                                         if (is_high_power == true) {
 
@@ -137,7 +137,7 @@ public class HandcodeOverlay {
                                         status.append("§d");
                                         String symbol = "";
 
-                                        if (is_empowered_card_negative == NBTManager.Mob.getLogic(ScreenDrawing.player_local, "spell1", "is_card_negative" + number)) {
+                                        if (is_empowered_card_negative == NBTManager.Mob.getLogic(ScreenDrawing.player_local, "spell_a1", "is_card_negative" + number)) {
 
                                             symbol = "<";
 
@@ -147,8 +147,8 @@ public class HandcodeOverlay {
 
                                         }
 
-                                        status.repeat(symbol, (int) NBTManager.Mob.getNumber(ScreenDrawing.player_local, "spell1", "empowered_card_level"));
-                                        status.append(" ").append(TimeUtils.convertSecondToReadable(TimeUtils.getRemain(NBTManager.Mob.getText(ScreenDrawing.player_local, "spell1", "timestamp_next_bonus"))));
+                                        status.repeat(symbol, (int) NBTManager.Mob.getNumber(ScreenDrawing.player_local, "spell_a1", "empowered_card_level"));
+                                        status.append(" ").append(TimeUtils.convertSecondToReadable(TimeUtils.getRemain(NBTManager.Mob.getText(ScreenDrawing.player_local, "spell_a1", "timestamp_next_bonus"))));
 
                                     }
 
@@ -161,13 +161,13 @@ public class HandcodeOverlay {
                                 ScreenDrawing.Position.addZ(2);
                                 String target_duration = "";
 
-                                if (NBTManager.Mob.getText(ScreenDrawing.player_local, "spell1", "card_status" + number).equals("Distributing") == false || NBTManager.Mob.getNumber(ScreenDrawing.player_local, "spell1", "number_of_target_detected" + number) == 0) {
+                                if (NBTManager.Mob.getText(ScreenDrawing.player_local, "spell_a1", "card_status" + number).equals("Distributing") == false || NBTManager.Mob.getNumber(ScreenDrawing.player_local, "spell_a1", "number_of_target_detected" + number) == 0) {
 
                                     target_duration = "0";
 
                                 } else {
 
-                                    target_duration = (int) NBTManager.Mob.getNumber(ScreenDrawing.player_local, "spell1", "number_of_target_detected" + number) + " - " + TimeUtils.convertSecondToReadable((long) NBTManager.Mob.getNumber(ScreenDrawing.player_local, "spell1", "remaining_duration" + number));
+                                    target_duration = (int) NBTManager.Mob.getNumber(ScreenDrawing.player_local, "spell_a1", "number_of_target_detected" + number) + " - " + TimeUtils.convertSecondToReadable((long) NBTManager.Mob.getNumber(ScreenDrawing.player_local, "spell_a1", "remaining_duration" + number));
 
                                 }
 

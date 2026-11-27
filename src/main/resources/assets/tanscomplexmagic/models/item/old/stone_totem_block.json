@@ -1,7 +1,7 @@
 {
   "parent": "item/generated",
   "textures": {
-    "layer0": "lotw:items/basicspell11"
+    "layer0": "lotw:items/basicspell_a11"
   },
   "render_type": "translucent"
 }
