@@ -130,106 +130,6 @@ public class EntityManager {
 
     }
 
-    public static Vec3 getPosLook (Entity entity, double offsetX, double offsetY, double offsetZ) {
-
-        Vec3 vec3_forward = Vec3.directionFromRotation(entity.getXRot(), entity.getYRot());
-        Vec3 vec3_vertical = null;
-
-        if (Math.abs(vec3_forward.y) > 0.999) {
-
-            vec3_vertical = new Vec3(0,0,1);
-
-        } else {
-
-            vec3_vertical = new Vec3(0,1,0);
-
-        }
-
-        Vec3 vec3_horizontal = vec3_forward.cross(vec3_vertical).normalize();
-        Vec3 vec3_vertical_adjust = vec3_horizontal.cross(vec3_forward).normalize();
-        return entity.getEyePosition().add(vec3_horizontal.scale(offsetX)).add(vec3_vertical_adjust.scale(offsetY)).add(vec3_forward.scale(offsetZ));
-    }
-
-    public static Vec3 getPosLookReverse (Entity entity, Vec3 vec3, double offsetX, double offsetY, double offsetZ) {
-
-        Vec3 forward_behind = vec3.subtract(entity.getEyePosition()).normalize();
-        Vec3 left_right = forward_behind.cross(new Vec3(0, 1, 0)).normalize();
-        Vec3 up = left_right.cross(forward_behind).normalize();
-        return entity.getEyePosition().add(left_right.scale(offsetX)).add(up.scale(offsetY)).add(forward_behind.scale(offsetZ));
-
-    }
-
-    public static Vec3 getPosRay (Entity entity, Vec3 vec3, boolean is_eye_position) {
-
-        Vec3 vec3_from = null;
-        
-        if (is_eye_position == true) {
-
-            vec3_from = entity.getEyePosition();
-            
-        } else {
-
-            vec3_from = entity.position();
-            
-        }
-
-        BlockHitResult result = entity.level().clip(new ClipContext(vec3_from, vec3, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, entity));
-        Vec3 vec3_convert = result.getLocation();
-
-        if (result.getType() == HitResult.Type.BLOCK) {
-
-            Vec3 normal = Vec3.atLowerCornerOf(result.getDirection().getNormal());
-            vec3_convert = vec3_convert.add(normal.scale(0.1));
-
-        }
-
-        return vec3_convert;
-
-    }
-
-    public static Vec3 getPosRayWithDistance (Entity entity, Vec3 vec3, double distance, boolean is_eye_position) {
-
-        Vec3 vec3_base = null;
-
-        if (is_eye_position == true) {
-
-            vec3_base = entity.getEyePosition(1f);
-
-        } else {
-
-            vec3_base = entity.getPosition(1f);
-
-        }
-
-        vec3 = vec3.subtract(vec3_base).normalize();
-        return getPosRay(entity, vec3_base.add(vec3.scale(distance)), is_eye_position);
-
-    }
-
-    public static Vec3 getPosRayForward (Entity entity, double distance, boolean is_eye_position) {
-
-        Vec3 vec3 = null;
-
-        if (is_eye_position == true) {
-
-            vec3 = entity.getEyePosition(1f);
-
-        } else {
-
-            vec3 = entity.getPosition(1f);
-
-        }
-
-        return getPosRay(entity, vec3.add(entity.getViewVector(1f).scale(distance)), is_eye_position);
-
-    }
-
-    public static boolean testPosRayNoBlocking (Entity entity, Vec3 vec3, boolean is_eye_position) {
-
-        return getPosRay(entity, vec3, is_eye_position).distanceTo(vec3) < 0.1;
-
-    }
-
     public static Entity getTarget (Entity entity) {
 
         if (entity instanceof Mob mob) {
@@ -476,20 +376,7 @@ public class EntityManager {
                 });
 
                 entities = list;
-
-                if (entities.isEmpty() == false) {
-
-                    map.put(request, entities);
-
-                }
-
-            } else {
-
-                if (entities.isEmpty() == true) {
-
-                    map.remove(request);
-
-                }
+                map.put(request, entities);
 
             }
 
@@ -680,6 +567,107 @@ public class EntityManager {
             }
 
             return list;
+
+        }
+
+    }
+
+    public static class DirectionalPos {
+
+        public record Result (Vec3 vec3, boolean is_hit_block) {}
+
+        public static Vec3 getOffset (Entity entity, double offsetX, double offsetY, double offsetZ) {
+
+            Vec3 vec3_forward = Vec3.directionFromRotation(entity.getXRot(), entity.getYRot());
+            Vec3 vec3_vertical = null;
+
+            if (Math.abs(vec3_forward.y) > 0.999) {
+
+                vec3_vertical = new Vec3(0,0,1);
+
+            } else {
+
+                vec3_vertical = new Vec3(0,1,0);
+
+            }
+
+            Vec3 vec3_horizontal = vec3_forward.cross(vec3_vertical).normalize();
+            Vec3 vec3_vertical_adjust = vec3_horizontal.cross(vec3_forward).normalize();
+            return entity.getEyePosition().add(vec3_horizontal.scale(offsetX)).add(vec3_vertical_adjust.scale(offsetY)).add(vec3_forward.scale(offsetZ));
+        }
+
+        public static Vec3 getLookThenOffset (Entity entity, Vec3 vec3, double offsetX, double offsetY, double offsetZ) {
+
+            Vec3 forward_behind = vec3.subtract(entity.getEyePosition()).normalize();
+            Vec3 left_right = forward_behind.cross(new Vec3(0, 1, 0)).normalize();
+            Vec3 up = left_right.cross(forward_behind).normalize();
+            return entity.getEyePosition().add(left_right.scale(offsetX)).add(up.scale(offsetY)).add(forward_behind.scale(offsetZ));
+
+        }
+
+        public static Result getRay (Entity entity, Vec3 vec3, boolean is_eye_position) {
+
+            Vec3 vec3_from = null;
+
+            if (is_eye_position == true) {
+
+                vec3_from = entity.getEyePosition();
+
+            } else {
+
+                vec3_from = entity.position();
+
+            }
+
+            BlockHitResult result = entity.level().clip(new ClipContext(vec3_from, vec3, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, entity));
+            boolean is_hit_block = result.getType() == HitResult.Type.BLOCK;
+            vec3 = result.getLocation();
+
+            if (is_hit_block == true) {
+
+                Vec3 vec3_normal = Vec3.atLowerCornerOf(result.getDirection().getNormal());
+                vec3 = vec3.add(vec3_normal.scale(0.1));
+
+            }
+
+            return new Result(vec3, is_hit_block);
+
+        }
+
+        public static Result getRayWithDistance (Entity entity, Vec3 vec3, double distance, boolean is_eye_position) {
+
+            Vec3 vec3_base = null;
+
+            if (is_eye_position == true) {
+
+                vec3_base = entity.getEyePosition(1f);
+
+            } else {
+
+                vec3_base = entity.getPosition(1f);
+
+            }
+
+            vec3 = vec3.subtract(vec3_base).normalize();
+            return getRay(entity, vec3_base.add(vec3.scale(distance)), is_eye_position);
+
+        }
+
+        public static Result getRayForward (Entity entity, double distance, boolean is_eye_position) {
+
+            Vec3 vec3 = null;
+
+            if (is_eye_position == true) {
+
+                vec3 = entity.getEyePosition(1f);
+
+            } else {
+
+                vec3 = entity.getPosition(1f);
+
+            }
+
+            return getRay(entity, vec3.add(entity.getViewVector(1f).scale(distance)), is_eye_position);
 
         }
 

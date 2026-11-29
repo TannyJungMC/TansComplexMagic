@@ -52,7 +52,7 @@ public class Utils {
 
         }
 
-        public static String[] convertSystem (Player player, String[] tags) {
+        public static String[] convertSystemUser (Player player, String[] tags) {
 
             List<String> list = new ArrayList<>();
             list.add(Core.mod_id_big + "-system-" + getPlayerID(player));

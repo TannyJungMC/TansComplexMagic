@@ -177,13 +177,17 @@ public class Book {
             // Fly Follow
             {
 
-                Vec3 vec3 = getStayPosition(entity_book);
-                boolean is_follow = vec3.x == 0 && vec3.y == 0 && vec3.z == 0;
+                boolean is_follow = isFollow(entity_book) == true;
+                Vec3 vec3 = null;
 
                 if (is_follow == true) {
 
-                    vec3 = EntityManager.getPosLook(player_server, 1.25, 0, 1.25);
+                    vec3 = EntityManager.DirectionalPos.getOffset(player_server, 1.25, 0, 1.25);
                     vec3 = new Vec3(vec3.x, player_server.getEyeY() + 0.75, vec3.z);
+
+                } else {
+
+                    vec3 = getStayPosition(entity_book);
 
                 }
 
@@ -191,21 +195,17 @@ public class Book {
 
                 if (distance > MOVE_SPEED + 0.5) {
 
-                    entity_book.setPos(EntityManager.getPosRayWithDistance(entity_book, vec3, MOVE_SPEED, false));
+                    entity_book.setPos(EntityManager.DirectionalPos.getRayWithDistance(entity_book, vec3, MOVE_SPEED, false).vec3());
 
                 } else {
 
-                    if (is_follow == false) {
+                    if (is_follow == false && isCurrentlyStay(entity_book) == false) {
 
-                        if (entity_book.getX() != vec3.x && entity_book.getZ() != vec3.z) {
+                        entity_book.setPos(vec3);
 
-                            entity_book.setPos(vec3);
+                        if (player_server.serverLevel().getBlockState(entity_book.blockPosition()).isAir() == true) {
 
-                            if (player_server.serverLevel().getBlockState(entity_book.blockPosition()).isAir() == true) {
-
-                                BlockManager.placeNormal(player_server.serverLevel(), entity_book.blockPosition(), BlockManager.setPropertyNumber(Blocks.LIGHT.defaultBlockState(), "level", 10));
-
-                            }
+                            BlockManager.placeNormal(player_server.serverLevel(), entity_book.blockPosition(), BlockManager.PropertyData.setNumber(Blocks.LIGHT.defaultBlockState(), "level", 10));
 
                         }
 
@@ -244,9 +244,9 @@ public class Book {
             }
 
             int delay = (int) NBTManager.Mob.getNumber(entity_book, "main", "open_delay");
-            String custom_look_target = NBTManager.Mob.getText(entity_book, "main", "custom_look_target");
+            Vec3 vec3_look = getCustomLook(entity_book);
 
-            if (isUserLookAt(player_server, entity_book) == true || custom_look_target.isEmpty() == false) {
+            if (isUserLookAt(player_server, entity_book) == true || hasCustomLook(entity_book) == true) {
 
                 if (delay > 0) {
 
@@ -262,31 +262,13 @@ public class Book {
 
                 }
 
-                Entity entity_look_target = null;
-
                 if (isUserLookAt(player_server, entity_book) == true) {
 
-                    entity_look_target = player_server;
-
-                } else {
-
-                    entity_look_target = EntityManager.getByUUID(player_server.serverLevel(), custom_look_target);
+                    vec3_look = player_server.getEyePosition();
 
                 }
 
-                if (entity_look_target != null) {
-
-                    if (entity_look_target == entity_book) {
-
-                        entity_book.lookAt(EntityAnchorArgument.Anchor.FEET, entity_book.position().add(0, 1, 0));
-
-                    } else {
-
-                        entity_book.lookAt(EntityAnchorArgument.Anchor.FEET, entity_look_target.getEyePosition());
-
-                    }
-
-                }
+                entity_book.lookAt(EntityAnchorArgument.Anchor.FEET, vec3_look);
 
             } else {
 
@@ -313,7 +295,7 @@ public class Book {
 
         public static Entity get (ServerPlayer player_server) {
 
-            return EntityManager.Population.getEverywhereOneStatic(player_server.serverLevel(), "", "", Utils.Tag.convertSystem(player_server, new String[]{"flying_user_book"}));
+            return EntityManager.Population.getEverywhereOneStatic(player_server.serverLevel(), "", "", Utils.Tag.convertSystemUser(player_server, new String[]{"flying_user_book"}));
 
         }
 
@@ -327,7 +309,7 @@ public class Book {
 
             }
 
-            entity_book = DisplayManager.summonItem(player_server.serverLevel(), vec3, (int) (Math.random() * 360), 0, 1, true, "Flying User Book", Utils.Tag.convertSystem(player_server, new String[]{"flying_user_book"}), "tanscomplexmagic:user_book");
+            entity_book = DisplayManager.summonItem(player_server.serverLevel(), vec3, (int) (Math.random() * 360), 0, 1, true, "Flying User Book", Utils.Tag.convertSystemUser(player_server, new String[]{"flying_user_book"}), "tanscomplexmagic:user_book");
 
             if (entity_book == null) {
 
@@ -339,7 +321,7 @@ public class Book {
 
             vec3 = getStayPosition(entity_book);
             entity_book.setPos(vec3);
-            BlockManager.placeNormal(player_server.serverLevel(), entity_book.blockPosition(), BlockManager.setPropertyNumber(Blocks.LIGHT.defaultBlockState(), "level", 10));
+            BlockManager.placeNormal(player_server.serverLevel(), entity_book.blockPosition(), BlockManager.PropertyData.setNumber(Blocks.LIGHT.defaultBlockState(), "level", 10));
             NBTManager.Mob.setNumber(entity_book, "main", "open_delay", 20, false);
             player_server.setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
 
@@ -368,7 +350,7 @@ public class Book {
 
             });
 
-            for (Entity entity_book : EntityManager.Population.getEverywhereStatic(player_server.serverLevel(), "", "", Utils.Tag.convertSystem(player_server, new String[]{"flying_user_book"}))) {
+            for (Entity entity_book : EntityManager.Population.getEverywhereStatic(player_server.serverLevel(), "", "", Utils.Tag.convertSystemUser(player_server, new String[]{"flying_user_book"}))) {
 
                 DisplayManager.setItemID(entity_book, "tanscomplexmagic:user_book");
                 GameUtils.playSound(player_server.serverLevel(), entity_book.position(), (Math.random() * 0.5) + 0.5, 50, "minecraft:block.bell.use");
@@ -398,6 +380,20 @@ public class Book {
             double stayY = NBTManager.Mob.getNumber(entity_book, "main", "stayY");
             double stayZ = NBTManager.Mob.getNumber(entity_book, "main", "stayZ");
             return new Vec3(stayX, stayY, stayZ);
+
+        }
+
+        public static boolean isCurrentlyStay (Entity entity_book) {
+
+            Vec3 vec3 = getStayPosition(entity_book);
+
+            if (entity_book.getX() == vec3.x && entity_book.getZ() == vec3.z) {
+
+                return Math.abs(entity_book.getY() - vec3.y) < 0.25;
+
+            }
+
+            return false;
 
         }
 
@@ -441,6 +437,13 @@ public class Book {
 
         }
 
+        public static boolean isFollow (Entity entity_book) {
+
+            Vec3 vec3 = getStayPosition(entity_book);
+            return vec3.x == 0 && vec3.y == 0 && vec3.z == 0;
+
+        }
+
         public static void setFollow (ServerPlayer player_server, Entity entity_book) {
 
             NBTManager.Mob.setNumber(entity_book, "main", "stayX", 0, false);
@@ -459,23 +462,41 @@ public class Book {
 
         }
 
-        public static void setCustomLookTarget (Entity entity_book, Entity entity_target) {
+        public static Vec3 getCustomLook (Entity entity_book) {
 
-            String uuid = "";
+            double posX = NBTManager.Mob.getNumber(entity_book, "main", "lookX");
+            double posY = NBTManager.Mob.getNumber(entity_book, "main", "lookY");
+            double posZ = NBTManager.Mob.getNumber(entity_book, "main", "lookZ");
+            return new Vec3(posX, posY, posZ);
 
-            if (entity_target != null) {
+        }
 
-                uuid = entity_target.getStringUUID();
+        public static void setCustomLook (Entity entity_book, Vec3 vec3) {
 
-            }
+            NBTManager.Mob.setNumber(entity_book, "main", "lookX", vec3.x, false);
+            NBTManager.Mob.setNumber(entity_book, "main", "lookY", vec3.y, false);
+            NBTManager.Mob.setNumber(entity_book, "main", "lookZ", vec3.z, false);
 
-            NBTManager.Mob.setText(entity_book, "main", "custom_look_target", uuid, false);
+        }
+
+        public static void resetCustomLook (Entity entity_book) {
+
+            NBTManager.Mob.setNumber(entity_book, "main", "lookX", 0, false);
+            NBTManager.Mob.setNumber(entity_book, "main", "lookY", 0, false);
+            NBTManager.Mob.setNumber(entity_book, "main", "lookZ", 0, false);
+
+        }
+
+        public static boolean hasCustomLook (Entity entity_book) {
+
+            Vec3 vec3 = getCustomLook(entity_book);
+            return vec3.x != 0 || vec3.y != 0 || vec3.z != 0;
 
         }
 
         public static boolean isUserLookAt (ServerPlayer player_server, Entity entity_book) {
 
-            return EntityManager.getPosRayForward(player_server, 1, true).distanceTo(entity_book.position()) < 0.5 || EntityManager.getPosRayForward(player_server, 0.5, true).distanceTo(entity_book.position()) < 0.5;
+            return EntityManager.DirectionalPos.getRayForward(player_server, 1, true).vec3().distanceTo(entity_book.position()) < 0.5 || EntityManager.DirectionalPos.getRayForward(player_server, 0.5, true).vec3().distanceTo(entity_book.position()) < 0.5;
 
         }
 

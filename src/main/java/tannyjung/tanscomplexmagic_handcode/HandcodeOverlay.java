@@ -15,7 +15,7 @@ public class HandcodeOverlay {
     public static void eventInGame () {
 
         ScreenDrawing.Position.set(ScreenDrawing.Anchor.Type.TOP_LEFT, 10, 10);
-        boolean have_spell_b = false;
+        boolean have_basic_spell = false;
 
         // Basic Spells
         {
@@ -24,7 +24,7 @@ public class HandcodeOverlay {
 
             if (spell_b.isEmpty() == false && NBTManager.Mob.getLogic(ScreenDrawing.player_local, "spell_b", "is_overlay_enable") == true) {
 
-                have_spell_b = true;
+                have_basic_spell = true;
 
                 if (spell_b.equals("Territory Guardian") == true) {
 
@@ -57,6 +57,14 @@ public class HandcodeOverlay {
 
             advanced_spell = "test";
 
+
+
+
+
+
+
+
+
             if (advanced_spell.isEmpty() == false) {
 
                 // False Divination
@@ -64,7 +72,7 @@ public class HandcodeOverlay {
 
                     if (NBTManager.Mob.getLogic(ScreenDrawing.player_local, "spell_a1", "is_active") == true && NBTManager.Mob.getLogic(ScreenDrawing.player_local, "spell_a1", "is_overlay_enable") == true) {
 
-                        if (have_spell_b == true) {
+                        if (have_basic_spell == true) {
 
                             ScreenDrawing.Position.addZ(8);
                             ScreenDrawing.ComponentOverlay.drawTextBasic(0.4, "§f------------------------------");
@@ -132,6 +140,26 @@ public class HandcodeOverlay {
                                     status.append(positive_negative);
                                     status.append(" ");
 
+                                    if (NBTManager.Mob.getLogic(ScreenDrawing.player_local, "spell_a1", "is_card_activate_effect" + number) == true) {
+
+                                        card_status = NBTManager.Mob.getText(ScreenDrawing.player_local, "spell_a1", "card_status" + number);
+
+                                        if (card_status.equals("Distributing") == true) {
+
+                                            status.append("§b[O] ");
+
+                                        } else if (card_status.equals("Flipping") == true) {
+
+                                            status.append("§6[>] ");
+
+                                        } else {
+
+                                            status.append("§7[=] ");
+
+                                        }
+
+                                    }
+
                                     if (number == empowered_card) {
 
                                         status.append("§d");
@@ -148,7 +176,7 @@ public class HandcodeOverlay {
                                         }
 
                                         status.repeat(symbol, (int) NBTManager.Mob.getNumber(ScreenDrawing.player_local, "spell_a1", "empowered_card_level"));
-                                        status.append(" ").append(TimeUtils.convertSecondToReadable(TimeUtils.getRemain(NBTManager.Mob.getText(ScreenDrawing.player_local, "spell_a1", "timestamp_next_bonus"))));
+                                        status.append(" ").append(TimeUtils.convertSecondToReadable(TimeUtils.getRemain(NBTManager.Mob.getText(ScreenDrawing.player_local, "spell_a1", "timestamp_next_empower"))));
 
                                     }
 

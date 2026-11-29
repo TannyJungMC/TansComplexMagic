@@ -36,7 +36,7 @@ public class SpellA1 {
 
         if (pos == null) {
 
-            pos = BlockPos.containing(EntityManager.getPosRayForward(player_server, 200, true));
+            pos = BlockPos.containing(EntityManager.DirectionalPos.getRayForward(player_server, 200, true).vec3());
 
             if (BlockManager.isPassable(player_server.serverLevel(), pos) == false || BlockManager.isPassable(player_server.serverLevel(), pos.below()) == true) {
 
@@ -48,7 +48,7 @@ public class SpellA1 {
 
         GameUtils.spawnParticle(player_server.serverLevel(), pos.getCenter().add(0, -0.5, 0), 0, 0, 0, 1, 10, "minecraft:instant_effect");
 
-        Entity entity_center = EntityManager.summonSystem(player_server.serverLevel(), pos.getCenter().add(0, -0.5, 0), false, "minecraft:marker", "Zodiac Center", Utils.Tag.convertSystem(player_server, new String[]{"spell_a1", "spell_a1_center"}), "");
+        Entity entity_center = EntityManager.summonSystem(player_server.serverLevel(), pos.getCenter().add(0, -0.5, 0), false, "minecraft:marker", "Zodiac Center", Utils.Tag.convertSystemUser(player_server, new String[]{"spell_a1", "spell_a1-center"}), "");
 
         if (entity_center == null) {
 
@@ -68,7 +68,7 @@ public class SpellA1 {
 
     public static void loopTick (ServerPlayer player_server) {
 
-        Entity entity_center = EntityManager.Population.getEverywhereOneStatic(player_server.serverLevel(), "", "", Utils.Tag.convertSystem(player_server, new String[]{"spell_a1", "spell_a1_center"}));
+        Entity entity_center = EntityManager.Population.getEverywhereOneStatic(player_server.serverLevel(), "", "", Utils.Tag.convertSystemUser(player_server, new String[]{"spell_a1", "spell_a1-center"}));
 
         if (entity_center == null) {
 
@@ -158,7 +158,7 @@ public class SpellA1 {
 
         Empower.loopSecond(player_server);
 
-        Entity entity_center = EntityManager.Population.getEverywhereOneStatic(player_server.serverLevel(), "", "", Utils.Tag.convertSystem(player_server, new String[]{"spell_a1", "spell_a1_center"}));
+        Entity entity_center = EntityManager.Population.getEverywhereOneStatic(player_server.serverLevel(), "", "", Utils.Tag.convertSystemUser(player_server, new String[]{"spell_a1", "spell_a1-center"}));
 
         if (entity_center == null) {
 
@@ -240,7 +240,7 @@ public class SpellA1 {
 
             removeAll(player_server);
 
-            Entity entity_center = EntityManager.Population.getEverywhereOneStatic(player_server.serverLevel(), "", "", Utils.Tag.convertSystem(player_server, new String[]{"spell_a1", "spell_a1_center"}));
+            Entity entity_center = EntityManager.Population.getEverywhereOneStatic(player_server.serverLevel(), "", "", Utils.Tag.convertSystemUser(player_server, new String[]{"spell_a1", "spell_a1-center"}));
 
             if (entity_center == null) {
 
@@ -299,7 +299,7 @@ public class SpellA1 {
             for (int number : numbers) {
 
                 entity_center.setYRot((float) (entity_center.getYRot() + (360.0 / numbers.length)));
-                DisplayManager.summonItem(player_server.serverLevel(), vec3, (int) (entity_center.getYRot() + 180), 90, 0, true, "Zodiac Card " + number, Utils.Tag.convertSystem(player_server, new String[]{"spell_a1", "spell_a1_card", "spell_a1_card" + number}), "tanscomplexmagic:spell_a_1_card_" + number);
+                DisplayManager.summonItem(player_server.serverLevel(), vec3, (int) (entity_center.getYRot() + 180), 90, 0, true, "Zodiac Card " + number, Utils.Tag.convertSystemUser(player_server, new String[]{"spell_a1", "spell_a1-card", "spell_a1-card" + number}), "tanscomplexmagic:spell_a_1_card_" + number);
 
                 if (entity_center.getYRot() >= 360) {
 
@@ -408,7 +408,7 @@ public class SpellA1 {
                 targets.put("ally_non_player", EntityManager.Population.filter(list, "!minecraft:player", "", tag_ally));
                 targets.put("non_ally_player", EntityManager.Population.filter(list, "minecraft:player", "", tag_enemy));
                 targets.put("non_ally_non_player", EntityManager.Population.filter(list, "!minecraft:player", "", tag_enemy));
-                targets.put("mark", EntityManager.Population.filter(list, "", "", new String[]{Utils.Tag.getSystemUser(player_server, "spell_a1_mark")}));
+                targets.put("mark", EntityManager.Population.filter(list, "", "", new String[]{Utils.Tag.getSystemUser(player_server, "spell_a1-mark")}));
 
             }
 
@@ -634,7 +634,7 @@ public class SpellA1 {
 
             }
 
-            entity_card.setPos(EntityManager.getPosLook(entity_center, 0, height, far));
+            entity_card.setPos(EntityManager.DirectionalPos.getOffset(entity_center, 0, height, far));
 
         }
 
@@ -822,7 +822,7 @@ public class SpellA1 {
 
             for (int number = 1; number <= 13; number++) {
 
-                entity = EntityManager.Population.getEverywhereOneStatic(player_server.serverLevel(), "", "", Utils.Tag.convertSystem(player_server, new String[]{"spell_a1_card" + number}));
+                entity = EntityManager.Population.getEverywhereOneStatic(player_server.serverLevel(), "", "", Utils.Tag.convertSystemUser(player_server, new String[]{"spell_a1-card" + number}));
 
                 if (entity == null) {
 
@@ -1146,7 +1146,7 @@ public class SpellA1 {
 
                                         }
 
-                                        EntityManager.go(scan, EntityManager.getPosLookReverse(scan, entity.position(), 0, 0, -10), 0.75);
+                                        EntityManager.go(scan, EntityManager.DirectionalPos.getLookThenOffset(scan, entity.position(), 0, 0, -10), 0.75);
 
                                     }
 
@@ -1213,7 +1213,7 @@ public class SpellA1 {
 
                                         }
 
-                                        EntityManager.go(scan, EntityManager.getPosLookReverse(scan, entity.position(), 0, 0, -10), 0.75);
+                                        EntityManager.go(scan, EntityManager.DirectionalPos.getLookThenOffset(scan, entity.position(), 0, 0, -10), 0.75);
 
                                     }
 
@@ -1354,7 +1354,7 @@ public class SpellA1 {
                                 for (Entity scan : EntityManager.Population.getAreaOnlyLiving((ServerLevel) entity.level(), entity.position(), 20, "", "", new String[]{})) {
 
                                     EntityManager.clearTarget(scan);
-                                    EntityManager.go(scan, EntityManager.getPosLookReverse(scan, entity.position(), 0, 0, -20), 1.5);
+                                    EntityManager.go(scan, EntityManager.DirectionalPos.getLookThenOffset(scan, entity.position(), 0, 0, -20), 1.5);
 
                                 }
 
@@ -1955,9 +1955,9 @@ public class SpellA1 {
             int empowered_card_level = 0;
             boolean is_empowered_card_negative = false;
 
-            if (TimeUtils.isPassed(NBTManager.Mob.getText(player_server, "spell_a1", "timestamp_next_bonus")) == true) {
+            if (TimeUtils.isPassed(NBTManager.Mob.getText(player_server, "spell_a1", "timestamp_next_empower")) == true) {
 
-                NBTManager.Mob.setText(player_server, "spell_a1", "timestamp_next_bonus", TimeUtils.getTimestampEvery(1, 0, 0), true);
+                NBTManager.Mob.setText(player_server, "spell_a1", "timestamp_next_empower", TimeUtils.getTimestampEvery(1, 0, 0), true);
 
                 RandomSource random = RandomSource.create(Long.parseLong(TimeUtils.getTimestampCurrent()));
                 number = random.nextInt(13) + 1;

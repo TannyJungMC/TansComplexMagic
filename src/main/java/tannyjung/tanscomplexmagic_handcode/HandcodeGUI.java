@@ -165,7 +165,7 @@ public class HandcodeGUI {
             GUIManager.register(HandcodeGUIIndex.book_spell_b_wiki2, () -> {
 
                 generateBackground();
-                generateBasicSpellWiki(false, "Territory Guardian", 1, new String[]{"The 1st spell in the list. A spell of area guard. Make flying book shoots small fireballs at enemies.", "The book will target nearest enemy in the radius, within its line of sight. Then shoots homing fireballs with medium damage, one at a time. The delay between shots increases by the farther away enemy.", "There are 2 target modes. Attacker and enemy non-player. Attacker mode makes the book attack any creature that targets you, this including other players but only if they hurt you. While enemy non-player mode makes the book attack any creature in the type of enemy. Such as zombies, slimes, and pillagers."});
+                generateBasicSpellWiki(false, "Territory Guardian", 1, new String[]{"The 1st spell in the list. A spell of area guard. Make flying book shoots small fireballs at enemies.", "The book will target nearest enemy in the radius, within its line of sight. Then shoots homing fireballs with medium damage, one at a time. The delay between shots increases by the farther away enemy.", "There are 2 target modes. Attacker and enemy non-player. Attacker mode makes the book attack any non-ally creature that targets you, this including other players but only if they hurt you. While enemy non-player mode makes the book attack any non-ally creature in the type of enemy. Such as zombies, slimes, and pillagers."});
                 generateBasicSpellWiki(true, "Shooting Star", 2, new String[]{"The 2nd spell in the list. A spell of temporary light. Create a movable light orb, which follow the book.", "The book turns mana to light. The brightness, radius, and duration of the light is based from the mana you spend. Smallest orb is like mana saving mode, can be useful in emergencies with longest light duration. While biggest orb uses a lot of mana, shortest duration, but can provide illumination over a large area.", "The light will work like a general light source. Can block monsters from spawning in the area, as well as prevent some spawner blocks to work."});
 
             });
@@ -180,7 +180,7 @@ public class HandcodeGUI {
                 ScreenDrawing.ComponentOverlay.drawTextBasic(1, "Select Spell");
                 ScreenDrawing.Position.addZ(8);
 
-                ScreenDrawing.ComponentWidget.Radio.drawBasicTrigger("main", "spell_b", new String[]{"None", "Territory Guardian", "Shooting Star", "Wall of Vines (Not Available Yet)", "Spatial Tentacle (Not Available Yet)", "Pigeon Post (Not Available Yet)"}, () -> {
+                ScreenDrawing.ComponentWidget.Radio.drawBasicTrigger("main", "spell_b", new String[]{"None", "Territory Guardian", "Shooting Star", "Seeking Chain", "Wall of Vines (Not Available Yet)", "Spatial Tentacle (Not Available Yet)", "Pigeon Post (Not Available Yet)"}, () -> {
 
                     NetworkManager.runServer("gui", "spell_b_restart", new CompoundTag());
 
@@ -321,7 +321,7 @@ public class HandcodeGUI {
 
                 ScreenDrawing.ComponentOverlay.drawTextBasic(ScreenDrawing.NORMAL_FONT_SCALE, "- Effect Type : " + positive_negative);
                 ScreenDrawing.Position.addZ(4);
-                ScreenDrawing.ComponentOverlay.drawTextBasic(ScreenDrawing.NORMAL_FONT_SCALE, "- Remaining Time : " + TimeUtils.convertSecondToReadable(TimeUtils.getRemain(NBTManager.Mob.getText(ScreenDrawing.player_local, "spell_a1", "timestamp_next_bonus"))));
+                ScreenDrawing.ComponentOverlay.drawTextBasic(ScreenDrawing.NORMAL_FONT_SCALE, "- Remaining Time : " + TimeUtils.convertSecondToReadable(TimeUtils.getRemain(NBTManager.Mob.getText(ScreenDrawing.player_local, "spell_a1", "timestamp_next_empower"))));
 
             });
 
@@ -330,7 +330,7 @@ public class HandcodeGUI {
                 generateBackground();
 
                 ScreenDrawing.Position.set(ScreenDrawing.Anchor.Type.CENTER, 8 * -22 + 0, 8 * -12 + 0);
-                ScreenDrawing.ComponentWidget.Board.drawEntity("Target Mark", Utils.Tag.getSystemUser(ScreenDrawing.player_local, "spell_a1_mark"), "   You can mark specific targets you want to give effects using this list. Once adding them, you can enable target mode \"Mark\" in the card settings page.");
+                ScreenDrawing.ComponentWidget.Board.drawEntity("Target Mark", Utils.Tag.getSystemUser(ScreenDrawing.player_local, "spell_a1-mark"), "   You can mark specific targets you want to give effects using this list. Once adding them, you can enable target mode \"Mark\" in the card settings page.");
 
             });
 
@@ -355,7 +355,7 @@ public class HandcodeGUI {
 
                 ScreenDrawing.ComponentWidget.ButtonNormal.drawText(160, "Activate Effects", () -> {
 
-                    NetworkManager.runServer("gui", "spell_a1_activate_effects", new CompoundTag());
+                    NetworkManager.runServer("gui", "spell_a1-activate_effects", new CompoundTag());
 
                 });
 
@@ -363,7 +363,7 @@ public class HandcodeGUI {
 
                 ScreenDrawing.ComponentWidget.ButtonNormal.drawText(160, "Deactivate Effects", () -> {
 
-                    NetworkManager.runServer("gui", "spell_a1_deactivate_effect", new CompoundTag());
+                    NetworkManager.runServer("gui", "spell_a1-deactivate_effect", new CompoundTag());
 
                 });
 
@@ -372,7 +372,7 @@ public class HandcodeGUI {
 
                 ScreenDrawing.ComponentWidget.ButtonNormal.drawText(80, "Activate Cards", () -> {
 
-                    NetworkManager.runServer("gui", "spell_a1_activate_cards", new CompoundTag());
+                    NetworkManager.runServer("gui", "spell_a1-activate_cards", new CompoundTag());
 
                 });
 
@@ -381,7 +381,7 @@ public class HandcodeGUI {
 
                 ScreenDrawing.ComponentWidget.ButtonNormal.drawText(80, "Deactivate Cards", () -> {
 
-                    NetworkManager.runServer("gui", "spell_a1_deactivate_cards", new CompoundTag());
+                    NetworkManager.runServer("gui", "spell_a1-deactivate_cards", new CompoundTag());
 
                 });
 
@@ -859,7 +859,7 @@ public class HandcodeGUI {
                 tag.putString("positive_negative", "positive");
                 tag.putInt("capacitor_per_mana", capacitor_per_mana_positive);
                 tag.putInt("mana", 1);
-                NetworkManager.runServer("gui", "spell_a1_buy", tag);
+                NetworkManager.runServer("gui", "spell_a1-buy", tag);
 
             });
 
@@ -873,7 +873,7 @@ public class HandcodeGUI {
                 tag.putString("positive_negative", "positive");
                 tag.putInt("capacitor_per_mana", capacitor_per_mana_positive);
                 tag.putInt("mana", 10);
-                NetworkManager.runServer("gui", "spell_a1_buy", tag);
+                NetworkManager.runServer("gui", "spell_a1-buy", tag);
 
             });
 
@@ -890,7 +890,7 @@ public class HandcodeGUI {
                 tag.putString("positive_negative", "negative");
                 tag.putInt("capacitor_per_mana", capacitor_per_mana_positive);
                 tag.putInt("mana", 1);
-                NetworkManager.runServer("gui", "spell_a1_buy", tag);
+                NetworkManager.runServer("gui", "spell_a1-buy", tag);
 
             });
 
@@ -904,7 +904,7 @@ public class HandcodeGUI {
                 tag.putString("positive_negative", "negative");
                 tag.putInt("capacitor_per_mana", capacitor_per_mana_positive);
                 tag.putInt("mana", 10);
-                NetworkManager.runServer("gui", "spell_a1_buy", tag);
+                NetworkManager.runServer("gui", "spell_a1-buy", tag);
 
             });
 

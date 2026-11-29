@@ -1,7 +1,6 @@
 package tannyjung.tanscomplexmagic_handcode;
 
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
@@ -26,7 +25,7 @@ public class HandcodeNetwork {
                             {
 
                                 NBTManager.Mob.setLogic(player_server, "main", "is_main_key_active", true, false);
-                                Entity entity_book = EntityManager.Population.getEverywhereOneStatic(player_server.serverLevel(), "", "", Utils.Tag.convertSystem(player_server, new String[]{"flying_user_book"}));
+                                Entity entity_book = EntityManager.Population.getEverywhereOneStatic(player_server.serverLevel(), "", "", Utils.Tag.convertSystemUser(player_server, new String[]{"flying_user_book"}));
 
                                 if (entity_book != null) {
 
@@ -69,7 +68,7 @@ public class HandcodeNetwork {
 
                                             if (vec3.x == 0 && vec3.y == 0 && vec3.z == 0) {
 
-                                                vec3 = EntityManager.getPosRayForward(player_server, Book.Fly.MAX_DISTANCE_SET_STAY, true);
+                                                vec3 = EntityManager.DirectionalPos.getRayForward(player_server, Book.Fly.MAX_DISTANCE_SET_STAY, true).vec3();
 
                                             } else {
 
@@ -136,11 +135,11 @@ public class HandcodeNetwork {
 
                     }
 
-                    if (name.startsWith("spell_a1_") == true) {
+                    if (name.startsWith("spell_a1-") == true) {
 
                         {
 
-                            if (name.equals("spell_a1_activate") == true) {
+                            if (name.equals("spell_a1-activate") == true) {
 
                                 {
 
@@ -161,7 +160,7 @@ public class HandcodeNetwork {
                                         NBTManager.Mob.setLogic(player_server, "spell_a1", "is_active", false, true);
                                         SpellA1.deactivate(player_server);
 
-                                        for (Entity entity : EntityManager.Population.getEverywhereStatic(player_server.serverLevel(), "", "", Utils.Tag.convertSystem(player_server, new String[]{"spell_a1"}))) {
+                                        for (Entity entity : EntityManager.Population.getEverywhereStatic(player_server.serverLevel(), "", "", Utils.Tag.convertSystemUser(player_server, new String[]{"spell_a1"}))) {
 
                                             entity.discard();
 
@@ -179,7 +178,7 @@ public class HandcodeNetwork {
 
                                 }
 
-                            } else if (name.equals("spell_a1_pause_all") == true) {
+                            } else if (name.equals("spell_a1-pause_all") == true) {
 
                                 {
 
@@ -201,20 +200,20 @@ public class HandcodeNetwork {
 
                                 }
 
-                            } else if (name.startsWith("spell_a1_radius_") == true) {
+                            } else if (name.startsWith("spell_a1-radius_") == true) {
 
                                 {
 
-                                    if (name.equals("spell_a1_radius_stop") == true) {
+                                    if (name.equals("spell_a1-radius_stop") == true) {
 
                                         NBTManager.Mob.setNumber(player_server, "spell_a1", "radius_key_control", 0, false);
                                         NBTManager.Mob.setNumber(player_server, "spell_a1", "radius_key_control_tick", 0, false);
 
-                                    } else if (name.equals("spell_a1_radius_increase") == true) {
+                                    } else if (name.equals("spell_a1-radius_increase") == true) {
 
                                         NBTManager.Mob.setNumber(player_server, "spell_a1", "radius_key_control", 2, false);
 
-                                    } else if (name.equals("spell_a1_radius_decrease") == true) {
+                                    } else if (name.equals("spell_a1-radius_decrease") == true) {
 
                                         NBTManager.Mob.setNumber(player_server, "spell_a1", "radius_key_control", 1, false);
 
@@ -351,15 +350,15 @@ public class HandcodeNetwork {
 
                     }
 
-                } else if (name.startsWith("spell_a1_") == true) {
+                } else if (name.startsWith("spell_a1-") == true) {
 
                     {
 
-                        if (name.startsWith("spell_a1_activate_") == true) {
+                        if (name.startsWith("spell_a1-activate_") == true) {
 
                             {
 
-                                String type = name.substring("spell_a1_activate_".length());
+                                String type = name.substring("spell_a1-activate_".length());
 
                                 if (type.equals("cards") == true) {
 
@@ -385,11 +384,11 @@ public class HandcodeNetwork {
 
                             }
 
-                        } else if (name.startsWith("spell_a1_deactivate_") == true) {
+                        } else if (name.startsWith("spell_a1-deactivate_") == true) {
 
                             {
 
-                                String type = name.substring("spell_a1_deactivate_".length());
+                                String type = name.substring("spell_a1-deactivate_".length());
 
                                 if (type.equals("cards") == true) {
 
@@ -409,7 +408,7 @@ public class HandcodeNetwork {
 
                             }
 
-                        } else if (name.equals("spell_a1_buy") == true) {
+                        } else if (name.equals("spell_a1-buy") == true) {
 
                             {
 

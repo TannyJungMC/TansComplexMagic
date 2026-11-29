@@ -29,33 +29,33 @@ public class HandcodeKeyBinding {
 
             KeyBindingMaker.Create.keyPush("False Divination : Activate", GLFW.GLFW_KEY_1, () -> {
 
-                NetworkManager.runServer("key", "spell_a1_activate", new CompoundTag());
+                NetworkManager.runServer("key", "spell_a1-activate", new CompoundTag());
 
             });
 
             KeyBindingMaker.Create.keyPush("False Divination : Pause All Cards", GLFW.GLFW_KEY_2, () -> {
 
-                NetworkManager.runServer("key", "spell_a1_pause_all", new CompoundTag());
+                NetworkManager.runServer("key", "spell_a1-pause_all", new CompoundTag());
 
             });
 
             KeyBindingMaker.Create.keyPushRelease("False Divination : Radius Decrease", GLFW.GLFW_KEY_3, () -> {
 
-                NetworkManager.runServer("key", "spell_a1_radius_decrease", new CompoundTag());
+                NetworkManager.runServer("key", "spell_a1-radius_decrease", new CompoundTag());
 
             }, () -> {
 
-                NetworkManager.runServer("key", "spell_a1_radius_stop", new CompoundTag());
+                NetworkManager.runServer("key", "spell_a1-radius_stop", new CompoundTag());
 
             });
 
             KeyBindingMaker.Create.keyPushRelease("False Divination : Radius Increase", GLFW.GLFW_KEY_4, () -> {
 
-                NetworkManager.runServer("key", "spell_a1_radius_increase", new CompoundTag());
+                NetworkManager.runServer("key", "spell_a1-radius_increase", new CompoundTag());
 
             }, () -> {
 
-                NetworkManager.runServer("key", "spell_a1_radius_stop", new CompoundTag());
+                NetworkManager.runServer("key", "spell_a1-radius_stop", new CompoundTag());
 
             });
 

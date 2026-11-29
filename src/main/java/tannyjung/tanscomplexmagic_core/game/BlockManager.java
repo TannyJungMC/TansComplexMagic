@@ -8,6 +8,7 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
@@ -180,7 +181,7 @@ public class BlockManager {
 
             if (level_server.isWaterAt(pos) == true) {
 
-                block = setPropertyLogic(block, "waterlogged", true);
+                block = PropertyData.setLogic(block, "waterlogged", true);
 
             }
 
@@ -330,15 +331,15 @@ public class BlockManager {
 
                     if (test instanceof BooleanProperty == true) {
 
-                        block = setPropertyLogic(block, get[0], Boolean.parseBoolean(get[1]));
+                        block = PropertyData.setLogic(block, get[0], Boolean.parseBoolean(get[1]));
 
                     } else if (test instanceof IntegerProperty == true) {
 
-                        block = setPropertyNumber(block, get[0], Integer.parseInt(get[1]));
+                        block = PropertyData.setNumber(block, get[0], Integer.parseInt(get[1]));
 
                     } else if (test instanceof EnumProperty<?> == true) {
 
-                        block = setPropertyCustom(block, get[0], get[1]);
+                        block = PropertyData.setEnum(block, get[0], get[1]);
 
                     }
 
@@ -368,23 +369,27 @@ public class BlockManager {
 
     public static BlockState randomRotation (BlockState block) {
 
+        String direction = "";
+
         if (Math.random() < 0.25) {
 
-            return setPropertyCustom(block, "facing", "north");
+            direction = "north";
 
         } else if (Math.random() < 0.25) {
 
-            return setPropertyCustom(block, "facing", "west");
+            direction = "west";
 
         } else if (Math.random() < 0.25) {
 
-            return setPropertyCustom(block, "facing", "east");
+            direction = "east";
 
         } else {
 
-            return setPropertyCustom(block, "facing", "south");
+            direction = "south";
 
         }
+
+        return PropertyData.setEnum(block, "facing", direction);
 
     }
 
@@ -394,33 +399,19 @@ public class BlockManager {
 
     }
 
-    public static boolean isPassable (LevelAccessor level_accessor, BlockPos pos) {
+    public static boolean isPassable (ServerLevel level_server, BlockPos pos) {
 
-        return level_accessor.getBlockState(pos).getCollisionShape(level_accessor, pos).isEmpty() == true;
-
-    }
-
-    public static boolean getPropertyLogic (BlockState block, String name) {
-
-        Property<?> property = block.getBlock().getStateDefinition().getProperty(name);
-
-        if (property instanceof BooleanProperty == true) {
-
-            return Boolean.parseBoolean(block.getValue(property).toString());
-
-        }
-
-        return false;
+        return level_server.getBlockState(pos).getCollisionShape(level_server, pos).isEmpty() == true;
 
     }
 
-    public static int getPropertyNumber (BlockState block, String name) {
+    public static int getCropAge (ServerLevel level_server, BlockPos pos) {
 
-        Property<?> property = block.getBlock().getStateDefinition().getProperty(name);
+        BlockState block = level_server.getBlockState(pos);
 
-        if (property instanceof IntegerProperty == true) {
+        if (block.getBlock() instanceof CropBlock crop) {
 
-            return Integer.parseInt(block.getValue(property).toString());
+            return crop.getAge(block);
 
         }
 
@@ -428,79 +419,139 @@ public class BlockManager {
 
     }
 
-    public static String getPropertyCustom (BlockState block, String name) {
+    public static void addCropAge (ServerLevel level_server, BlockPos pos, int add) {
 
-        Property<?> property = block.getBlock().getStateDefinition().getProperty(name);
+        BlockState block = level_server.getBlockState(pos);
 
-        if (property instanceof EnumProperty<?> == true) {
+        if (block.getBlock() instanceof CropBlock crop) {
 
-            return block.getValue(property).toString();
+            int age = getCropAge(level_server, pos);
+
+            if (age == crop.getMaxAge()) {
+
+                return;
+
+            }
+
+            age = age + add;
+
+            if (age > crop.getMaxAge()) {
+
+                age = crop.getMaxAge();
+
+            }
+
+            placeNormal(level_server, pos, crop.getStateForAge(age));
 
         }
 
-        return "";
-
     }
 
-    public static BlockState setPropertyLogic (BlockState block, String name, boolean value) {
+    public static class PropertyData {
 
-        Property<?> property = block.getBlock().getStateDefinition().getProperty(name);
+        public static boolean getLogic (BlockState block, String name) {
 
-        if (block.hasProperty(property) == true) {
+            Property<?> property = block.getBlock().getStateDefinition().getProperty(name);
 
-            if (property instanceof BooleanProperty property_instance) {
+            if (property instanceof BooleanProperty == true) {
 
-                if (property_instance.getValue(String.valueOf(value)).isPresent() == true) {
+                return Boolean.parseBoolean(block.getValue(property).toString());
 
-                    block = block.setValue(property_instance, value);
+            }
+
+            return false;
+
+        }
+
+        public static int getNumber (BlockState block, String name) {
+
+            Property<?> property = block.getBlock().getStateDefinition().getProperty(name);
+
+            if (property instanceof IntegerProperty == true) {
+
+                return Integer.parseInt(block.getValue(property).toString());
+
+            }
+
+            return 0;
+
+        }
+
+        public static String getEnum (BlockState block, String name) {
+
+            Property<?> property = block.getBlock().getStateDefinition().getProperty(name);
+
+            if (property instanceof EnumProperty<?> == true) {
+
+                return block.getValue(property).toString();
+
+            }
+
+            return "";
+
+        }
+
+        public static BlockState setLogic (BlockState block, String name, boolean value) {
+
+            Property<?> property = block.getBlock().getStateDefinition().getProperty(name);
+
+            if (block.hasProperty(property) == true) {
+
+                if (property instanceof BooleanProperty property_instance) {
+
+                    if (property_instance.getValue(String.valueOf(value)).isPresent() == true) {
+
+                        block = block.setValue(property_instance, value);
+
+                    }
 
                 }
 
             }
 
+            return block;
+
         }
 
-        return block;
+        public static BlockState setNumber (BlockState block, String name, int value) {
 
-    }
+            Property<?> property = block.getBlock().getStateDefinition().getProperty(name);
 
-    public static BlockState setPropertyNumber (BlockState block, String name, int value) {
+            if (block.hasProperty(property) == true) {
 
-        Property<?> property = block.getBlock().getStateDefinition().getProperty(name);
+                if (property instanceof IntegerProperty property_instance) {
 
-        if (block.hasProperty(property) == true) {
+                    if (property_instance.getValue(String.valueOf(value)).isPresent() == true) {
 
-            if (property instanceof IntegerProperty property_instance) {
+                        block = block.setValue(property_instance, value);
 
-                if (property_instance.getValue(String.valueOf(value)).isPresent() == true) {
-
-                    block = block.setValue(property_instance, value);
+                    }
 
                 }
 
             }
 
+            return block;
+
         }
 
-        return block;
+        public static BlockState setEnum (BlockState block, String name, String value) {
 
-    }
+            Property<?> property = block.getBlock().getStateDefinition().getProperty(name);
 
-    public static BlockState setPropertyCustom (BlockState block, String name, String value) {
+            if (property instanceof EnumProperty property_instance) {
 
-        Property<?> property = block.getBlock().getStateDefinition().getProperty(name);
+                if (property_instance.getValue(value).isPresent() == true) {
 
-        if (property instanceof EnumProperty property_instance) {
+                    block = block.setValue(property_instance, (Enum) property_instance.getValue(value).get());
 
-            if (property_instance.getValue(value).isPresent() == true) {
-
-                block = block.setValue(property_instance, (Enum) property_instance.getValue(value).get());
+                }
 
             }
 
-        }
+            return block;
 
-        return block;
+        }
 
     }
     
