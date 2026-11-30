@@ -408,7 +408,7 @@ public class SpellA1 {
                 targets.put("ally_non_player", EntityManager.Population.filter(list, "!minecraft:player", "", tag_ally));
                 targets.put("non_ally_player", EntityManager.Population.filter(list, "minecraft:player", "", tag_enemy));
                 targets.put("non_ally_non_player", EntityManager.Population.filter(list, "!minecraft:player", "", tag_enemy));
-                targets.put("mark", EntityManager.Population.filter(list, "", "", new String[]{Utils.Tag.getSystemUser(player_server, "spell_a1-mark")}));
+                targets.put("mark", EntityManager.Population.filter(list, "", "", new String[]{Utils.Tag.getSystemUser(player_server, "spell_a1_target_mark")}));
 
             }
 

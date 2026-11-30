@@ -20,10 +20,7 @@ import tannyjung.tanscomplexmagic_core.outside.FileManager;
 import tannyjung.tanscomplexmagic_core.outside.NetworkManager;
 import tannyjung.tanscomplexmagic_core.outside.OutsideUtils;
 
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 
 public class NBTManager {
 
@@ -271,7 +268,7 @@ public class NBTManager {
             if (tag.sizeInBytes() / 1024 < 900) {
 
                 NetworkManager.runClientCore(player_server, "nbt", "sync", tag);
-                GUIManager.server_refresh = true;
+                GUIManager.refresh();
 
             } else {
 
@@ -288,13 +285,9 @@ public class NBTManager {
             tag_convert.put(Core.mod_id, tag);
             entity.getPersistentData().merge(tag_convert);
 
-            if (should_sync == true) {
+            if (should_sync == true && entity instanceof ServerPlayer player_server) {
 
-                if (entity instanceof ServerPlayer player_server) {
-
-                    sync(player_server, tag);
-
-                }
+                sync(player_server, tag);
 
             }
 
@@ -391,7 +384,7 @@ public class NBTManager {
 
         }
 
-        public static ListTag getList (Entity entity, String category, String name) {
+        private static ListTag getList (Entity entity, String category, String name) {
 
             /*
             (1.20.1) (1.21.1)
@@ -403,7 +396,7 @@ public class NBTManager {
 
         }
 
-        public static List<String> getListAsList (Entity entity, String category, String name) {
+        public static List<String> getListAlternate (Entity entity, String category, String name) {
 
             ListTag list = getList(entity, category, name);
             List<String> convert = new ArrayList<>();
@@ -424,52 +417,120 @@ public class NBTManager {
 
         }
 
-        public static void setList (Entity entity, String category, String name, ListTag value, boolean should_sync) {
+        public static void setList (Entity entity, String category, String name, List<String> value, boolean should_sync) {
 
-            if (getList(entity, category, name).equals(value) == true) {
+            ListTag list = new ListTag();
+
+            for (String scan : value) {
+
+                list.add(StringTag.valueOf(scan));
+
+            }
+
+            if (getList(entity, category, name) == list) {
 
                 return;
 
             }
 
-            merge(entity, PutInTag.fromList(category, name, value), should_sync);
+            merge(entity, PutInTag.fromList(category, name, list), should_sync);
 
         }
 
-        public static void setListAlternate (Entity entity, String category, String name, List<String> value, boolean should_sync) {
+        public static void setListSpecific (Entity entity, String category, String name, int line, String value, boolean should_sync) {
 
-            ListTag list = new ListTag();
+            Map<Integer, String> map = new HashMap<>();
+            map.put(line, value);
+            setListSpecificMultipleAlternate(entity, category, name, map, should_sync);
 
-            for (String scan : value) {
+        }
 
-                list.add(StringTag.valueOf(scan));
+        public static void setListSpecificMultiple (Entity entity, String category, String name, ListTag value, boolean should_sync) {
+
+            boolean have_change = false;
+            ListTag list = getList(entity, category, name);
+            String[] split = null;
+            Tag split_value = null;
+
+            for (int number = 0; number < value.size(); number++) {
+
+                split = value.getString(number).split("\\|");
+                split_value = StringTag.valueOf(split[1]);
+
+                if (list.get(number) == split_value) {
+
+                    continue;
+
+                }
+
+                list.set(Integer.parseInt(split[0]), split_value);
+                have_change = true;
 
             }
 
-            setList(entity, category, name, list, should_sync);
+            if (have_change == false) {
+
+                return;
+
+            }
+
+            merge(entity, PutInTag.fromList(category, name, list), false);
+
+            if (should_sync == true && entity instanceof ServerPlayer player_server) {
+
+                CompoundTag data = new CompoundTag();
+                data.putString("tag_category", category);
+                data.putString("tag_name", name);
+                data.put("tag_value", value);
+                NetworkManager.runClientCore(player_server, "nbt", "list_set", data);
+
+            }
 
         }
 
-        public static void addList (Entity entity, String category, String name, ListTag value, boolean should_sync) {
+        public static void setListSpecificMultipleAlternate (Entity entity, String category, String name, Map<Integer, String> value, boolean should_sync) {
 
-            ListTag list = getList(entity, category, name);
+            ListTag list = new ListTag();
+
+            for (Map.Entry<Integer, String> entry : value.entrySet()) {
+
+                list.add(StringTag.valueOf(entry.getKey() + "|" + entry.getValue()));
+
+            }
+
+            setListSpecificMultiple(entity, category, name, list, should_sync);
+
+        }
+
+        public static void addList (Entity entity, String category, String name, String value, boolean should_sync) {
+
+            List<String> list = new ArrayList<>();
             list.add(value);
-
-            merge(entity, PutInTag.fromList(category, name, list), should_sync);
-
-        }
-
-        public static void addListAlternate (Entity entity, String category, String name, String value, boolean should_sync) {
-
-            ListTag list = new ListTag();
-            list.add(StringTag.valueOf(value));
-            addList(entity, category, name, list, should_sync);
+            addListMultipleAlternate(entity, category, name, list, should_sync);
 
         }
 
-        public static void addListMultiple (Entity entity, String category, String name, List<String> value, boolean should_sync) {
+        public static void addListMultiple (Entity entity, String category, String name, ListTag value, boolean should_sync) {
 
             ListTag list = getList(entity, category, name);
+            list.addAll(value);
+            merge(entity, PutInTag.fromList(category, name, list), false);
+
+            if (should_sync == true && entity instanceof ServerPlayer player_server) {
+
+                CompoundTag data = new CompoundTag();
+                data.putString("tag_category", category);
+                data.putString("tag_name", name);
+                data.put("tag_value", value);
+                NetworkManager.runClientCore(player_server, "nbt", "list_add", data);
+
+            }
+
+        }
+
+        public static void addListMultipleAlternate (Entity entity, String category, String name, List<String> value, boolean should_sync) {
+
+            ListTag list = new ListTag();
 
             for (String scan : value) {
 
@@ -477,7 +538,237 @@ public class NBTManager {
 
             }
 
-            merge(entity, PutInTag.fromList(category, name, list), should_sync);
+            addListMultiple(entity, category, name, list, should_sync);
+
+        }
+
+        public static void removeList (Entity entity, String category, String name, int line, boolean should_sync) {
+
+            List<Integer> list = new ArrayList<>();
+            list.add(line);
+            removeListMultipleAlternate(entity, category, name, list, should_sync);
+
+        }
+
+        public static void removeListMultiple (Entity entity, String category, String name, ListTag value, boolean should_sync) {
+
+            boolean have_change = false;
+            ListTag list = new ListTag();
+            int line = 0;
+
+            for (Tag scan : getList(entity, category, name)) {
+
+                if (value.contains(IntTag.valueOf(line)) == true) {
+
+                    have_change = true;
+
+                } else {
+
+                    list.add(scan);
+
+                }
+
+                line = line + 1;
+
+            }
+
+            if (have_change == false) {
+
+                return;
+
+            }
+
+            merge(entity, PutInTag.fromList(category, name, list), false);
+
+            if (should_sync == true && entity instanceof ServerPlayer player_server) {
+
+                CompoundTag data = new CompoundTag();
+                data.putString("tag_category", category);
+                data.putString("tag_name", name);
+                data.put("tag_value", value);
+                NetworkManager.runClientCore(player_server, "nbt", "list_remove", data);
+
+            }
+
+        }
+
+        public static void removeListMultipleAlternate (Entity entity, String category, String name, List<Integer> value, boolean should_sync) {
+
+            ListTag list = new ListTag();
+
+            for (int scan : value) {
+
+                list.add(IntTag.valueOf(scan));
+
+            }
+
+            removeListMultiple(entity, category, name, list, should_sync);
+
+        }
+
+    }
+
+    public static class Item {
+
+        public static CompoundTag getAll (ItemStack item) {
+
+            /*
+            (1.20.1)
+            return item.getOrCreateTag().getCompound(Core.mod_id);
+            (1.21.1)
+            return item.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag().getCompound(Core.mod_id);
+            */
+            return item.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag().getCompound(Core.mod_id);
+
+        }
+
+        private static void merge (ItemStack item, CompoundTag tag) {
+
+            CompoundTag tag_convert = new CompoundTag();
+            tag_convert.put(Core.mod_id, tag);
+
+            /*
+            (1.20.1)
+            item.getOrCreateTag().merge(tag);
+            (1.21.1)
+            CustomData.update(DataComponents.CUSTOM_DATA, item, original -> original.merge(tag));
+            */
+            CustomData.update(DataComponents.CUSTOM_DATA, item, original -> original.merge(tag_convert));
+
+            GUIManager.refresh();
+
+        }
+
+        public static boolean getLogic (ItemStack item, String category, String name) {
+
+            CompoundTag tag = getAll(item).getCompound(category);
+            return tag.getBoolean(name);
+
+        }
+
+        public static void setLogic (ItemStack item, String category, String name, boolean value) {
+
+            if (getLogic(item, category, name) == value) {
+
+                return;
+
+            }
+
+            merge(item, PutInTag.fromLogic(category, name, value));
+
+        }
+
+        public static String getText (ItemStack item, String category, String name) {
+
+            CompoundTag tag = getAll(item).getCompound(category);
+            return tag.getString(name);
+
+        }
+
+        public static void setText (ItemStack item, String category, String name, String value) {
+
+            if (getText(item, category, name).equals(value) == true) {
+
+                return;
+
+            }
+
+            merge(item, PutInTag.fromText(category, name, value));
+
+        }
+
+        public static double getNumber (ItemStack item, String category, String name) {
+
+            CompoundTag tag = getAll(item).getCompound(category);
+            return tag.getDouble(name);
+
+        }
+
+        public static void setNumber (ItemStack item, String category, String name, double value) {
+
+            if (getNumber(item, category, name) == value) {
+
+                return;
+
+            }
+
+            merge(item, PutInTag.fromNumber(category, name, value));
+
+        }
+
+        public static void addNumber (ItemStack item, String category, String name, double value) {
+
+            value = getNumber(item, category, name) + value;
+            setNumber(item, category, name, value);
+
+        }
+
+        private static ListTag getList (ItemStack item, String category, String name) {
+
+            CompoundTag tag = getAll(item).getCompound(category);
+            return tag.getList(name, Tag.TAG_STRING);
+
+        }
+
+        public static List<String> getListAlternate (ItemStack item, String category, String name) {
+
+            ListTag list = getList(item, category, name);
+            List<String> convert = new ArrayList<>();
+
+            for (int number = 0; number < list.size(); number++) {
+
+                    /*
+                    (1.20.1) (1.21.1)
+                    convert.add(list.getString(number));
+                    (1.21.8)
+                    convert.add(list.getString(number)).get();
+                    */
+                convert.add(list.getString(number));
+
+            }
+
+            return convert;
+
+        }
+
+        public static void setList (ItemStack item, String category, String name, List<String> value) {
+
+            ListTag list = new ListTag();
+
+            for (String scan : value) {
+
+                list.add(StringTag.valueOf(scan));
+
+            }
+
+            if (getList(item, category, name) == list) {
+
+                return;
+
+            }
+
+            merge(item, PutInTag.fromList(category, name, list));
+
+        }
+
+        public static void addList (ItemStack item, String category, String name, String value) {
+
+            ListTag list = getList(item, category, name);
+            list.add(StringTag.valueOf(value));
+
+        }
+
+        public static void addListMultiple (ItemStack item, String category, String name, List<String> value) {
+
+            ListTag list = getList(item, category, name);
+
+            for (String scan : value) {
+
+                list.add(StringTag.valueOf(scan));
+
+            }
+
+            merge(item, PutInTag.fromList(category, name, list));
 
         }
 
@@ -548,7 +839,7 @@ public class NBTManager {
                         return tag.getString(name);
 
                     }
-                    
+
                     return "";
 
                 }
@@ -584,7 +875,7 @@ public class NBTManager {
                         return tag.getDouble(name);
 
                     }
-                    
+
                     return 0.0;
 
                 }
@@ -592,7 +883,7 @@ public class NBTManager {
             }.getValue(level_server, pos, name);
 
         }
-        
+
         private static void set (ServerLevel level_server, BlockPos pos, BlockEntity entity_block, String category, CompoundTag tag_value) {
 
             CompoundTag tag = new CompoundTag();
@@ -612,7 +903,7 @@ public class NBTManager {
             entity_block.getPersistentData().merge(tag);
             BlockState block = level_server.getBlockState(pos);
             level_server.sendBlockUpdated(pos, block, block, 2);
-            
+
         }
 
         public static void setLogic (ServerLevel level_server, BlockPos pos, String category, String name, boolean value) {
@@ -661,188 +952,6 @@ public class NBTManager {
 
             value = getNumber(level_server, pos, category, name) + value;
             setNumber(level_server, pos, category, name, value);
-
-        }
-
-    }
-
-    public static class Item {
-
-        public static CompoundTag getAll (ItemStack item) {
-
-            /*
-            (1.20.1)
-            return item.getOrCreateTag().getCompound(Core.mod_id);
-            (1.21.1)
-            return item.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag().getCompound(Core.mod_id);
-            */
-            return item.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag().getCompound(Core.mod_id);
-
-        }
-
-        private static void merge (ItemStack item, CompoundTag tag) {
-
-            CompoundTag tag_convert = new CompoundTag();
-            tag_convert.put(Core.mod_id, tag);
-
-            /*
-            (1.20.1)
-            item.getOrCreateTag().merge(tag);
-            (1.21.1)
-            CustomData.update(DataComponents.CUSTOM_DATA, item, original -> original.merge(tag));
-            */
-            CustomData.update(DataComponents.CUSTOM_DATA, item, original -> original.merge(tag_convert));
-
-            GUIManager.server_refresh = true;
-
-        }
-
-        public static boolean getLogic (ItemStack item, String category, String name) {
-
-            CompoundTag tag = getAll(item).getCompound(category);
-            return tag.getBoolean(name);
-
-        }
-
-        public static void setLogic (ItemStack item, String category, String name, boolean value) {
-
-            if (getLogic(item, category, name) == value) {
-
-                return;
-
-            }
-
-            merge(item, PutInTag.fromLogic(category, name, value));
-
-        }
-
-        public static String getText (ItemStack item, String category, String name) {
-
-            CompoundTag tag = getAll(item).getCompound(category);
-            return tag.getString(name);
-
-        }
-
-        public static void setText (ItemStack item, String category, String name, String value) {
-
-            if (getText(item, category, name).equals(value) == true) {
-
-                return;
-
-            }
-
-            merge(item, PutInTag.fromText(category, name, value));
-
-        }
-
-        public static double getNumber (ItemStack item, String category, String name) {
-
-            CompoundTag tag = getAll(item).getCompound(category);
-            return tag.getDouble(name);
-
-        }
-
-        public static void setNumber (ItemStack item, String category, String name, double value) {
-
-            if (getNumber(item, category, name) == value) {
-
-                return;
-
-            }
-
-            merge(item, PutInTag.fromNumber(category, name, value));
-
-        }
-
-        public static void addNumber (ItemStack item, String category, String name, double value) {
-
-            value = getNumber(item, category, name) + value;
-            setNumber(item, category, name, value);
-
-        }
-
-        public static ListTag getList (ItemStack item, String category, String name) {
-
-            CompoundTag tag = getAll(item).getCompound(category);
-            return tag.getList(name, Tag.TAG_STRING);
-
-        }
-
-        public static List<String> getListAsList (ItemStack item, String category, String name) {
-
-            ListTag list = getList(item, category, name);
-            List<String> convert = new ArrayList<>();
-
-            for (int number = 0; number < list.size(); number++) {
-
-                    /*
-                    (1.20.1) (1.21.1)
-                    convert.add(list.getString(number));
-                    (1.21.8)
-                    convert.add(list.getString(number)).get();
-                    */
-                convert.add(list.getString(number));
-
-            }
-
-            return convert;
-
-        }
-
-        public static void setList (ItemStack item, String category, String name, ListTag value) {
-
-            if (getList(item, category, name) == value) {
-
-                return;
-
-            }
-
-            merge(item, PutInTag.fromList(category, name, value));
-
-        }
-
-        public static void setListAlternate (ItemStack item, String category, String name, List<String> value) {
-
-            ListTag list = new ListTag();
-
-            for (String scan : value) {
-
-                list.add(StringTag.valueOf(scan));
-
-            }
-
-            setList(item, category, name, list);
-
-        }
-
-        public static void addList (ItemStack item, String category, String name, ListTag value) {
-
-            ListTag list = getList(item, category, name);
-            list.add(value);
-
-            merge(item, PutInTag.fromList(category, name, list));
-
-        }
-
-        public static void addListAlternate (ItemStack item, String category, String name, String value) {
-
-            ListTag list = new ListTag();
-            list.add(StringTag.valueOf(value));
-            addList(item, category, name, list);
-
-        }
-
-        public static void addListMultiple (ItemStack item, String category, String name, List<String> value) {
-
-            ListTag list = getList(item, category, name);
-
-            for (String scan : value) {
-
-                list.add(StringTag.valueOf(scan));
-
-            }
-
-            merge(item, PutInTag.fromList(category, name, list));
 
         }
 

@@ -628,7 +628,7 @@ public class Book {
 
                 {
 
-                    Entity entity = GUIManager.Board.getEntitySelect(player_server, Utils.Tag.getAlly(player_server));
+                    Entity entity = GUIManager.Board.getSelectEntity(player_server, Utils.Tag.getAlly(player_server));
 
                     if (entity == null) {
 

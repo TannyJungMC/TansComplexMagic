@@ -8,7 +8,6 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.Entity;
@@ -32,7 +31,7 @@ public class GUIManager {
     public static final DeferredRegister<MenuType<?>> register = DeferredRegister.create(Registries.MENU, Core.mod_id);
     public static final DeferredHolder<MenuType<?>, MenuType<GUIContainer>> gui = register.register("gui", () -> IMenuTypeExtension.create(GUIContainer::new));
     public static final List<ServerPlayer> server_player_watching = new ArrayList<>();
-    public static boolean server_refresh = false;
+    public static boolean on_refresh_queue = false;
 
     private static final Map<String, Map<String, Runnable>> guis = new HashMap<>();
     private static final Map<String, Map<String, Integer>> index_name_number = new HashMap<>();
@@ -53,6 +52,12 @@ public class GUIManager {
     public static void register (Index index, Runnable runnable) {
 
         guis.computeIfAbsent(index.category, create -> new HashMap<>()).put(index.name, runnable);
+
+    }
+
+    public static void refresh () {
+
+        on_refresh_queue = true;
 
     }
 
@@ -282,11 +287,11 @@ public class GUIManager {
 
             if (NBTManager.Mob.getText(player, "gui", "nbt_type").equals("item") == true) {
 
-                return NBTManager.Item.getListAsList(player.getItemBySlot(EquipmentSlot.MAINHAND), type, name);
+                return NBTManager.Item.getListAlternate(player.getItemBySlot(EquipmentSlot.MAINHAND), type, name);
 
             } else {
 
-                return NBTManager.Mob.getListAsList(player, type, name);
+                return NBTManager.Mob.getListAlternate(player, type, name);
 
             }
 
@@ -296,11 +301,39 @@ public class GUIManager {
 
             if (NBTManager.Mob.getText(player, "gui", "nbt_type").equals("item") == true) {
 
-                NBTManager.Item.setListAlternate(player.getItemBySlot(EquipmentSlot.MAINHAND), type, name, value);
+                NBTManager.Item.setList(player.getItemBySlot(EquipmentSlot.MAINHAND), type, name, value);
 
             } else {
 
-                NBTManager.Mob.setListAlternate(player, type, name, value, true);
+                NBTManager.Mob.setList(player, type, name, value, true);
+
+            }
+
+        }
+
+        public static void setListSpecific (Player player, String type, String name, int line, String value) {
+
+            if (NBTManager.Mob.getText(player, "gui", "nbt_type").equals("item") == true) {
+
+
+
+            } else {
+
+                NBTManager.Mob.setListSpecific(player, type, name, line, value, true);
+
+            }
+
+        }
+
+        public static void setListSpecificMultiple (Player player, String type, String name, Map<Integer, String> value) {
+
+            if (NBTManager.Mob.getText(player, "gui", "nbt_type").equals("item") == true) {
+
+
+
+            } else {
+
+                NBTManager.Mob.setListSpecificMultipleAlternate(player, type, name, value, true);
 
             }
 
@@ -314,7 +347,21 @@ public class GUIManager {
 
             } else {
 
-                NBTManager.Mob.addListMultiple(player, type, name, value, true);
+                NBTManager.Mob.addListMultipleAlternate(player, type, name, value, true);
+
+            }
+
+        }
+
+        public static void removeListMultiple (Player player, String type, String name, List<Integer> value) {
+
+            if (NBTManager.Mob.getText(player, "gui", "nbt_type").equals("item") == true) {
+
+
+
+            } else {
+
+                NBTManager.Mob.removeListMultipleAlternate(player, type, name, value, true);
 
             }
 
@@ -342,13 +389,13 @@ public class GUIManager {
 
         }
 
-        public static String getBasicSelect (ServerPlayer player_server, String name) {
+        public static String getSelectBasic (ServerPlayer player_server, String name) {
 
             return getSelect(NBT.getList(player_server, "gui", "board_" + name), (int) NBT.getNumber(player_server, "gui", "board_" + name + "_select"));
 
         }
 
-        public static Entity getEntitySelect (ServerPlayer player_server, String tag) {
+        public static Entity getSelectEntity (ServerPlayer player_server, String tag) {
 
             String select = getSelect(NBT.getList(player_server, "gui", "board_entity_" + tag + "_list_uuid"), (int) NBT.getNumber(player_server, "gui", "board_entity_" + tag + "_select"));
             return EntityManager.getByUUID(player_server.serverLevel(), select);
@@ -357,37 +404,41 @@ public class GUIManager {
 
         public static void refreshEntity (ServerPlayer player_server, String tag) {
 
-            for (Entity scan : EntityManager.Population.getEverywhereUpdatable(player_server.serverLevel(), "", "", new String[]{tag})) {
+            for (Entity scan : EntityManager.Population.getEverywhereStatic(player_server.serverLevel(), "", "", new String[]{tag})) {
 
-                scan.removeTag(tag);
+                EntityManager.removeTag(scan, tag);
 
             }
 
+            List<String> list_display_old = NBT.getList(player_server, "gui", "board_entity_" + tag);
+            List<String> list_display_new = new ArrayList<>();
+            List<String> list_name_old = NBT.getList(player_server, "gui", "board_entity_" + tag + "_list_name");
+            List<String> list_name_new = new ArrayList<>();
+
+            String display = "";
+            String display_name = "";
+            String display_color = "";
+            String display_status = "";
+
+            List<String> list_uuid = NBT.getList(player_server, "gui", "board_entity_" + tag + "_list_uuid");
             List<String> list_id = NBT.getList(player_server, "gui", "board_entity_" + tag + "_list_id");
-            List<String> list_name = NBT.getList(player_server, "gui", "board_entity_" + tag + "_list_name");
-            List<String> list = new ArrayList<>();
             Entity entity = null;
-            String entity_name = "";
-            String entity_name_color = "";
-            String entity_status = "";
-            int number = 0;
 
-            for (String scan : NBT.getList(player_server, "gui", "board_entity_" + tag + "_list_uuid")) {
+            for (int number = 0; number < list_uuid.size(); number++) {
 
-                entity = EntityManager.getByUUID(player_server.serverLevel(), scan);
+                entity = EntityManager.getByUUID(player_server.serverLevel(), list_uuid.get(number));
 
                 if (list_id.get(number).equals("minecraft:player") == true) {
 
                     if (entity == null) {
 
-                        entity_name_color = "§6";
-                        entity_status = " (Offline)";
+                        display_color = "§6";
+                        display_status = " (Offline)";
 
                     } else {
 
-                        entity_name_color = "§a";
-                        entity_status = " (Online)";
-                        entity.addTag(tag);
+                        display_color = "§a";
+                        display_status = " (Online)";
 
                     }
 
@@ -395,24 +446,22 @@ public class GUIManager {
 
                     if (entity == null) {
 
-                        entity_name_color = "§c";
-                        entity_status = " (Not Detected)";
+                        display_color = "§c";
+                        display_status = " (Not Detected)";
 
                     } else {
 
                         if (entity.hasCustomName() == true) {
 
-                            entity_name_color = "§d";
-                            entity_status = "";
+                            display_color = "§d";
+                            display_status = "";
 
                         } else {
 
-                            entity_name_color = "§f";
-                            entity_status = "";
+                            display_color = "§f";
+                            display_status = "";
 
                         }
-
-                        entity.addTag(tag);
 
                     }
 
@@ -420,29 +469,99 @@ public class GUIManager {
 
                 if (entity == null) {
 
-                    entity_name = list_name.get(number);
+                    display_name = list_name_old.get(number);
 
                 } else {
 
-                    entity_name = entity.getDisplayName().getString();
-                    list_name.set(number, entity_name);
+                    EntityManager.addTag(entity, tag);
+                    display_name = entity.getDisplayName().getString();
 
                 }
 
-                list.add(entity_name_color + entity_name + entity_status);
-                number = number + 1;
+                list_name_new.add(display_name);
+                display = display_color + display_name + display_status;
+                list_display_new.add(display);
 
             }
 
-            NBT.setList(player_server, "gui", "board_entity_" + tag, list);
-            NBT.setList(player_server, "gui", "board_entity_" + tag + "_list_name", list_name);
+            if (list_display_old.size() == list_display_new.size()) {
+
+                // Find Change of Display
+                {
+
+                    Map<Integer, String> change = new HashMap<>();
+                    String display_new = "";
+
+                    for (int number = 0; number < list_display_old.size(); number++) {
+
+                        display_new = list_display_new.get(number);
+
+                        if (list_display_old.get(number).equals(display_new) == true) {
+
+                            continue;
+
+                        }
+
+                        change.put(number, display_new);
+
+                    }
+
+                    if (change.isEmpty() == false) {
+
+                        NBT.setListSpecificMultiple(player_server, "gui", "board_entity_" + tag, change);
+
+                    }
+
+                }
+
+            } else {
+
+                NBT.setList(player_server, "gui", "board_entity_" + tag, list_display_new);
+
+            }
+
+            if (list_name_old.size() == list_name_new.size()) {
+
+                // Find Change of Name
+                {
+
+                    Map<Integer, String> change = new HashMap<>();
+                    String name_new = "";
+
+                    for (int number = 0; number < list_name_old.size(); number++) {
+
+                        name_new = list_name_new.get(number);
+
+                        if (list_name_old.get(number).equals(name_new) == true) {
+
+                            continue;
+
+                        }
+
+                        change.put(number, name_new);
+
+                    }
+
+                    if (change.isEmpty() == false) {
+
+                        NBT.setListSpecificMultiple(player_server, "gui", "board_entity_" + tag + "_list_name", change);
+
+                    }
+
+                }
+
+            } else {
+
+                NBT.setList(player_server, "gui", "board_entity_" + tag + "_list_name", list_name_new);
+
+            }
 
         }
 
         public static void addEntity (ServerPlayer player_server, String tag) {
 
-            String target_id = NBT.getText(player_server, "gui", "board_entity_" + tag + "_id");
-            String target_name = NBT.getText(player_server, "gui", "board_entity_" + tag + "_name");
+            String target_id = NBT.getText(player_server, "gui", "board_entity_" + tag + "_list_id");
+            String target_name = NBT.getText(player_server, "gui", "board_entity_" + tag + "_list_name");
             int radius = (int) NBT.getNumber(player_server, "gui", "board_entity_" + tag + "_radius");
 
             List<String> list_uuid_original = NBT.getList(player_server, "gui", "board_entity_" + tag + "_list_uuid");
@@ -484,7 +603,6 @@ public class GUIManager {
             NBT.setList(player_server, "gui", "board_entity_" + tag + "_list_uuid", new ArrayList<>());
             NBT.setList(player_server, "gui", "board_entity_" + tag + "_list_id", new ArrayList<>());
             NBT.setList(player_server, "gui", "board_entity_" + tag + "_list_name", new ArrayList<>());
-            NBT.setList(player_server, "gui", "board_entity_" + tag + "_list_name_custom", new ArrayList<>());
 
         }
 
@@ -510,85 +628,6 @@ public class GUIManager {
 
         private static void removeEntityScan (ServerPlayer player_server, String tag, boolean is_mode_overall) {
 
-            String target_id = NBT.getText(player_server, "gui", "board_entity_" + tag + "_id");
-            String target_name = NBT.getText(player_server, "gui", "board_entity_" + tag + "_name");
-            int radius = (int) NBT.getNumber(player_server, "gui", "board_entity_" + tag + "_radius");
-
-            List<String> list_id = NBT.getList(player_server, "gui", "board_entity_" + tag + "_list_id");
-            List<String> list_name = NBT.getList(player_server, "gui", "board_entity_" + tag + "_list_name");
-            List<String> list_uuid_new = new ArrayList<>();
-            List<String> list_id_new = new ArrayList<>();
-            List<String> list_name_new = new ArrayList<>();
-
-            int number = -1;
-            String scan_id = "";
-            String scan_name = "";
-            Entity entity = null;
-
-            for (String scan : NBT.getList(player_server, "gui", "board_entity_" + tag + "_list_uuid")) {
-
-                number = number + 1;
-                scan_id = list_id.get(number);
-                scan_name = list_name.get(number);
-
-                if (is_mode_overall == true) {
-
-                    {
-
-                        if (target_id.isEmpty() == true || scan_id.equals(target_id) == true) {
-
-                            if (target_name.isEmpty() == true || scan_name.equals(target_name) == true) {
-
-                                continue;
-
-                            }
-
-                        }
-
-                    }
-
-                } else {
-
-                    {
-
-                        entity = EntityManager.getByUUID(player_server.serverLevel(), scan);
-
-                        if (entity != null) {
-
-                            if (player_server.position().distanceTo(entity.position()) <= radius) {
-
-                                if (target_id.isEmpty() == true || EntityManager.getID(entity).equals(target_id) == true) {
-
-                                    if (target_name.isEmpty() == true || entity.getDisplayName().getString().equals(target_name) == true) {
-
-                                        continue;
-
-                                    }
-
-                                }
-
-                            }
-
-                        }
-
-                    }
-
-                }
-
-                list_uuid_new.add(scan);
-                list_id_new.add(scan_id);
-                list_name_new.add(scan_name);
-
-            }
-
-            NBT.setList(player_server, "gui", "board_entity_" + tag + "_list_uuid", list_uuid_new);
-            NBT.setList(player_server, "gui", "board_entity_" + tag + "_list_id", list_id_new);
-            NBT.setList(player_server, "gui", "board_entity_" + tag + "_list_name", list_name_new);
-
-        }
-
-        private static void removeEntitySelect (ServerPlayer player_server, String tag) {
-
             List<String> list_uuid = NBT.getList(player_server, "gui", "board_entity_" + tag + "_list_uuid");
 
             if (list_uuid.isEmpty() == true) {
@@ -600,14 +639,77 @@ public class GUIManager {
             List<String> list_id = NBT.getList(player_server, "gui", "board_entity_" + tag + "_list_id");
             List<String> list_name = NBT.getList(player_server, "gui", "board_entity_" + tag + "_list_name");
 
-            int select = (int) NBT.getNumber(player_server, "gui", "board_entity_" + tag + "_select");
-            list_uuid.remove(select);
-            list_id.remove(select);
-            list_name.remove(select);
+            String target_id = NBT.getText(player_server, "gui", "board_entity_" + tag + "_id");
+            String target_name = NBT.getText(player_server, "gui", "board_entity_" + tag + "_name");
+            int radius = (int) NBT.getNumber(player_server, "gui", "board_entity_" + tag + "_list_radius");
 
-            NBT.setList(player_server, "gui", "board_entity_" + tag + "_list_uuid", list_uuid);
-            NBT.setList(player_server, "gui", "board_entity_" + tag + "_list_id", list_id);
-            NBT.setList(player_server, "gui", "board_entity_" + tag + "_list_name", list_name);
+            List<Integer> list_remove = new ArrayList<>();
+            Entity entity = null;
+
+            for (int number = 0; number < list_uuid.size(); number++) {
+
+                if (is_mode_overall == true) {
+
+                    if (target_id.isEmpty() == true || list_id.get(number).equals(target_id) == true) {
+
+                        if (target_name.isEmpty() == true || list_name.get(number).equals(target_name) == true) {
+
+                            list_remove.add(number);
+
+                        }
+
+                    }
+
+                } else {
+
+                    entity = EntityManager.getByUUID(player_server.serverLevel(), list_uuid.get(number));
+
+                    if (entity != null) {
+
+                        if (player_server.position().distanceTo(entity.position()) <= radius) {
+
+                            if (target_id.isEmpty() == true || EntityManager.getID(entity).equals(target_id) == true) {
+
+                                if (target_name.isEmpty() == true || entity.getDisplayName().getString().equals(target_name) == true) {
+
+                                    list_remove.add(number);
+
+                                }
+
+                            }
+
+                        }
+
+                    }
+
+                }
+
+            }
+
+            NBT.removeListMultiple(player_server, "gui", "board_entity_" + tag, list_remove);
+            NBT.removeListMultiple(player_server, "gui", "board_entity_" + tag + "_list_uuid", list_remove);
+            NBT.removeListMultiple(player_server, "gui", "board_entity_" + tag + "_list_id", list_remove);
+            NBT.removeListMultiple(player_server, "gui", "board_entity_" + tag + "_list_name", list_remove);
+
+        }
+
+        private static void removeEntitySelect (ServerPlayer player_server, String tag) {
+
+            List<String> list_uuid = NBT.getList(player_server, "gui", "board_entity_" + tag);
+
+            if (list_uuid.isEmpty() == true) {
+
+                return;
+
+            }
+
+            List<Integer> list = new ArrayList<>();
+            list.add((int) NBT.getNumber(player_server, "gui", "board_entity_" + tag + "_select"));
+
+            NBT.removeListMultiple(player_server, "gui", "board_entity_" + tag, list);
+            NBT.removeListMultiple(player_server, "gui", "board_entity_" + tag + "_list_uuid", list);
+            NBT.removeListMultiple(player_server, "gui", "board_entity_" + tag + "_list_id", list);
+            NBT.removeListMultiple(player_server, "gui", "board_entity_" + tag + "_list_name", list);
 
         }
 

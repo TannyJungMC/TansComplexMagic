@@ -78,21 +78,26 @@ public class NetworkBuiltInServer {
 
                         String nbt_name = extra.getString("nbt_name");
 
-                        if (name.equals("board_entity_add") == true) {
+                        if (name.equals("board_entity_refresh") == true) {
+
+                            GUIManager.Board.refreshEntity(player_server, nbt_name);
+
+                        } else if (name.equals("board_entity_add") == true) {
 
                             GUIManager.Board.addEntity(player_server, nbt_name);
+                            GUIManager.Board.refreshEntity(player_server, nbt_name);
 
                         } else if (name.equals("board_entity_clear") == true) {
 
                             GUIManager.Board.clearEntity(player_server, nbt_name);
+                            GUIManager.Board.refreshEntity(player_server, nbt_name);
 
                         } else if (name.equals("board_entity_remove") == true) {
 
                             GUIManager.Board.removeEntity(player_server, nbt_name);
+                            GUIManager.Board.refreshEntity(player_server, nbt_name);
 
                         }
-
-                        GUIManager.Board.refreshEntity(player_server, nbt_name);
 
                     }
 

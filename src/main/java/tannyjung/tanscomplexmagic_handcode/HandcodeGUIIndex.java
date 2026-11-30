@@ -11,9 +11,12 @@ public class HandcodeGUIIndex {
     public static GUIManager.Index book_text_display = new GUIManager.Index("book", "Text Display");
     public static GUIManager.Index book_ally_list = new GUIManager.Index("book", "Ally List");
 
+    public static GUIManager.Index book_spell_b_introduction = new GUIManager.Index("book", "Basic Spell / Introduction");
     public static GUIManager.Index book_spell_b_wiki1 = new GUIManager.Index("book", "Basic Spell / Wiki 1");
     public static GUIManager.Index book_spell_b_wiki2 = new GUIManager.Index("book", "Basic Spell / Wiki 2");
+    public static GUIManager.Index book_spell_b_target_mark = new GUIManager.Index("book", "Basic Spell / Target Mark");
     public static GUIManager.Index book_spell_b_settings1 = new GUIManager.Index("book", "Basic Spell / Settings 1");
+    public static GUIManager.Index book_spell_b_settings2 = new GUIManager.Index("book", "Basic Spell / Settings 2");
 
     public static GUIManager.Index book_spell_a1_wiki_card1 = new GUIManager.Index("book", "Advanced Spell / False Divination / Wiki Card 1");
     public static GUIManager.Index book_spell_a1_wiki_card2 = new GUIManager.Index("book", "Advanced Spell / False Divination / Wiki Card 2");

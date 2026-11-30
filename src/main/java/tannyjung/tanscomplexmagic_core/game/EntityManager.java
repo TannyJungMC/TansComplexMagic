@@ -191,6 +191,20 @@ public class EntityManager {
 
     }
 
+    public static void addTag (Entity entity, String tag) {
+
+        entity.addTag(tag);
+        Population.forceAdd(entity);
+
+    }
+
+    public static void removeTag (Entity entity, String tag) {
+
+        entity.removeTag(tag);
+        Population.forceRemove(entity, true);
+
+    }
+
     public static class Population {
 
         private record Request(String id, String name, List<String> tags) {}
@@ -312,10 +326,9 @@ public class EntityManager {
 
         }
 
-        public static void eventAddRemove (Entity entity, boolean is_join) {
+        public static void forceAdd (Entity entity) {
 
-            String dimension = GameUtils.Space.getDimensionID((ServerLevel) entity.level());
-            Map<Request, List<Entity>> map = population.get(dimension);
+            Map<Request, List<Entity>> map = population.get(GameUtils.Space.getDimensionID((ServerLevel) entity.level()));
 
             if (map == null) {
 
@@ -331,25 +344,49 @@ public class EntityManager {
 
                 }
 
-                if (is_join == true) {
+                entry.getValue().add(entity);
 
-                    entry.getValue().add(entity);
+            }
 
-                } else {
+        }
 
-                    Core.DelayedWork.createBasic(1, () -> {
+        public static void forceRemove (Entity entity, boolean is_instant) {
 
-                        if (entry.getValue() == null) {
+            Map<Request, List<Entity>> map = population.get(GameUtils.Space.getDimensionID((ServerLevel) entity.level()));
 
-                            return;
+            if (map == null) {
 
-                        }
+                return;
 
-                        entry.getValue().removeIf(scan -> scan.getId() == entity.getId());
+            }
 
-                    });
+            int tick = 0;
+
+            if (is_instant == false) {
+
+                tick = 1;
+
+            }
+
+            for (Map.Entry<Request, List<Entity>> entry : map.entrySet()) {
+
+                if (test(entity, entry.getKey()) == false) {
+
+                    continue;
 
                 }
+
+                Core.DelayedWork.createBasic(tick, () -> {
+
+                    if (entry.getValue() == null) {
+
+                        return;
+
+                    }
+
+                    entry.getValue().removeIf(scan -> scan.getId() == entity.getId());
+
+                });
 
             }
 
@@ -391,59 +428,9 @@ public class EntityManager {
 
         }
 
-        public static List<Entity> getEverywhereUpdatable (ServerLevel level_server, String id, String name, String[] tags) {
+        private static Entity getEverywhereOne (ServerLevel level_server, String id, String name, String[] tags) {
 
-            String dimension = GameUtils.Space.getDimensionID(level_server);
-
-            Set<Request> set = pause_updatable.get(dimension);
-
-            if (set == null) {
-
-                set = new HashSet<>();
-                pause_updatable.put(dimension, set);
-
-            }
-
-            Request request = new Request(id, name, List.of(tags));
-
-            if (set.contains(request) == false) {
-
-                Map<Request, List<Entity>> map = population.get(dimension);
-
-                if (map != null) {
-
-                    map.remove(request);
-
-                }
-
-                set.add(request);
-                Set<Request> set_final = set;
-
-                Core.DelayedWork.createBasic(20, () -> {
-
-                    set_final.remove(request);
-
-                });
-
-            }
-
-            return getEverywhere(level_server, request);
-
-        }
-
-        private static Entity getEverywhereOne (ServerLevel level_server, boolean is_updatable, String id, String name, String[] tags) {
-
-            List<Entity> entities = new ArrayList<>();
-
-            if (is_updatable == true) {
-
-                entities = getEverywhereUpdatable(level_server, id, name, tags);
-
-            } else {
-
-                entities = getEverywhereStatic(level_server, id, name, tags);
-
-            }
+            List<Entity> entities = getEverywhereStatic(level_server, id, name, tags);
 
             if (entities.isEmpty() == true) {
 
@@ -457,13 +444,7 @@ public class EntityManager {
 
         public static Entity getEverywhereOneStatic (ServerLevel level_server, String id, String name, String[] tags) {
 
-            return getEverywhereOne(level_server, false, id, name, tags);
-
-        }
-
-        public static Entity getEverywhereOneUpdatable (ServerLevel level_server, String id, String name, String[] tags) {
-
-            return getEverywhereOne(level_server, true, id, name, tags);
+            return getEverywhereOne(level_server, id, name, tags);
 
         }
 

@@ -146,7 +146,7 @@ public class HandcodeGUI {
         // Basic Spells
         {
 
-            GUIManager.register(HandcodeGUIIndex.book_spell_b_wiki1, () -> {
+            GUIManager.register(HandcodeGUIIndex.book_spell_b_introduction, () -> {
 
                 generateBackground();
 
@@ -162,11 +162,26 @@ public class HandcodeGUI {
 
             });
 
-            GUIManager.register(HandcodeGUIIndex.book_spell_b_wiki2, () -> {
+            GUIManager.register(HandcodeGUIIndex.book_spell_b_wiki1, () -> {
 
                 generateBackground();
                 generateBasicSpellWiki(false, "Territory Guardian", 1, new String[]{"The 1st spell in the list. A spell of area guard. Make flying book shoots small fireballs at enemies.", "The book will target nearest enemy in the radius, within its line of sight. Then shoots homing fireballs with medium damage, one at a time. The delay between shots increases by the farther away enemy.", "There are 2 target modes. Attacker and enemy non-player. Attacker mode makes the book attack any non-ally creature that targets you, this including other players but only if they hurt you. While enemy non-player mode makes the book attack any non-ally creature in the type of enemy. Such as zombies, slimes, and pillagers."});
                 generateBasicSpellWiki(true, "Shooting Star", 2, new String[]{"The 2nd spell in the list. A spell of temporary light. Create a movable light orb, which follow the book.", "The book turns mana to light. The brightness, radius, and duration of the light is based from the mana you spend. Smallest orb is like mana saving mode, can be useful in emergencies with longest light duration. While biggest orb uses a lot of mana, shortest duration, but can provide illumination over a large area.", "The light will work like a general light source. Can block monsters from spawning in the area, as well as prevent some spawner blocks to work."});
+
+            });
+
+            GUIManager.register(HandcodeGUIIndex.book_spell_b_wiki2, () -> {
+
+                generateBackground();
+                generateBasicSpellWiki(false, "Seeking Chain", 1, new String[]{"The 3rd spell in the list. A spell of item collecting and creature pulling."});
+
+            });
+
+            GUIManager.register(HandcodeGUIIndex.book_spell_b_target_mark, () -> {
+
+                generateBackground();
+                ScreenDrawing.Position.set(ScreenDrawing.Anchor.Type.CENTER, 8 * -22 + 0, 8 * -12 + 0);
+                ScreenDrawing.ComponentWidget.Board.drawEntity("Test", Utils.Tag.getSystemUser(ScreenDrawing.player_local, "spell_b_target_mark"), "adfadfaf");
 
             });
 
@@ -176,7 +191,6 @@ public class HandcodeGUI {
                 int mana = Mana.get(ScreenDrawing.player_local)[0];
 
                 ScreenDrawing.Position.set(ScreenDrawing.Anchor.Type.CENTER, 8 * -22 + 0, 8 * -12 + 0);
-
                 ScreenDrawing.ComponentOverlay.drawTextBasic(1, "Select Spell");
                 ScreenDrawing.Position.addZ(8);
 
@@ -265,6 +279,40 @@ public class HandcodeGUI {
 
             });
 
+            GUIManager.register(HandcodeGUIIndex.book_spell_b_settings2, () -> {
+
+                generateBackground();
+                int mana = Mana.get(ScreenDrawing.player_local)[0];
+
+                ScreenDrawing.Position.set(ScreenDrawing.Anchor.Type.CENTER, 8 * -22 + 0, 8 * -12 + 0);
+                ScreenDrawing.ComponentOverlay.drawTextBasic(1, "Seeking Chain Settings");
+                ScreenDrawing.Position.addZ(8);
+                ScreenDrawing.ComponentWidget.Slider.drawText(160, 0, NBTManager.Mob.getNumber(ScreenDrawing.player_local, "spell_b3", "capacitor_max"), 1, "spell_b3", "capacitor", "Capacitor");
+                ScreenDrawing.Position.addZ(2);
+                ScreenDrawing.Position.setMark();
+
+                ScreenDrawing.ComponentWidget.ButtonNormal.drawTextLockable(80, true, mana < 1, "+180 / 1 Mana", "+180 / 1 Mana", () -> {
+
+                    CompoundTag tag = new CompoundTag();
+                    tag.putInt("mana", 1);
+                    NetworkManager.runServer("gui", "spell_b3_buy", tag);
+
+                });
+
+                ScreenDrawing.Position.returnMark();
+                ScreenDrawing.Position.addX(80);
+
+                ScreenDrawing.ComponentWidget.ButtonNormal.drawTextLockable(80, true, mana < 10, "+1800 / 10 Mana", "+1800 / 10 Mana", () -> {
+
+                    CompoundTag tag = new CompoundTag();
+                    tag.putInt("mana", 10);
+                    NetworkManager.runServer("gui", "spell_b3_buy", tag);
+
+                });
+
+
+            });
+
         }
 
         // Advanced Spell : False Divination
@@ -330,7 +378,7 @@ public class HandcodeGUI {
                 generateBackground();
 
                 ScreenDrawing.Position.set(ScreenDrawing.Anchor.Type.CENTER, 8 * -22 + 0, 8 * -12 + 0);
-                ScreenDrawing.ComponentWidget.Board.drawEntity("Target Mark", Utils.Tag.getSystemUser(ScreenDrawing.player_local, "spell_a1-mark"), "   You can mark specific targets you want to give effects using this list. Once adding them, you can enable target mode \"Mark\" in the card settings page.");
+                ScreenDrawing.ComponentWidget.Board.drawEntity("Target Mark", Utils.Tag.getSystemUser(ScreenDrawing.player_local, "spell_a1_target_mark"), "   You can mark specific targets you want to give effects using this list. Once adding them, you can enable target mode \"Mark\" in the card settings page.");
 
             });
 

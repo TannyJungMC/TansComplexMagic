@@ -17,6 +17,7 @@ public class GUIScreen extends AbstractContainerScreen<GUIContainer> {
     public static String current_category = "";
     public static String current_name = "";
     public static String current_nbt_type = "";
+    private static boolean on_refresh_queue = false;
 
     public GUIScreen (GUIContainer container, Inventory inventory, Component text) {
 
@@ -28,11 +29,10 @@ public class GUIScreen extends AbstractContainerScreen<GUIContainer> {
 
     public static void close () {
 
+        refresh();
         ScreenDrawing.gui_screen = null;
         ScreenDrawing.graphic = null;
         ScreenDrawing.player_local = null;
-
-        ScreenDrawing.setGUIRefreshQueue();
         NetworkManager.runServerCore("gui", "close", new CompoundTag());
 
     }
@@ -108,7 +108,12 @@ public class GUIScreen extends AbstractContainerScreen<GUIContainer> {
 
         }
 
-        ScreenDrawing.refreshGUI();
+        if (on_refresh_queue == true) {
+
+            on_refresh_queue = false;
+            refresh();
+
+        }
 
     }
 
@@ -130,12 +135,38 @@ public class GUIScreen extends AbstractContainerScreen<GUIContainer> {
     public void init () {
 
         super.init();
+
         current_category = "";
         current_name = "";
         current_nbt_type = "";
+        refresh();
 
-        ScreenDrawing.setGUIRefreshQueue();
-        ScreenDrawing.refreshGUI();
+    }
+
+    public static void setRefreshQueue () {
+
+        on_refresh_queue = true;
+
+    }
+
+    private static void refresh () {
+
+        String category = GUIManager.getCurrentCategory(ScreenDrawing.player_local);
+        String name = GUIManager.getCurrentName(ScreenDrawing.player_local);
+
+        if (current_category.equals(category) == false || current_name.equals(name) == false) {
+
+            current_category = category;
+            current_name = name;
+            current_nbt_type = GUIManager.getCurrentNBTType(ScreenDrawing.player_local);
+
+            Widget.removeAll();
+            ScreenDrawing.ComponentWidget.clear();
+
+        }
+
+        ScreenDrawing.ComponentOverlay.Storage.clear();
+        GUIManager.draw(category, name);
 
     }
 

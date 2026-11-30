@@ -178,7 +178,7 @@ public class EventCenter {
 
         }
 
-        EntityManager.Population.eventAddRemove(event.getEntity(), true);
+        EntityManager.Population.forceAdd(event.getEntity());
 
     }
 
@@ -191,7 +191,7 @@ public class EventCenter {
 
         }
 
-        EntityManager.Population.eventAddRemove(event.getEntity(), false);
+        EntityManager.Population.forceRemove(event.getEntity(), false);
 
     }
 
@@ -297,9 +297,9 @@ public class EventCenter {
 
         }
 
-        if (GUIManager.server_refresh == true) {
+        if (GUIManager.on_refresh_queue == true) {
 
-            GUIManager.server_refresh = false;
+            GUIManager.on_refresh_queue = false;
 
             for (ServerPlayer player_server : GUIManager.server_player_watching) {
 

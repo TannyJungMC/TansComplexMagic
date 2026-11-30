@@ -243,12 +243,11 @@ public class HandcodeNetwork {
 
                         if (player_server.getTags().contains(tag) == true) {
 
-                            player_server.removeTag(tag);
-                            NBTManager.Mob.merge(player_server, new CompoundTag(), true);
+                            EntityManager.removeTag(player_server, tag);
 
                         } else {
 
-                            player_server.addTag(tag);
+                            EntityManager.addTag(player_server, tag);
 
                         }
 

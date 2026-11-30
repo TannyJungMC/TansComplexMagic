@@ -25,50 +25,6 @@ public class ScreenDrawing {
     public static GUIScreen gui_screen = null;
     public static GuiGraphics graphic = null;
     public static LocalPlayer player_local = null;
-    private static boolean refresh = false;
-
-    public static void setGUIRefreshQueue () {
-
-        refresh = true;
-
-    }
-
-    public static void refreshGUI () {
-
-        if (refresh == false) {
-
-            return;
-
-        } else {
-
-            refresh = false;
-
-        }
-
-        String category = GUIManager.getCurrentCategory(player_local);
-        String name = GUIManager.getCurrentName(player_local);
-
-        if (GUIScreen.current_category.equals(category) == false || GUIScreen.current_name.equals(name) == false) {
-
-            GUIScreen.current_category = category;
-            GUIScreen.current_name = name;
-            GUIScreen.current_nbt_type = GUIManager.getCurrentNBTType(player_local);
-
-            GUIScreen.Widget.removeAll();
-
-            ComponentWidget.Shape.map.clear();
-            ComponentWidget.ButtonNormal.map.clear();
-            ComponentWidget.ButtonImage.map.clear();
-            ComponentWidget.TextBox.map.clear();
-            ComponentWidget.Slider.map.clear();
-            ComponentWidget.Radio.set.clear();
-
-        }
-
-        ComponentOverlay.Storage.clear();
-        GUIManager.draw(category, name);
-
-    }
 
     public static class Position {
 
@@ -571,6 +527,17 @@ public class ScreenDrawing {
 
     public static class ComponentWidget {
 
+        public static void clear () {
+
+            ComponentWidget.Shape.map.clear();
+            ComponentWidget.ButtonNormal.map.clear();
+            ComponentWidget.ButtonImage.map.clear();
+            ComponentWidget.TextBox.map.clear();
+            ComponentWidget.Slider.map.clear();
+            ComponentWidget.Radio.set.clear();
+
+        }
+
         public static class ButtonNormal {
 
             private static final Map<String, Button> map = new HashMap<>();
@@ -923,7 +890,7 @@ public class ScreenDrawing {
 
                             value_current = value;
                             GUIManager.NBT.setNumber(player_local, nbt_category, nbt_name, value);
-                            refresh = true;
+                            GUIScreen.setRefreshQueue();
 
                         }
 
@@ -1282,7 +1249,7 @@ public class ScreenDrawing {
                 int posX = Position.posX;
                 int posZ = Position.posZ;
 
-                List<String> list = GUIManager.NBT.getList(player_local, "gui", name);
+                List<String> list = GUIManager.NBT.getList(player_local, "gui", "board_" + name);
                 int line_limit = (int) Math.floor(sizeZ / 10.5);
 
                 if (list.isEmpty() == true) {
@@ -1297,9 +1264,9 @@ public class ScreenDrawing {
                     // List
                     {
 
-                        int sub_start = (int) GUIManager.NBT.getNumber(player_local, "gui", name + "_page");
+                        int sub_start = (int) GUIManager.NBT.getNumber(player_local, "gui", "board_" + name + "_page");
                         int sub_end = (sub_start + line_limit);
-                        int select = (int) GUIManager.NBT.getNumber(player_local, "gui", name + "_select");
+                        int select = (int) GUIManager.NBT.getNumber(player_local, "gui", "board_" + name + "_select");
                         int number = -1;
 
                         for (String scan : list) {
@@ -1347,9 +1314,9 @@ public class ScreenDrawing {
                     Position.set(Anchor.type, posX, posZ);
                     Shape.drawLockedButton(sizeX, sizeZ);
                     Position.addZ(sizeZ + 2);
-                    Slider.drawBasic(sizeX, 0, slide_size - 1, 1, "gui", name + "_page");
+                    Slider.drawBasic(sizeX, 0, slide_size - 1, 1, "gui", "board_" + name + "_page");
                     Position.addZ(2);
-                    Slider.drawBasic(sizeX, 0, list.size() - 1, 1, "gui", name + "_select");
+                    Slider.drawBasic(sizeX, 0, list.size() - 1, 1, "gui", "board_" + name + "_select");
 
                 }
 
@@ -1357,7 +1324,7 @@ public class ScreenDrawing {
 
             public static void drawBasic (int sizeX, int sizeZ, String name) {
 
-                Board.draw(sizeX, sizeZ, "board_" + name);
+                Board.draw(sizeX, sizeZ, name);
 
             }
 
@@ -1394,7 +1361,7 @@ public class ScreenDrawing {
                     ScreenDrawing.Position.addZ(4);
                     ScreenDrawing.ComponentWidget.TextBox.drawText(160, "gui", "board_entity_" + tag + "_name", "Entity Name");
                     ScreenDrawing.Position.addZ(8);
-                    ScreenDrawing.ComponentWidget.Slider.drawText(160, 5, 200, 10, "gui", "board_entity_" + tag + "_radius", "Area Radius");
+                    ScreenDrawing.ComponentWidget.Slider.drawText(160, 5, 100, 10, "gui", "board_entity_" + tag + "_radius", "Area Radius");
 
                     ScreenDrawing.Position.addZ(8);
                     posZ = ScreenDrawing.Position.posZ;

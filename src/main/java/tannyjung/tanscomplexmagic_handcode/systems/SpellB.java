@@ -7,6 +7,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -331,7 +332,7 @@ public class SpellB {
 
         private static Entity summon (ServerPlayer player_server, Entity entity_book) {
             
-            Entity entity_fireball = EntityManager.summonSystem(player_server.serverLevel(), EntityManager.DirectionalPos.getRayForward(entity_book, 0.5, false).vec3(), false, "minecraft:marker", "Fireball", Utils.Tag.convertSystemUser(player_server, new String[]{"spell_b1"}), "");
+            Entity entity_fireball = EntityManager.summonSystem(player_server.serverLevel(), EntityManager.DirectionalPos.getRayForward(entity_book, 0.5, false).vec3(), false, "minecraft:marker", "Territory Guardian Fireball", Utils.Tag.convertSystemUser(player_server, new String[]{"spell_b1"}), "");
 
             if (entity_fireball == null) {
 
@@ -481,7 +482,7 @@ public class SpellB {
 
                 }
 
-                entity_center = EntityManager.summonSystem(player_server.serverLevel(), entity_book.position().add(0, (level / 5.0) + 0.5, 0), false, "minecraft:marker", "Light Center", Utils.Tag.convertSystemUser(player_server, new String[]{"spell_b2-center"}), "");
+                entity_center = EntityManager.summonSystem(player_server.serverLevel(), entity_book.position().add(0, (level / 5.0) + 0.5, 0), false, "minecraft:marker", "Shooting Star Center", Utils.Tag.convertSystemUser(player_server, new String[]{"spell_b2-center"}), "");
 
                 if (entity_center == null) {
 
@@ -556,7 +557,7 @@ public class SpellB {
 
                 }
 
-                Entity entity_light = EntityManager.summonSystem(player_server.serverLevel(), vec3, false, "minecraft:marker", "Light", Utils.Tag.convertSystemUser(player_server, new String[]{"spell_b2"}), "");
+                Entity entity_light = EntityManager.summonSystem(player_server.serverLevel(), vec3, false, "minecraft:marker", "Shooting Star Light", Utils.Tag.convertSystemUser(player_server, new String[]{"spell_b2"}), "");
 
                 if (entity_light == null) {
 
@@ -662,13 +663,29 @@ public class SpellB {
 
         private static final int MAX_RADIUS = 100;
         private static final int MAX_CHAIN_COUNT = 500;
-        private static final int IGNORE_DISTANCE = 10;
+        private static final int SCAN_IGNORE_RADIUS = 10;
+        private static final double MOVE_DISTANCE = 0.28;
+        private static final double CHAIN_SIZE = 0.4;
 
         private static void cancel (ServerPlayer player_server) {
 
-            for (Entity entity_center : EntityManager.Population.getEverywhereStatic(player_server.serverLevel(), "", "", Utils.Tag.convertSystemUser(player_server, new String[]{"spell_b3-center"}))) {
+            Entity entity_center = EntityManager.Population.getEverywhereOneStatic(player_server.serverLevel(), "", "", Utils.Tag.convertSystemUser(player_server, new String[]{"spell_b3-center"}));
 
-                entity_center.discard();
+            if (entity_center == null) {
+
+                return;
+
+            }
+
+            Entity entity_target = EntityManager.getByUUID(player_server.serverLevel(), NBTManager.Mob.getText(entity_center, "main", "target"));
+
+            if (entity_target != null) {
+
+                if (NBTManager.Mob.getLogic(entity_center, "main", "is_target_no_gravity") == true) {
+
+                    entity_target.setNoGravity(false);
+
+                }
 
             }
 
@@ -680,13 +697,43 @@ public class SpellB {
 
             for (Entity entity_chain : EntityManager.Population.getEverywhereStatic(player_server.serverLevel(), "", "", Utils.Tag.convertSystemUser(player_server, new String[]{"spell_b3-chain"}))) {
 
+                if (Math.random() < 0.5) {
+
+                    GameUtils.spawnParticle(player_server.serverLevel(), entity_chain.position(), 0, 0, 0, 0, 1, "minecraft:flash");
+
+                }
+
+                if (Math.random() < 0.5) {
+
+                    GameUtils.spawnParticle(player_server.serverLevel(), entity_chain.position(), 0, 0, 0, 0.01, 1, "minecraft:campfire_signal_smoke");
+
+                }
+
+                if (Math.random() < 0.1) {
+
+                    GameUtils.playSound(player_server.serverLevel(), entity_chain.position(), (Math.random() * 1.5) + 0.5, 20, "minecraft:entity.illusioner.cast_spell");
+
+                }
+
                 entity_chain.discard();
 
             }
 
+            GameUtils.spawnParticle(player_server.serverLevel(), entity_center.position(), 0, 0, 0, 0.05, 20, "minecraft:dragon_breath");
+            GameUtils.playSound(player_server.serverLevel(), entity_center.position(), (Math.random() * 1.5) + 0.5, 20, "minecraft:entity.illusioner.cast_spell");
+            entity_center.discard();
+
         }
 
         private static void loopTick (ServerPlayer player_server, Entity entity_book) {
+
+            if (Book.Fly.isCurrentlyStay(entity_book) == false) {
+
+                Book.Fly.resetCustomLook(entity_book);
+                cancel(player_server);
+                return;
+
+            }
 
             Entity entity_center = EntityManager.Population.getEverywhereOneStatic(player_server.serverLevel(), "", "", Utils.Tag.convertSystemUser(player_server, new String[]{"spell_b3-center"}));
 
@@ -696,31 +743,28 @@ public class SpellB {
 
             }
 
-            GameUtils.spawnParticle(player_server.serverLevel(), entity_center.position(), 0, 0, 0, 0.01, 1, "minecraft:cloud");
-
+            GameUtils.spawnParticle(player_server.serverLevel(), entity_center.position(), 0.1, 0.1, 0.1, 0.01, 5, "minecraft:reverse_portal");
             Entity entity_head = EntityManager.Population.getEverywhereOneStatic(player_server.serverLevel(), "", "", Utils.Tag.convertSystemUser(player_server, new String[]{"spell_b3-head"}));
 
             if (entity_head == null) {
 
                 return;
 
-            } else {
-
-                if (Book.Fly.isCurrentlyStay(entity_book) == false) {
-
-                    return;
-
-                }
-
             }
 
-            if (NBTManager.Mob.getLogic(entity_center, "main", "is_pulling_back") == true) {
+            if (isPullBack(entity_center) == true) {
 
                 travelBack(player_server, entity_center, entity_head);
 
             } else {
 
                 travelTo(player_server, entity_book, entity_center, entity_head);
+
+            }
+
+            if (Math.random() < 0.25) {
+
+                GameUtils.playSound(player_server.serverLevel(), entity_head.position(), (Math.random() * 0.5) + 0.75, 20, "minecraft:block.chain.place");
 
             }
 
@@ -746,19 +790,9 @@ public class SpellB {
 
                 if (Book.Fly.hasCustomLook(entity_book) == false) {
 
-                    Vec3 vec3 = null;
+                    Vec3 vec3 = player_server.getEyePosition();
 
                     if (player_server.serverLevel().getBlockState(entity_book.blockPosition().below(2)).canBeReplaced() == false) {
-
-                        vec3 = EntityManager.DirectionalPos.getLookThenOffset(entity_book, player_server.getEyePosition(), 0, 0, -1);
-
-                    } else {
-
-                        vec3 = EntityManager.DirectionalPos.getRayWithDistance(entity_book, player_server.getEyePosition(), 1, false).vec3();
-
-                    }
-
-                    if (player_server.serverLevel().getBlockState(entity_book.blockPosition().above()).canBeReplaced() == true) {
 
                         vec3 = new Vec3(vec3.x, entity_book.getY(), vec3.z);
 
@@ -775,7 +809,7 @@ public class SpellB {
                 }
 
                 Vec3 vec3 = EntityManager.DirectionalPos.getRayForward(entity_book, 1, false).vec3();
-                entity_center = EntityManager.summonSystem(player_server.serverLevel(), vec3, false, "minecraft:marker", "", Utils.Tag.convertSystemUser(player_server, new String[]{"spell_b3-center"}), "");
+                entity_center = EntityManager.summonSystem(player_server.serverLevel(), vec3, false, "minecraft:marker", "Seeking Chain Center", Utils.Tag.convertSystemUser(player_server, new String[]{"spell_b3-center"}), "");
 
                 if (entity_center == null) {
 
@@ -795,27 +829,28 @@ public class SpellB {
 
                 }
 
-            } else {
+                GameUtils.spawnParticle(player_server.serverLevel(), entity_center.position(), 0, 0, 0, 0.05, 20, "minecraft:dragon_breath");
+                GameUtils.playSound(player_server.serverLevel(), entity_center.position(), 0, 20, "minecraft:entity.firework_rocket.large_blast");
+                GameUtils.playSound(player_server.serverLevel(), entity_center.position(), 0, 20, "minecraft:entity.evoker.prepare_summon");
+                return;
 
-                if (Book.Fly.isCurrentlyStay(entity_book) == false) {
+            }
 
-                    Entity entity_target = EntityManager.getByUUID(player_server.serverLevel(), NBTManager.Mob.getText(entity_center, "main", "target"));
+            if (Math.random() < 0.5) {
 
-                    if (entity_target != null) {
+                GameUtils.playSound(player_server.serverLevel(), entity_center.position(), (Math.random() * 0.5) + 0.5, 20, "minecraft:block.portal.ambient");
 
-                        if (NBTManager.Mob.getLogic(entity_center, "main", "is_target_no_gravity") == true) {
+            }
 
-                            entity_target.setNoGravity(false);
+            for (Entity entity_chain : EntityManager.Population.getEverywhereStatic(player_server.serverLevel(), "", "", new String[]{Utils.Tag.getSystemUser(player_server, "spell_b3-chain")})) {
 
-                        }
+                if (Math.random() >= 0.01) {
 
-                    }
-
-                    Book.Fly.resetCustomLook(entity_book);
-                    cancel(player_server);
-                    return;
+                    continue;
 
                 }
+
+                GameUtils.spawnParticle(player_server.serverLevel(), entity_chain.position(), 0.1, 0.1, 0.1, 0.01, 1, "minecraft:reverse_portal");
 
             }
 
@@ -823,7 +858,7 @@ public class SpellB {
 
             if (entity_head == null) {
 
-                entity_head = EntityManager.summonSystem(player_server.serverLevel(), entity_center.position(), false, "minecraft:marker", "", Utils.Tag.convertSystemUser(player_server, new String[]{"spell_b3-head"}), "");
+                entity_head = EntityManager.summonSystem(player_server.serverLevel(), entity_center.position(), false, "minecraft:marker", "Seeking Chain Head", Utils.Tag.convertSystemUser(player_server, new String[]{"spell_b3-head"}), "");
 
                 if (entity_head == null) {
 
@@ -833,20 +868,16 @@ public class SpellB {
 
                 entity_head.setXRot(entity_center.getXRot());
                 entity_head.setYRot(entity_center.getYRot());
+                setDestination(entity_center, EntityManager.DirectionalPos.getRayForward(entity_head, 20, false).vec3());
+                GameUtils.spawnParticle(player_server.serverLevel(), entity_center.position(), 0, 0, 0, 0.05, 20, "minecraft:dragon_breath");
+                GameUtils.playSound(player_server.serverLevel(), entity_center.position(), 2, 20, "minecraft:entity.illusioner.prepare_mirror");
+                GameUtils.playSound(player_server.serverLevel(), entity_center.position(), 0, 20, "minecraft:block.enchantment_table.use");
 
             }
 
-            if (NBTManager.Mob.getLogic(entity_center, "main", "is_pulling_back") == true) {
+            if (isPullBack(entity_center) == true) {
 
-                return;
-
-            }
-
-            Entity entity_target = EntityManager.getByUUID(player_server.serverLevel(), NBTManager.Mob.getText(entity_center, "main", "target"));
-
-            if (entity_target == null) {
-
-                entity_target = findTarget(entity_book, entity_center, entity_head);
+                Entity entity_target = EntityManager.getByUUID(player_server.serverLevel(), NBTManager.Mob.getText(entity_center, "main", "target"));;
 
                 if (entity_target == null) {
 
@@ -854,8 +885,24 @@ public class SpellB {
 
                 }
 
-                NBTManager.Mob.setText(entity_center, "main", "target", entity_target.getStringUUID(), false);
-                NBTManager.Mob.setLogic(entity_center, "main", "is_pulling_back", false, false);
+                EffectManager.giveBasic(entity_target, "minecraft:resistance", 100, 25);
+
+            } else {
+
+                Entity entity_target = findTarget(entity_book, entity_center, entity_head);
+
+                if (entity_target == null) {
+
+                    NBTManager.Mob.setText(entity_center, "main", "target", "", false);
+                    setDestination(entity_center, entity_head.position().add(50.0 - (Math.random() * 100.0), 50.0 - (Math.random() * 100.0), 50.0 - (Math.random() * 100.0)));
+
+
+                } else {
+
+                    NBTManager.Mob.setText(entity_center, "main", "target", entity_target.getStringUUID(), false);
+                    setDestination(entity_center, entity_target.position().add(0, 1, 0));
+
+                }
 
             }
 
@@ -867,7 +914,7 @@ public class SpellB {
 
             if (chain_number > MAX_CHAIN_COUNT) {
 
-                NBTManager.Mob.setLogic(entity_center, "main", "is_pulling_back", true, false);
+                resetDestination(entity_center);
                 NBTManager.Mob.setText(entity_center, "main", "target", "", false);
                 return;
 
@@ -880,12 +927,12 @@ public class SpellB {
 
                 if (entity_head.position().distanceTo(entity_book.position()) > MAX_RADIUS) {
 
-                    NBTManager.Mob.setLogic(entity_center, "main", "is_pulling_back", true, false);
+                    resetDestination(entity_center);
                     return;
 
                 }
 
-                vec3 = EntityManager.DirectionalPos.getOffset(entity_head, 5 - (Math.random() * 10), 5 - (Math.random() * 10), 5);
+                vec3 = getDestination(entity_center);
 
             } else {
 
@@ -901,7 +948,9 @@ public class SpellB {
 
                     }
 
-                    NBTManager.Mob.setLogic(entity_center, "main", "is_pulling_back", true, false);
+                    GameUtils.spawnParticle(player_server.serverLevel(), entity_head.position(), 1, 1, 1, 0.01, 20, "minecraft:campfire_signal_smoke");
+                    GameUtils.playSound(player_server.serverLevel(), entity_head.position(), (Math.random() * 1.5) + 0.5, 20, "minecraft:entity.ender_dragon.flap");
+                    resetDestination(entity_center);
                     return;
 
                 }
@@ -947,86 +996,111 @@ public class SpellB {
             entity_head.setXRot((float) rotationX);
             entity_head.setYRot((float) rotationY);
 
-            NBTManager.Mob.setNumber(entity_center, "main", "chain_number", chain_number, false);
-            entity_head.setPos(EntityManager.DirectionalPos.getRayForward(entity_head, 0.45, false).vec3());
-            DisplayManager.summonItem(player_server.serverLevel(), entity_head.position(), (int) entity_head.getYRot(), (int) (entity_head.getXRot() + 90), 0.5, false, "", Utils.Tag.convertSystemUser(player_server, new String[]{"spell_b3-chain", "spell_b3-chain" + chain_number}), "minecraft:chain");
+            EntityManager.DirectionalPos.Result result = EntityManager.DirectionalPos.getRayForward(entity_head, MOVE_DISTANCE, false);
 
-        }
+            if (result.is_hit_block() == true) {
 
-        private static void travelBack (ServerPlayer player_server, Entity entity_center, Entity entity_head) {
+                // Dodging
+                {
 
-            int chain_number = (int) NBTManager.Mob.getNumber(entity_center, "main", "chain_number");
+                    entity_head.setXRot((float) (entity_head.getXRot() + (45.0 - Math.random() * 90.0)));
+                    entity_head.setYRot((float) (entity_head.getYRot() + (45.0 - Math.random() * 90.0)));
 
-            if (chain_number == 0) {
+                    if (Math.random() < 0.25) {
 
-                Entity entity_target = EntityManager.getByUUID(player_server.serverLevel(), NBTManager.Mob.getText(entity_center, "main", "target"));
-
-                if (entity_target != null) {
-
-                    if (NBTManager.Mob.getLogic(entity_center, "main", "is_target_no_gravity") == true) {
-
-                        NBTManager.Mob.setLogic(entity_center, "main", "is_target_no_gravity", false, false);
-                        entity_target.setNoGravity(false);
+                        GameUtils.playSound(player_server.serverLevel(), entity_head.position(), (Math.random() * 0.5) + 0.5, 10, "minecraft:block.chain.fall");
 
                     }
 
                 }
 
-                entity_head.setPos(entity_center.position());
-                entity_head.setXRot(entity_center.getXRot());
-                entity_head.setYRot(entity_center.getYRot());
-                NBTManager.Mob.setText(entity_center, "main", "target", "", false);
-                NBTManager.Mob.setLogic(entity_center, "main", "is_pulling_back", false, false);
-                return;
+            } else {
+
+                entity_head.setPos(result.vec3());
 
             }
 
-            NBTManager.Mob.setNumber(entity_center, "main", "chain_number", chain_number - 1, false);
-            Entity entity_chain = EntityManager.Population.getEverywhereOneStatic(player_server.serverLevel(), "", "", Utils.Tag.convertSystemUser(player_server, new String[]{"spell_b3-chain" + chain_number}));
+            NBTManager.Mob.setNumber(entity_center, "main", "chain_number", chain_number, false);
+            DisplayManager.summonItem(player_server.serverLevel(), entity_head.position(), (int) entity_head.getYRot(), (int) (entity_head.getXRot() + 90), CHAIN_SIZE, false, "Seeking Chain Body", Utils.Tag.convertSystemUser(player_server, new String[]{"spell_b3-chain", "spell_b3-chain" + chain_number}), "minecraft:chain");
 
-            if (entity_chain == null) {
+        }
 
-                return;
+        private static void travelBack (ServerPlayer player_server, Entity entity_center, Entity entity_head) {
 
-            }
-
-            entity_head.setPos(entity_chain.position());
-            entity_chain.discard();
             Entity entity_target = EntityManager.getByUUID(player_server.serverLevel(), NBTManager.Mob.getText(entity_center, "main", "target"));
+            int speed = 0;
 
             if (entity_target == null) {
 
-                return;
+                speed = 4;
+
+            } else if (entity_target instanceof LivingEntity == true) {
+
+                speed = 1;
+
+            } else {
+
+                speed = 2;
 
             }
 
-            entity_target.teleportTo(entity_head.getX(), entity_head.getY(), entity_head.getZ());
+            for (int loop = speed; loop > 0; loop--) {
+
+                int chain_number = (int) NBTManager.Mob.getNumber(entity_center, "main", "chain_number");
+
+                if (chain_number == 0) {
+
+                    if (entity_target != null) {
+
+                        if (NBTManager.Mob.getLogic(entity_center, "main", "is_target_no_gravity") == true) {
+
+                            NBTManager.Mob.setLogic(entity_center, "main", "is_target_no_gravity", false, false);
+                            entity_target.setNoGravity(false);
+
+                        }
+
+                    }
+
+                    NBTManager.Mob.setText(entity_center, "main", "target", "", false);
+                    entity_head.discard();
+                    return;
+
+                }
+
+                NBTManager.Mob.setNumber(entity_center, "main", "chain_number", chain_number - 1, false);
+                Entity entity_chain = EntityManager.Population.getEverywhereOneStatic(player_server.serverLevel(), "", "", Utils.Tag.convertSystemUser(player_server, new String[]{"spell_b3-chain" + chain_number}));
+
+                if (entity_chain == null) {
+
+                    return;
+
+                }
+
+                entity_head.setPos(entity_chain.position());
+                entity_chain.discard();
+
+                if (entity_target != null) {
+
+                    entity_target.teleportTo(entity_head.getX(), entity_head.getY() - 1, entity_head.getZ());
+
+                }
+
+            }
 
         }
 
         private static Entity findTarget (Entity entity_book, Entity entity_center, Entity entity_head) {
 
-            List<Entity> list = new ArrayList<>();
-
-            for (Entity entity_target : EntityManager.Population.getAreaAny((ServerLevel) entity_book.level(), entity_book.position(), 100, "", "", new String[]{})) {
-
-                if (entity_center.position().distanceTo(entity_target.position()) < IGNORE_DISTANCE) {
-
-                    continue;
-
-                }
-
-                if (EntityManager.getID(entity_target).equals("minecraft:item") == false) {
-
-                    continue;
-
-                }
-
-                list.add(entity_target);
-
-            }
+            String[] tag = new String[]{Utils.Tag.getSystemUser(((ServerLevel) entity_book.level()).getRandomPlayer(), "spell_b_target_mark")};
+            List<Entity> list = EntityManager.Population.getAreaAny((ServerLevel) entity_book.level(), entity_book.position(), MAX_RADIUS, "", "", tag);
 
             for (Entity entity_target : EntityManager.Population.sort(list, entity_head.position(), false, 0)) {
+
+                if (entity_center.position().distanceTo(entity_target.position()) < SCAN_IGNORE_RADIUS) {
+
+                    continue;
+
+                }
 
                 if (EntityManager.DirectionalPos.getRay(entity_head, entity_target.position().add(0, 1, 0), false).is_hit_block() == true) {
 
@@ -1039,6 +1113,36 @@ public class SpellB {
             }
 
             return null;
+
+        }
+
+        private static Vec3 getDestination (Entity entity_center) {
+
+            double destinationX = NBTManager.Mob.getNumber(entity_center, "main", "destinationX");
+            double destinationY = NBTManager.Mob.getNumber(entity_center, "main", "destinationY");
+            double destinationZ = NBTManager.Mob.getNumber(entity_center, "main", "destinationZ");
+            return new Vec3(destinationX, destinationY, destinationZ);
+
+        }
+
+        private static void setDestination (Entity entity_center, Vec3 vec3) {
+
+            NBTManager.Mob.setNumber(entity_center, "main", "destinationX", vec3.x, false);
+            NBTManager.Mob.setNumber(entity_center, "main", "destinationY", vec3.y, false);
+            NBTManager.Mob.setNumber(entity_center, "main", "destinationZ", vec3.z, false);
+
+        }
+
+        private static void resetDestination (Entity entity_center) {
+
+            setDestination(entity_center, new Vec3(0, 0, 0));
+
+        }
+
+        private static boolean isPullBack (Entity entity_center) {
+
+            Vec3 vec3 = getDestination(entity_center);
+            return vec3.x == 0 && vec3.y == 0 && vec3.z == 0;
 
         }
 

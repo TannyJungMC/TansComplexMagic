@@ -24,13 +24,13 @@ public class Utils {
 
         public static String getUser () {
 
-            return Core.mod_id_big + "-user";
+            return Core.mod_id_big + "_user";
 
         }
 
         public static String getAlly (Player player) {
 
-            return Core.mod_id_big + "-ally-" + getPlayerID(player);
+            return Core.mod_id_big + "_ally_" + getPlayerID(player);
 
         }
 
@@ -42,20 +42,20 @@ public class Utils {
 
         public static String getSystemGeneral (String tag) {
 
-            return Core.mod_id_big + "-" + tag;
+            return Core.mod_id_big + "_" + tag;
 
         }
 
         public static String getSystemUser (Player player, String tag) {
 
-            return getSystemGeneral(tag) + "-" + getPlayerID(player);
+            return getSystemGeneral(tag) + "_" + getPlayerID(player);
 
         }
 
         public static String[] convertSystemUser (Player player, String[] tags) {
 
             List<String> list = new ArrayList<>();
-            list.add(Core.mod_id_big + "-system-" + getPlayerID(player));
+            list.add(Core.mod_id_big + "_system_" + getPlayerID(player));
 
             for (String scan : tags) {
 
