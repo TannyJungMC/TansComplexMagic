@@ -32,17 +32,25 @@ public class HandcodeOverlay {
 
                 } else if (spell_b.equals("Shooting Star") == true) {
 
-                    double capacitor = NBTManager.Mob.getNumber(ScreenDrawing.player_local, "spell_b2", "capacitor");
-                    double level = NBTManager.Mob.getNumber(ScreenDrawing.player_local, "spell_b2", "level");
-                    double remaining_time = 0;
+                    {
 
-                    if (capacitor >= level) {
+                        double capacitor = NBTManager.Mob.getNumber(ScreenDrawing.player_local, "spell_b2", "capacitor");
+                        double level = NBTManager.Mob.getNumber(ScreenDrawing.player_local, "spell_b2", "level");
+                        double remaining_time = 0;
 
-                        remaining_time = capacitor / level;
+                        if (capacitor >= level) {
+
+                            remaining_time = capacitor / level;
+
+                        }
+
+                        ScreenDrawing.ComponentOverlay.drawTextBasic(0.4, "§fShooting Star Remaining Time (" + TimeUtils.convertSecondToReadable((long) remaining_time) + ")");
 
                     }
 
-                    ScreenDrawing.ComponentOverlay.drawTextBasic(0.4, "§fShooting Star Remaining Time (" + TimeUtils.convertSecondToReadable((long) remaining_time) + ")");
+                } else if (spell_b.equals("Seeking Chain") == true) {
+
+                    ScreenDrawing.ComponentOverlay.drawTextBasic(0.4, "§fSeeking Chain Capacitor (" + (int) NBTManager.Mob.getNumber(ScreenDrawing.player_local, "spell_b3", "capacitor") + ")");
 
                 }
 

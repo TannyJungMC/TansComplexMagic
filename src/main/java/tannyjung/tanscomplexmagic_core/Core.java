@@ -174,8 +174,8 @@ public class Core {
 
                         runnable.run();
 
-                        EntityManager.Population.refresh();
                         ScoreManager.create(level_server, mod_id_big);
+                        EntityManager.Population.refresh();
 
                         GlobalLocking.unlock();
 

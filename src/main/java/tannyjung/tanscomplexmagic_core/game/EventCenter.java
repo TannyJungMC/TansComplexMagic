@@ -199,9 +199,8 @@ public class EventCenter {
     public static void eventPlayerJoin (PlayerEvent.PlayerLoggedInEvent event) {
 
         ServerPlayer player_server = (ServerPlayer) event.getEntity();
-        ServerLevel level_server = player_server.serverLevel();
-
         NetworkManager.runClientCore(player_server, "nbt", "sync", NBTManager.Mob.getAll(player_server));
+        NetworkManager.runClientCore(player_server, "gui", "sync", new CompoundTag());
 
         if (first_player_joined == false) {
 
@@ -209,13 +208,13 @@ public class EventCenter {
 
             Core.DelayedWork.createAsync(100, () -> {
 
-                CustomPack.Error2.sendMessage(level_server);
+                CustomPack.Error2.sendMessage(player_server.serverLevel());
 
                 if (Core.main_pack_auto_check_update == true) {
 
                     Core.thread.submit(() -> {
 
-                        TannyPackManager.runCheckUpdate(level_server);
+                        TannyPackManager.runCheckUpdate(player_server.serverLevel());
 
                     });
 
@@ -352,7 +351,7 @@ public class EventCenter {
         @SubscribeEvent(priority = EventPriority.NORMAL)
         public static void eventOverlayMenu (ScreenEvent.Render.Post event) {
 
-            if (ScreenDrawing.gui_screen != null) {
+            if (GUIScreen.gui_screen != null) {
 
                 return;
 
@@ -373,7 +372,7 @@ public class EventCenter {
 
             }
 
-            if (ScreenDrawing.gui_screen != null) {
+            if (GUIScreen.gui_screen != null) {
 
                 return;
 

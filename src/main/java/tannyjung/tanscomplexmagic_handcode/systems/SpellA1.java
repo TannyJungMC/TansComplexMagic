@@ -22,7 +22,7 @@ public class SpellA1 {
 
         BlockPos pos = null;
 
-        if (NBTManager.Mob.getLogic(player_server, "main", "is_main_key_active") == true) {
+        if (Utils.isMainKeyActive(player_server) == true) {
 
             Entity entity_book = Book.Fly.get(player_server);
 
@@ -48,7 +48,7 @@ public class SpellA1 {
 
         GameUtils.spawnParticle(player_server.serverLevel(), pos.getCenter().add(0, -0.5, 0), 0, 0, 0, 1, 10, "minecraft:instant_effect");
 
-        Entity entity_center = EntityManager.summonSystem(player_server.serverLevel(), pos.getCenter().add(0, -0.5, 0), false, "minecraft:marker", "Zodiac Center", Utils.Tag.convertSystemUser(player_server, new String[]{"spell_a1", "spell_a1-center"}), "");
+        Entity entity_center = EntityManager.summonSystem(player_server.serverLevel(), pos.getCenter().add(0, -0.5, 0), false, "minecraft:marker", "Zodiac Center", Utils.Tag.convertSystemUser(player_server, new String[]{"spell_a1", "spell_a1_center"}), "");
 
         if (entity_center == null) {
 
@@ -68,7 +68,7 @@ public class SpellA1 {
 
     public static void loopTick (ServerPlayer player_server) {
 
-        Entity entity_center = EntityManager.Population.getEverywhereOneStatic(player_server.serverLevel(), "", "", Utils.Tag.convertSystemUser(player_server, new String[]{"spell_a1", "spell_a1-center"}));
+        Entity entity_center = EntityManager.Population.getEverywhereOneStatic(player_server.serverLevel(), "", "", Utils.Tag.convertSystemUser(player_server, new String[]{"spell_a1", "spell_a1_center"}));
 
         if (entity_center == null) {
 
@@ -158,7 +158,7 @@ public class SpellA1 {
 
         Empower.loopSecond(player_server);
 
-        Entity entity_center = EntityManager.Population.getEverywhereOneStatic(player_server.serverLevel(), "", "", Utils.Tag.convertSystemUser(player_server, new String[]{"spell_a1", "spell_a1-center"}));
+        Entity entity_center = EntityManager.Population.getEverywhereOneStatic(player_server.serverLevel(), "", "", Utils.Tag.convertSystemUser(player_server, new String[]{"spell_a1", "spell_a1_center"}));
 
         if (entity_center == null) {
 
@@ -240,7 +240,7 @@ public class SpellA1 {
 
             removeAll(player_server);
 
-            Entity entity_center = EntityManager.Population.getEverywhereOneStatic(player_server.serverLevel(), "", "", Utils.Tag.convertSystemUser(player_server, new String[]{"spell_a1", "spell_a1-center"}));
+            Entity entity_center = EntityManager.Population.getEverywhereOneStatic(player_server.serverLevel(), "", "", Utils.Tag.convertSystemUser(player_server, new String[]{"spell_a1", "spell_a1_center"}));
 
             if (entity_center == null) {
 
@@ -299,7 +299,7 @@ public class SpellA1 {
             for (int number : numbers) {
 
                 entity_center.setYRot((float) (entity_center.getYRot() + (360.0 / numbers.length)));
-                DisplayManager.summonItem(player_server.serverLevel(), vec3, (int) (entity_center.getYRot() + 180), 90, 0, true, "Zodiac Card " + number, Utils.Tag.convertSystemUser(player_server, new String[]{"spell_a1", "spell_a1-card", "spell_a1-card" + number}), "tanscomplexmagic:spell_a_1_card_" + number);
+                DisplayManager.summonItem(player_server.serverLevel(), vec3, (int) (entity_center.getYRot() + 180), 90, 0, true, "Zodiac Card " + number, Utils.Tag.convertSystemUser(player_server, new String[]{"spell_a1", "spell_a1_card", "spell_a1_card" + number}), "tanscomplexmagic:spell_a_1_card_" + number);
 
                 if (entity_center.getYRot() >= 360) {
 
@@ -822,7 +822,7 @@ public class SpellA1 {
 
             for (int number = 1; number <= 13; number++) {
 
-                entity = EntityManager.Population.getEverywhereOneStatic(player_server.serverLevel(), "", "", Utils.Tag.convertSystemUser(player_server, new String[]{"spell_a1-card" + number}));
+                entity = EntityManager.Population.getEverywhereOneStatic(player_server.serverLevel(), "", "", Utils.Tag.convertSystemUser(player_server, new String[]{"spell_a1_card" + number}));
 
                 if (entity == null) {
 

@@ -14,26 +14,34 @@ import tannyjung.tanscomplexmagic_core.outside.NetworkManager;
 
 public class GUIScreen extends AbstractContainerScreen<GUIContainer> {
 
+    public static GUIScreen gui_screen = null;
+    private static boolean on_refresh_queue = false;
     public static String current_category = "";
     public static String current_name = "";
     public static String current_nbt_type = "";
-    private static boolean on_refresh_queue = false;
 
     public GUIScreen (GUIContainer container, Inventory inventory, Component text) {
 
         super(container, inventory, text);
-        ScreenDrawing.gui_screen = this;
+        gui_screen = this;
         ScreenDrawing.player_local = (LocalPlayer) container.player;
 
     }
 
     public static void close () {
 
-        refresh();
-        ScreenDrawing.gui_screen = null;
-        ScreenDrawing.graphic = null;
-        ScreenDrawing.player_local = null;
         NetworkManager.runServerCore("gui", "close", new CompoundTag());
+        Widget.removeAll();
+
+        gui_screen = null;
+
+    }
+
+    public static void sync (LocalPlayer player_local) {
+
+        ScreenDrawing.player_local = player_local;
+        GUIManager.sync();
+        ScreenDrawing.clear(true);
 
     }
 
@@ -101,12 +109,7 @@ public class GUIScreen extends AbstractContainerScreen<GUIContainer> {
     public void render (GuiGraphics graphic, int mouseX, int mouseY, float tick) {
 
         super.render(graphic, mouseX, mouseY, tick);
-
-        if (ScreenDrawing.graphic == null) {
-
-            ScreenDrawing.graphic = graphic;
-
-        }
+        ScreenDrawing.graphic = graphic;
 
         if (on_refresh_queue == true) {
 
@@ -160,12 +163,15 @@ public class GUIScreen extends AbstractContainerScreen<GUIContainer> {
             current_name = name;
             current_nbt_type = GUIManager.getCurrentNBTType(ScreenDrawing.player_local);
 
+            ScreenDrawing.clear(true);
             Widget.removeAll();
-            ScreenDrawing.ComponentWidget.clear();
+
+        } else {
+
+            ScreenDrawing.clear(false);
 
         }
 
-        ScreenDrawing.ComponentOverlay.Storage.clear();
         GUIManager.draw(category, name);
 
     }
@@ -174,19 +180,19 @@ public class GUIScreen extends AbstractContainerScreen<GUIContainer> {
 
         public static void add (AbstractWidget widget) {
 
-            ScreenDrawing.gui_screen.addRenderableWidget(widget);
+            gui_screen.addRenderableWidget(widget);
 
         }
 
         public static void removeAll () {
 
-            ScreenDrawing.gui_screen.clearWidgets();
+            gui_screen.clearWidgets();
 
         }
 
         public static void removeSpecific (AbstractWidget widget) {
 
-            ScreenDrawing.gui_screen.removeWidget(widget);
+            gui_screen.removeWidget(widget);
 
         }
 

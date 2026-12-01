@@ -1,10 +1,6 @@
 package tannyjung.tanscomplexmagic_core.game.screen;
 
 import io.netty.buffer.Unpooled;
-import net.minecraft.Util;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.screens.ConfirmLinkScreen;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
@@ -52,6 +48,20 @@ public class GUIManager {
     public static void register (Index index, Runnable runnable) {
 
         guis.computeIfAbsent(index.category, create -> new HashMap<>()).put(index.name, runnable);
+
+    }
+
+    public static void sync () {
+
+        for (Map.Entry<String, Map<String, Runnable>> entry1 : guis.entrySet()) {
+
+            for (Map.Entry<String, Runnable> entry2 : entry1.getValue().entrySet()) {
+
+                entry2.getValue().run();
+
+            }
+
+        }
 
     }
 
@@ -176,24 +186,6 @@ public class GUIManager {
         }
 
         return Objects.requireNonNullElse(map.get(number), "");
-
-    }
-
-    public static void openScreenURLConfirmation (String url) {
-
-        Screen screen_original = Minecraft.getInstance().screen;
-
-        Minecraft.getInstance().setScreen(new ConfirmLinkScreen(test -> {
-
-            if (test == true) {
-
-                Util.getPlatform().openUri(url);
-
-            }
-
-            Minecraft.getInstance().setScreen(screen_original);
-
-        }, url, true));
 
     }
 
@@ -560,8 +552,8 @@ public class GUIManager {
 
         public static void addEntity (ServerPlayer player_server, String tag) {
 
-            String target_id = NBT.getText(player_server, "gui", "board_entity_" + tag + "_list_id");
-            String target_name = NBT.getText(player_server, "gui", "board_entity_" + tag + "_list_name");
+            String target_id = NBT.getText(player_server, "gui", "board_entity_" + tag + "_id");
+            String target_name = NBT.getText(player_server, "gui", "board_entity_" + tag + "_name");
             int radius = (int) NBT.getNumber(player_server, "gui", "board_entity_" + tag + "_radius");
 
             List<String> list_uuid_original = NBT.getList(player_server, "gui", "board_entity_" + tag + "_list_uuid");
@@ -636,8 +628,8 @@ public class GUIManager {
 
             }
 
-            List<String> list_id = NBT.getList(player_server, "gui", "board_entity_" + tag + "_list_id");
-            List<String> list_name = NBT.getList(player_server, "gui", "board_entity_" + tag + "_list_name");
+            List<String> list_id = NBT.getList(player_server, "gui", "board_entity_" + tag + "_id");
+            List<String> list_name = NBT.getList(player_server, "gui", "board_entity_" + tag + "_name");
 
             String target_id = NBT.getText(player_server, "gui", "board_entity_" + tag + "_id");
             String target_name = NBT.getText(player_server, "gui", "board_entity_" + tag + "_name");

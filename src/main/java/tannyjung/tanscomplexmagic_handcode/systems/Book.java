@@ -22,7 +22,7 @@ public class Book {
 
     public static void whenRightClick (ServerPlayer player_server) {
 
-        boolean is_main_key_active = NBTManager.Mob.getLogic(player_server, "main", "is_main_key_active");
+        boolean is_main_key_active = Utils.isMainKeyActive(player_server);
         ItemStack item_left = player_server.getItemBySlot(EquipmentSlot.OFFHAND);
         ItemStack item_right = player_server.getItemBySlot(EquipmentSlot.MAINHAND);
 
@@ -79,7 +79,7 @@ public class Book {
 
     public static void whenRightClickAtBlock (ServerPlayer player_server, Vec3 vec3) {
 
-        if (NBTManager.Mob.getLogic(player_server, "main", "is_main_key_active") == false || player_server.getMainHandItem().getItem() != TanscomplexmagicModItems.USER_BOOK.asItem()) {
+        if (Utils.isMainKeyActive(player_server) == false || player_server.getMainHandItem().getItem() != TanscomplexmagicModItems.USER_BOOK.asItem()) {
 
             whenRightClick(player_server);
             return;
@@ -177,7 +177,7 @@ public class Book {
             // Fly Follow
             {
 
-                boolean is_follow = isFollow(entity_book) == true;
+                boolean is_follow = isFollowMode(entity_book) == true;
                 Vec3 vec3 = null;
 
                 if (is_follow == true) {
@@ -243,17 +243,17 @@ public class Book {
 
             }
 
-            int delay = (int) NBTManager.Mob.getNumber(entity_book, "main", "open_delay");
-            Vec3 vec3_look = getCustomLook(entity_book);
+            int tick_between_open_close = (int) NBTManager.Mob.getNumber(entity_book, "main", "tick_between_open_close");
+            boolean is_user_look_at = isUserLookAt(player_server, entity_book) == true;
 
-            if (isUserLookAt(player_server, entity_book) == true || hasCustomLook(entity_book) == true) {
+            if (is_user_look_at == true || haveCustomLook(entity_book) == true) {
 
-                if (delay > 0) {
+                if (tick_between_open_close < 20) {
 
-                    delay = delay - 1;
-                    NBTManager.Mob.setNumber(entity_book, "main", "open_delay", delay, false);
+                    tick_between_open_close = tick_between_open_close + 1;
+                    NBTManager.Mob.setNumber(entity_book, "main", "tick_between_open_close", tick_between_open_close, false);
 
-                    if (delay == 0) {
+                    if (tick_between_open_close == 20) {
 
                         DisplayManager.setItemID(entity_book, "tanscomplexmagic:user_book_open");
                         GameUtils.playSound(player_server.serverLevel(), entity_book.position(), (Math.random() * 0.5) + 0.25, 10, "minecraft:item.book.page_turn");
@@ -262,9 +262,15 @@ public class Book {
 
                 }
 
-                if (isUserLookAt(player_server, entity_book) == true) {
+                Vec3 vec3_look = null;
+
+                if (is_user_look_at == true) {
 
                     vec3_look = player_server.getEyePosition();
+
+                } else {
+
+                    vec3_look = getCustomLook(entity_book);
 
                 }
 
@@ -272,22 +278,26 @@ public class Book {
 
             } else {
 
-                if (delay != 20) {
+                if (tick_between_open_close > 0) {
 
-                    if (delay == 0) {
+                    tick_between_open_close = tick_between_open_close - 1;
+                    NBTManager.Mob.setNumber(entity_book, "main", "tick_between_open_close", tick_between_open_close, false);
+
+                    if (tick_between_open_close == 0) {
 
                         DisplayManager.setItemID(entity_book, "tanscomplexmagic:user_book");
                         GameUtils.playSound(player_server.serverLevel(), entity_book.position(), (Math.random() * 0.5) + 0.25, 10, "minecraft:block.wood.break");
 
+                        entity_book.setXRot(0);
+                        entity_book.setYRot((float) (Math.random() * 360));
+
                     }
 
-                    entity_book.setXRot(0);
-                    entity_book.setYRot((float) (Math.random() * 360));
-                    NBTManager.Mob.setNumber(entity_book, "main", "open_delay", 20, false);
+                } else {
+
+                    entity_book.setYRot(entity_book.getYRot() + 1);
 
                 }
-
-                entity_book.setYRot(entity_book.getYRot() + 1);
 
             }
 
@@ -329,12 +339,6 @@ public class Book {
 
         public static void pickup (ServerPlayer player_server) {
 
-            if (Utils.isUser(player_server) == false) {
-
-                return;
-
-            }
-
             ItemManager.removeFromBody(player_server, TanscomplexmagicModItems.USER_BOOK.asItem());
             ItemManager.removeFromBody(player_server, TanscomplexmagicModItems.USER_BOOK_OPEN.asItem());
             GameUtils.playSound(player_server.serverLevel(), player_server.position(), (Math.random() * 0.5) + 0.5, 50, "minecraft:block.bell.use");
@@ -374,12 +378,15 @@ public class Book {
 
         }
 
-        public static Vec3 getStayPosition (Entity entity_book) {
+        public static boolean isUserLookAt (ServerPlayer player_server, Entity entity_book) {
 
-            double stayX = NBTManager.Mob.getNumber(entity_book, "main", "stayX");
-            double stayY = NBTManager.Mob.getNumber(entity_book, "main", "stayY");
-            double stayZ = NBTManager.Mob.getNumber(entity_book, "main", "stayZ");
-            return new Vec3(stayX, stayY, stayZ);
+            return EntityManager.DirectionalPos.getRayForward(player_server, 1, true).vec3().distanceTo(entity_book.position()) < 0.5 || EntityManager.DirectionalPos.getRayForward(player_server, 0.5, true).vec3().distanceTo(entity_book.position()) < 0.5;
+
+        }
+
+        public static boolean isModelOpen (Entity entity_book) {
+
+            return DisplayManager.getItemID(entity_book).equals("tanscomplexmagic:user_book_open") == true;
 
         }
 
@@ -394,6 +401,15 @@ public class Book {
             }
 
             return false;
+
+        }
+
+        public static Vec3 getStayPosition (Entity entity_book) {
+
+            double stayX = NBTManager.Mob.getNumber(entity_book, "main", "stayX");
+            double stayY = NBTManager.Mob.getNumber(entity_book, "main", "stayY");
+            double stayZ = NBTManager.Mob.getNumber(entity_book, "main", "stayZ");
+            return new Vec3(stayX, stayY, stayZ);
 
         }
 
@@ -437,7 +453,7 @@ public class Book {
 
         }
 
-        public static boolean isFollow (Entity entity_book) {
+        public static boolean isFollowMode (Entity entity_book) {
 
             Vec3 vec3 = getStayPosition(entity_book);
             return vec3.x == 0 && vec3.y == 0 && vec3.z == 0;
@@ -459,6 +475,13 @@ public class Book {
             }
 
             BlockManager.removeNormal(player_server.serverLevel(), entity_book.blockPosition());
+
+        }
+
+        public static boolean haveCustomLook (Entity entity_book) {
+
+            Vec3 vec3 = getCustomLook(entity_book);
+            return vec3.x != 0 || vec3.y != 0 || vec3.z != 0;
 
         }
 
@@ -484,25 +507,6 @@ public class Book {
             NBTManager.Mob.setNumber(entity_book, "main", "lookX", 0, false);
             NBTManager.Mob.setNumber(entity_book, "main", "lookY", 0, false);
             NBTManager.Mob.setNumber(entity_book, "main", "lookZ", 0, false);
-
-        }
-
-        public static boolean hasCustomLook (Entity entity_book) {
-
-            Vec3 vec3 = getCustomLook(entity_book);
-            return vec3.x != 0 || vec3.y != 0 || vec3.z != 0;
-
-        }
-
-        public static boolean isUserLookAt (ServerPlayer player_server, Entity entity_book) {
-
-            return EntityManager.DirectionalPos.getRayForward(player_server, 1, true).vec3().distanceTo(entity_book.position()) < 0.5 || EntityManager.DirectionalPos.getRayForward(player_server, 0.5, true).vec3().distanceTo(entity_book.position()) < 0.5;
-
-        }
-
-        public static boolean isModelOpen (Entity entity_book) {
-
-            return DisplayManager.getItemID(entity_book).equals("tanscomplexmagic:user_book_open") == true;
 
         }
 

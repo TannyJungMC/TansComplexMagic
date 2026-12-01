@@ -38,11 +38,7 @@ public class HandcodeGUI {
             ScreenDrawing.ComponentOverlay.drawTextParagraph(160, "   Hope you understand and respect in my style. I maybe not a good modder who open for requests and suggestions. I made mods for my feelings first, like artworks. Developed them using IntelliJ and MCreator. I might be a bit heretic, my ways maybe weird and different from the standard. If that makes you dislike me, I am sorry." );
             ScreenDrawing.Position.set(ScreenDrawing.Anchor.Type.CENTER, 8 * 2 + 0, 8 * 10 + 0);
 
-            ScreenDrawing.ComponentWidget.ButtonNormal.drawText(160, "TannyJung's Website", () -> {
-
-                GUIManager.openScreenURLConfirmation("https://sites.google.com/view/tannyjung");
-
-            });
+            ScreenDrawing.ComponentWidget.ButtonNormal.drawTextURL(160, "TannyJung's Website", "https://sites.google.com/view/tannyjung");
 
         });
 
@@ -139,7 +135,7 @@ public class HandcodeGUI {
             generateBackground();
 
             ScreenDrawing.Position.set(ScreenDrawing.Anchor.Type.CENTER, 8 * -22 + 0, 8 * -12 + 0);
-            ScreenDrawing.ComponentWidget.Board.drawEntity("Ally List", Utils.Tag.getAlly(ScreenDrawing.player_local), "   Manage list of your ally. Some spell systems can interact with this list. Some can skip negative actions on them, and some can do actions directly to them.");
+            ScreenDrawing.ComponentWidget.Board.drawEntity("Ally List", Utils.Tag.getAlly(ScreenDrawing.player_local), "Manage list of your ally. Some spell systems can interact with this list. Some can skip negative actions on them, and some can do actions directly to them.");
 
         });
 
@@ -181,7 +177,7 @@ public class HandcodeGUI {
 
                 generateBackground();
                 ScreenDrawing.Position.set(ScreenDrawing.Anchor.Type.CENTER, 8 * -22 + 0, 8 * -12 + 0);
-                ScreenDrawing.ComponentWidget.Board.drawEntity("Test", Utils.Tag.getSystemUser(ScreenDrawing.player_local, "spell_b_target_mark"), "adfadfaf");
+                ScreenDrawing.ComponentWidget.Board.drawEntity("Target Mark", Utils.Tag.getSystemUser(ScreenDrawing.player_local, "spell_b_target_mark"), "Special list of creatures for basic spells. Some spells support this list as the target selection, and do some actions to creatures in the list.");
 
             });
 
@@ -194,7 +190,7 @@ public class HandcodeGUI {
                 ScreenDrawing.ComponentOverlay.drawTextBasic(1, "Select Spell");
                 ScreenDrawing.Position.addZ(8);
 
-                ScreenDrawing.ComponentWidget.Radio.drawBasicTrigger("main", "spell_b", new String[]{"None", "Territory Guardian", "Shooting Star", "Seeking Chain", "Wall of Vines (Not Available Yet)", "Spatial Tentacle (Not Available Yet)", "Pigeon Post (Not Available Yet)"}, () -> {
+                ScreenDrawing.ComponentWidget.Radio.drawBasicTrigger("main", "spell_b", new String[]{"None", "Territory Guardian", "Shooting Star", "Seeking Chain", "Wall of Vines", "Pigeon Post"}, () -> {
 
                     NetworkManager.runServer("gui", "spell_b_restart", new CompoundTag());
 
@@ -208,7 +204,7 @@ public class HandcodeGUI {
                 ScreenDrawing.Position.set(ScreenDrawing.Anchor.Type.CENTER, 8 * 2 + 0, 8 * -12 + 0);
                 ScreenDrawing.ComponentOverlay.drawTextBasic(1, "Territory Guardian Settings");
                 ScreenDrawing.Position.addZ(8);
-                ScreenDrawing.ComponentWidget.Radio.drawTopic("Target", "spell_b1", "target", new String[]{"Attacker", "Enemy Non-Player"});
+                ScreenDrawing.ComponentWidget.Radio.drawTopic("Target", "spell_b1", "target", new String[]{"Attacker", "Non-Ally Enemy", "Mark"});
                 ScreenDrawing.Position.addZ(8);
                 ScreenDrawing.ComponentWidget.Slider.drawText(160, 10, 100, 10, "spell_b1", "radius", "Radius");
                 ScreenDrawing.Position.addZ(4);
@@ -216,7 +212,7 @@ public class HandcodeGUI {
                 ScreenDrawing.Position.addZ(2);
                 ScreenDrawing.Position.setMark();
 
-                ScreenDrawing.ComponentWidget.ButtonNormal.drawTextLockable(80, true, mana < 1, "+10 / 1 Mana", "+10 / 1 Mana", () -> {
+                ScreenDrawing.ComponentWidget.ButtonNormal.drawTextLockable(79, true, mana < 1, "+10 / 1 Mana", "+10 / 1 Mana", () -> {
 
                     CompoundTag tag = new CompoundTag();
                     tag.putInt("mana", 1);
@@ -225,9 +221,9 @@ public class HandcodeGUI {
                 });
 
                 ScreenDrawing.Position.returnMark();
-                ScreenDrawing.Position.addX(80);
+                ScreenDrawing.Position.addX(81);
 
-                ScreenDrawing.ComponentWidget.ButtonNormal.drawTextLockable(80, true, mana < 10, "+100 / 10 Mana", "+100 / 10 Mana", () -> {
+                ScreenDrawing.ComponentWidget.ButtonNormal.drawTextLockable(79, true, mana < 10, "+100 / 10 Mana", "+100 / 10 Mana", () -> {
 
                     CompoundTag tag = new CompoundTag();
                     tag.putInt("mana", 10);
@@ -258,7 +254,7 @@ public class HandcodeGUI {
                 ScreenDrawing.Position.addZ(2);
                 ScreenDrawing.Position.setMark();
 
-                ScreenDrawing.ComponentWidget.ButtonNormal.drawTextLockable(80, true, mana < 1, "+180 / 1 Mana", "+180 / 1 Mana", () -> {
+                ScreenDrawing.ComponentWidget.ButtonNormal.drawTextLockable(79, true, mana < 1, "+180 / 1 Mana", "+180 / 1 Mana", () -> {
 
                     CompoundTag tag = new CompoundTag();
                     tag.putInt("mana", 1);
@@ -267,9 +263,9 @@ public class HandcodeGUI {
                 });
 
                 ScreenDrawing.Position.returnMark();
-                ScreenDrawing.Position.addX(80);
+                ScreenDrawing.Position.addX(81);
 
-                ScreenDrawing.ComponentWidget.ButtonNormal.drawTextLockable(80, true, mana < 10, "+1800 / 10 Mana", "+1800 / 10 Mana", () -> {
+                ScreenDrawing.ComponentWidget.ButtonNormal.drawTextLockable(79, true, mana < 10, "+1800 / 10 Mana", "+1800 / 10 Mana", () -> {
 
                     CompoundTag tag = new CompoundTag();
                     tag.putInt("mana", 10);
@@ -287,11 +283,22 @@ public class HandcodeGUI {
                 ScreenDrawing.Position.set(ScreenDrawing.Anchor.Type.CENTER, 8 * -22 + 0, 8 * -12 + 0);
                 ScreenDrawing.ComponentOverlay.drawTextBasic(1, "Seeking Chain Settings");
                 ScreenDrawing.Position.addZ(8);
+                ScreenDrawing.ComponentWidget.Switch.drawText("spell_b3", "is_activate", "Activate");
+                ScreenDrawing.Position.addZ(8);
+                ScreenDrawing.ComponentWidget.Radio.drawTopic("Target", "spell_b3", "target", new String[]{"User", "Items and EXP Orbs", "Selected Ally", "Mark"});
+                ScreenDrawing.Position.addZ(8);
+                ScreenDrawing.Position.setMark();
+                ScreenDrawing.ComponentWidget.Slider.drawText(79, 10, 100, 5, "spell_b3", "radius", "Radius");
+                ScreenDrawing.Position.returnMark();
+                ScreenDrawing.Position.addX(81);
+                ScreenDrawing.ComponentWidget.Slider.drawText(79, 5, (int) (NBTManager.Mob.getNumber(ScreenDrawing.player_local, "spell_b3", "radius") * 0.75), 1, "spell_b3", "radius_ignore", "Radius Ignore");
+                ScreenDrawing.Position.returnMarkX();
+                ScreenDrawing.Position.addZ(4);
                 ScreenDrawing.ComponentWidget.Slider.drawText(160, 0, NBTManager.Mob.getNumber(ScreenDrawing.player_local, "spell_b3", "capacitor_max"), 1, "spell_b3", "capacitor", "Capacitor");
                 ScreenDrawing.Position.addZ(2);
                 ScreenDrawing.Position.setMark();
 
-                ScreenDrawing.ComponentWidget.ButtonNormal.drawTextLockable(80, true, mana < 1, "+180 / 1 Mana", "+180 / 1 Mana", () -> {
+                ScreenDrawing.ComponentWidget.ButtonNormal.drawTextLockable(79, true, mana < 1, "+40 / 1 Mana", "+40 / 1 Mana", () -> {
 
                     CompoundTag tag = new CompoundTag();
                     tag.putInt("mana", 1);
@@ -300,9 +307,9 @@ public class HandcodeGUI {
                 });
 
                 ScreenDrawing.Position.returnMark();
-                ScreenDrawing.Position.addX(80);
+                ScreenDrawing.Position.addX(81);
 
-                ScreenDrawing.ComponentWidget.ButtonNormal.drawTextLockable(80, true, mana < 10, "+1800 / 10 Mana", "+1800 / 10 Mana", () -> {
+                ScreenDrawing.ComponentWidget.ButtonNormal.drawTextLockable(79, true, mana < 10, "+400 / 10 Mana", "+400 / 10 Mana", () -> {
 
                     CompoundTag tag = new CompoundTag();
                     tag.putInt("mana", 10);
@@ -378,7 +385,7 @@ public class HandcodeGUI {
                 generateBackground();
 
                 ScreenDrawing.Position.set(ScreenDrawing.Anchor.Type.CENTER, 8 * -22 + 0, 8 * -12 + 0);
-                ScreenDrawing.ComponentWidget.Board.drawEntity("Target Mark", Utils.Tag.getSystemUser(ScreenDrawing.player_local, "spell_a1_target_mark"), "   You can mark specific targets you want to give effects using this list. Once adding them, you can enable target mode \"Mark\" in the card settings page.");
+                ScreenDrawing.ComponentWidget.Board.drawEntity("Target Mark", Utils.Tag.getSystemUser(ScreenDrawing.player_local, "spell_a1_target_mark"), "You can mark specific targets you want to give effects using this list. After adding them, you can enable target mode \"Mark\" in the card settings page.");
 
             });
 
@@ -403,7 +410,7 @@ public class HandcodeGUI {
 
                 ScreenDrawing.ComponentWidget.ButtonNormal.drawText(160, "Activate Effects", () -> {
 
-                    NetworkManager.runServer("gui", "spell_a1-activate_effects", new CompoundTag());
+                    NetworkManager.runServer("gui", "spell_a1_activate_effects", new CompoundTag());
 
                 });
 
@@ -411,25 +418,25 @@ public class HandcodeGUI {
 
                 ScreenDrawing.ComponentWidget.ButtonNormal.drawText(160, "Deactivate Effects", () -> {
 
-                    NetworkManager.runServer("gui", "spell_a1-deactivate_effect", new CompoundTag());
+                    NetworkManager.runServer("gui", "spell_a1_deactivate_effect", new CompoundTag());
 
                 });
 
                 ScreenDrawing.Position.addZ(2);
                 ScreenDrawing.Position.setMarkZ();
 
-                ScreenDrawing.ComponentWidget.ButtonNormal.drawText(80, "Activate Cards", () -> {
+                ScreenDrawing.ComponentWidget.ButtonNormal.drawText(79, "Activate Cards", () -> {
 
-                    NetworkManager.runServer("gui", "spell_a1-activate_cards", new CompoundTag());
+                    NetworkManager.runServer("gui", "spell_a1_activate_cards", new CompoundTag());
 
                 });
 
                 ScreenDrawing.Position.returnMarkZ();
-                ScreenDrawing.Position.addX(80);
+                ScreenDrawing.Position.addX(81);
 
-                ScreenDrawing.ComponentWidget.ButtonNormal.drawText(80, "Deactivate Cards", () -> {
+                ScreenDrawing.ComponentWidget.ButtonNormal.drawText(79, "Deactivate Cards", () -> {
 
-                    NetworkManager.runServer("gui", "spell_a1-deactivate_cards", new CompoundTag());
+                    NetworkManager.runServer("gui", "spell_a1_deactivate_cards", new CompoundTag());
 
                 });
 
@@ -900,28 +907,28 @@ public class HandcodeGUI {
             ScreenDrawing.Position.setMark();
             int mana = Mana.get(ScreenDrawing.player_local)[0];
 
-            ScreenDrawing.ComponentWidget.ButtonNormal.drawTextLockable(80, true, mana < 1, "+" + capacitor_per_mana_positive + " / 1 Mana", "+" + capacitor_per_mana_positive + " / 1 Mana", () -> {
+            ScreenDrawing.ComponentWidget.ButtonNormal.drawTextLockable(79, true, mana < 1, "+" + capacitor_per_mana_positive + " / 1 Mana", "+" + capacitor_per_mana_positive + " / 1 Mana", () -> {
 
                 CompoundTag tag = new CompoundTag();
                 tag.putInt("number", number);
                 tag.putString("positive_negative", "positive");
                 tag.putInt("capacitor_per_mana", capacitor_per_mana_positive);
                 tag.putInt("mana", 1);
-                NetworkManager.runServer("gui", "spell_a1-buy", tag);
+                NetworkManager.runServer("gui", "spell_a1_buy", tag);
 
             });
 
             ScreenDrawing.Position.returnMark();
-            ScreenDrawing.Position.addX(80);
+            ScreenDrawing.Position.addX(81);
 
-            ScreenDrawing.ComponentWidget.ButtonNormal.drawTextLockable(80, true, mana < 10, "+" + capacitor_per_mana_positive * 10 + " / 10 Mana", "+" + capacitor_per_mana_positive * 10 + " / 10 Mana", () -> {
+            ScreenDrawing.ComponentWidget.ButtonNormal.drawTextLockable(79, true, mana < 10, "+" + capacitor_per_mana_positive * 10 + " / 10 Mana", "+" + capacitor_per_mana_positive * 10 + " / 10 Mana", () -> {
 
                 CompoundTag tag = new CompoundTag();
                 tag.putInt("number", number);
                 tag.putString("positive_negative", "positive");
                 tag.putInt("capacitor_per_mana", capacitor_per_mana_positive);
                 tag.putInt("mana", 10);
-                NetworkManager.runServer("gui", "spell_a1-buy", tag);
+                NetworkManager.runServer("gui", "spell_a1_buy", tag);
 
             });
 
@@ -931,28 +938,28 @@ public class HandcodeGUI {
             ScreenDrawing.Position.addZ(2);
             ScreenDrawing.Position.setMark();
 
-            ScreenDrawing.ComponentWidget.ButtonNormal.drawTextLockable(80, true, mana < 1, "+" + capacitor_per_mana_negative + " / 1 Mana", "+" + capacitor_per_mana_negative + " / 1 Mana", () -> {
+            ScreenDrawing.ComponentWidget.ButtonNormal.drawTextLockable(79, true, mana < 1, "+" + capacitor_per_mana_negative + " / 1 Mana", "+" + capacitor_per_mana_negative + " / 1 Mana", () -> {
 
                 CompoundTag tag = new CompoundTag();
                 tag.putInt("number", number);
                 tag.putString("positive_negative", "negative");
                 tag.putInt("capacitor_per_mana", capacitor_per_mana_positive);
                 tag.putInt("mana", 1);
-                NetworkManager.runServer("gui", "spell_a1-buy", tag);
+                NetworkManager.runServer("gui", "spell_a1_buy", tag);
 
             });
 
             ScreenDrawing.Position.returnMark();
-            ScreenDrawing.Position.addX(80);
+            ScreenDrawing.Position.addX(81);
 
-            ScreenDrawing.ComponentWidget.ButtonNormal.drawTextLockable(80, true, mana < 10, "+" + capacitor_per_mana_negative * 10 + " / 10 Mana", "+" + capacitor_per_mana_negative * 10 + " / 10 Mana", () -> {
+            ScreenDrawing.ComponentWidget.ButtonNormal.drawTextLockable(79, true, mana < 10, "+" + capacitor_per_mana_negative * 10 + " / 10 Mana", "+" + capacitor_per_mana_negative * 10 + " / 10 Mana", () -> {
 
                 CompoundTag tag = new CompoundTag();
                 tag.putInt("number", number);
                 tag.putString("positive_negative", "negative");
                 tag.putInt("capacitor_per_mana", capacitor_per_mana_positive);
                 tag.putInt("mana", 10);
-                NetworkManager.runServer("gui", "spell_a1-buy", tag);
+                NetworkManager.runServer("gui", "spell_a1_buy", tag);
 
             });
 

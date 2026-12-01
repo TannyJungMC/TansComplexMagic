@@ -1,9 +1,12 @@
 package tannyjung.tanscomplexmagic_core.game.screen;
 
 import com.mojang.blaze3d.platform.NativeImage;
+import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.*;
+import net.minecraft.client.gui.screens.ConfirmLinkScreen;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.nbt.CompoundTag;
@@ -22,9 +25,20 @@ public class ScreenDrawing {
 
     public static final double NORMAL_FONT_SCALE = 0.67;
 
-    public static GUIScreen gui_screen = null;
     public static GuiGraphics graphic = null;
     public static LocalPlayer player_local = null;
+
+    public static void clear (boolean include_widget) {
+
+        ComponentOverlay.Storage.clear();
+
+        if (include_widget == true) {
+
+            ComponentWidget.clear();
+
+        }
+
+    }
 
     public static class Position {
 
@@ -132,15 +146,24 @@ public class ScreenDrawing {
 
             Anchor.type = type;
 
-            if (gui_screen != null) {
+            if (GUIScreen.gui_screen != null) {
 
-                at_screenX = gui_screen.width;
-                at_screenZ = gui_screen.height;
+                at_screenX = GUIScreen.gui_screen.width;
+                at_screenZ = GUIScreen.gui_screen.height;
 
             }
 
-            at_graphicX = graphic.guiWidth();
-            at_graphicZ = graphic.guiHeight();
+            if (ScreenDrawing.graphic == null) {
+
+                at_graphicX = 0;
+                at_graphicZ = 0;
+
+            } else {
+
+                at_graphicX = graphic.guiWidth();
+                at_graphicZ = graphic.guiHeight();
+
+            }
 
             if (type == Type.CENTER) {
 
@@ -175,6 +198,12 @@ public class ScreenDrawing {
         private static final Map<String, String> online_image_status = new HashMap<>();
 
         private static void drawText (double scale, boolean shadow, String text) {
+
+            if (ScreenDrawing.graphic == null) {
+
+                return;
+
+            }
 
             int posX = Anchor.at_graphicX + Position.posX;
             int posZ = Anchor.at_graphicZ + Position.posZ;
@@ -305,6 +334,12 @@ public class ScreenDrawing {
         }
 
         private static void drawImage (int overall_sizeX, int overall_sizeZ, int slideX, int slideZ, int split_sizeX, int split_sizeZ, String path) {
+
+            if (ScreenDrawing.graphic == null) {
+
+                return;
+
+            }
 
             int posX = Anchor.at_graphicX + Position.posX;
             int posZ = Anchor.at_graphicZ + Position.posZ;
@@ -458,7 +493,7 @@ public class ScreenDrawing {
             private static final List<Object[]> text = new ArrayList<>();
             private static final List<Object[]> image = new ArrayList<>();
 
-            public static void clear () {
+            private static void clear () {
 
                 text.clear();
                 image.clear();
@@ -489,15 +524,14 @@ public class ScreenDrawing {
 
             private static void addText (double scale, boolean shadow, String text) {
 
-                int posX = Position.posX;
-                int posZ = Position.posZ;
-
-                if (gui_screen == null) {
+                if (GUIScreen.gui_screen == null) {
 
                     drawText(scale, shadow, text);
 
                 } else {
 
+                    int posX = Position.posX;
+                    int posZ = Position.posZ;
                     Storage.text.add(new Object[]{posX, posZ, scale, shadow, text});
 
                 }
@@ -506,15 +540,14 @@ public class ScreenDrawing {
 
             private static void addImage (int overall_sizeX, int overall_sizeZ, int slideX, int slideZ, int split_sizeX, int split_sizeZ, String path) {
 
-                int posX = Position.posX;
-                int posZ = Position.posZ;
-
-                if (gui_screen == null) {
+                if (GUIScreen.gui_screen == null) {
 
                     drawImage(overall_sizeX, overall_sizeZ, slideX, slideZ, split_sizeX, split_sizeZ, path);
 
                 } else {
 
+                    int posX = Position.posX;
+                    int posZ = Position.posZ;
                     image.add(new Object[]{posX, posZ, overall_sizeX, overall_sizeZ, slideX, slideZ, split_sizeX, split_sizeZ, path});
 
                 }
@@ -527,7 +560,7 @@ public class ScreenDrawing {
 
     public static class ComponentWidget {
 
-        public static void clear () {
+        private static void clear () {
 
             ComponentWidget.Shape.map.clear();
             ComponentWidget.ButtonNormal.map.clear();
@@ -560,8 +593,12 @@ public class ScreenDrawing {
                     button.setPosition(Anchor.at_screenX + posX, Anchor.at_screenZ + posZ);
                     button.setSize(sizeX, sizeZ);
 
-                    GUIScreen.Widget.add(button);
-                    map.put(key, button);
+                    if (GUIScreen.gui_screen != null) {
+
+                        GUIScreen.Widget.add(button);
+                        map.put(key, button);
+
+                    }
 
                 }
 
@@ -614,6 +651,28 @@ public class ScreenDrawing {
                     Position.set(Anchor.type, posX, posZ);
 
                 }
+
+            }
+
+            public static void drawTextURL (int length, String text, String url) {
+
+                drawText(length, text, () -> {
+
+                    Screen screen_original = Minecraft.getInstance().screen;
+
+                    Minecraft.getInstance().setScreen(new ConfirmLinkScreen(test -> {
+
+                        if (test == true) {
+
+                            Util.getPlatform().openUri(url);
+
+                        }
+
+                        Minecraft.getInstance().setScreen(screen_original);
+
+                    }, url, true));
+
+                });
 
             }
 
@@ -689,8 +748,13 @@ public class ScreenDrawing {
                     };
 
                     button.active = is_active == true && is_lock == false;
-                    GUIScreen.Widget.add(button);
-                    map.put(key, button);
+
+                    if (GUIScreen.gui_screen != null) {
+
+                        GUIScreen.Widget.add(button);
+                        map.put(key, button);
+
+                    }
 
                 }
 
@@ -734,8 +798,13 @@ public class ScreenDrawing {
                     });
 
                     box = box_new;
-                    GUIScreen.Widget.add(box_new);
-                    map.put(key, box_new);
+
+                    if (GUIScreen.gui_screen != null) {
+
+                        GUIScreen.Widget.add(box);
+                        map.put(key, box);
+
+                    }
 
                 }
 
@@ -822,7 +891,7 @@ public class ScreenDrawing {
 
                 }
 
-                double range = value_max - value_min;
+                double range = Math.abs(value_max - value_min);
                 double value_default = 0;
 
                 // Get Default Value
@@ -910,9 +979,6 @@ public class ScreenDrawing {
 
                 };
 
-                GUIScreen.Widget.add(slider);
-                map.put(key, slider);
-
                 if (range == 0) {
 
                     slider.active = false;
@@ -920,6 +986,13 @@ public class ScreenDrawing {
                 } else {
 
                     slider.active = is_active == true && is_lock == false;
+
+                }
+
+                if (GUIScreen.gui_screen != null) {
+
+                    GUIScreen.Widget.add(slider);
+                    map.put(key, slider);
 
                 }
 
@@ -1018,8 +1091,13 @@ public class ScreenDrawing {
                     button.setPosition(Anchor.at_screenX + posX, Anchor.at_screenZ + posZ);
                     button.setSize(sizeX, sizeZ);
                     button.active = false;
-                    GUIScreen.Widget.add(button);
-                    map.put(key, button);
+
+                    if (GUIScreen.gui_screen != null) {
+
+                        GUIScreen.Widget.add(button);
+                        map.put(key, button);
+
+                    }
 
                 }
 
@@ -1108,7 +1186,21 @@ public class ScreenDrawing {
                     // Start Auto Sync
                     {
 
-                        if (GUIManager.NBT.getText(player_local, nbt_category, nbt_name).isEmpty() == true) {
+                        String current = GUIManager.NBT.getText(player_local, nbt_category, nbt_name);
+                        boolean have_current = false;
+
+                        for (String scan : nbt_values) {
+
+                            if (scan.equals(current) == true) {
+
+                                have_current = true;
+                                break;
+
+                            }
+
+                        }
+
+                        if (have_current == false) {
 
                             CompoundTag extra = new CompoundTag();
                             extra.putString("nbt_category", nbt_category);
@@ -1235,7 +1327,7 @@ public class ScreenDrawing {
 
                 }
 
-                Position.addZ(2);
+                Position.addZ(4);
                 drawBasicTriggerLockable(is_active, is_lock, nbt_category, nbt_name, nbt_values, runnable);
 
             }
@@ -1354,7 +1446,7 @@ public class ScreenDrawing {
 
                     ScreenDrawing.ComponentOverlay.drawTextBasic(1, title);
                     ScreenDrawing.Position.addZ(8);
-                    ScreenDrawing.ComponentOverlay.drawTextParagraph(160, description);
+                    ScreenDrawing.ComponentOverlay.drawTextParagraph(160, "   " + description);
 
                     ScreenDrawing.Position.setZ(posZ + 69);
                     ScreenDrawing.ComponentWidget.TextBox.drawText(160, "gui", "board_entity_" + tag + "_id", "Entity ID");

@@ -1,10 +1,10 @@
 package tannyjung.tanscomplexmagic_core.outside;
 
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.nbt.*;
 import net.minecraft.world.entity.player.Player;
 import tannyjung.tanscomplexmagic_core.game.NBTManager;
 import tannyjung.tanscomplexmagic_core.game.screen.GUIScreen;
-import tannyjung.tanscomplexmagic_core.game.screen.ScreenDrawing;
 
 public class NetworkBuiltInClient {
 
@@ -14,7 +14,11 @@ public class NetworkBuiltInClient {
 
             {
 
-                if (name.equals("refresh") == true) {
+                if (name.equals("sync") == true) {
+
+                    GUIScreen.sync((LocalPlayer) player);
+
+                } else if (name.equals("refresh") == true) {
 
                     GUIScreen.setRefreshQueue();
 

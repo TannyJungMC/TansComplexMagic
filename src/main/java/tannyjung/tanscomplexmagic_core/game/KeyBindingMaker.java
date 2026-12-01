@@ -2,8 +2,8 @@ package tannyjung.tanscomplexmagic_core.game;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.KeyMapping;
-import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.LocalPlayer;
 import tannyjung.tanscomplexmagic_core.Core;
 
 import java.util.HashMap;
@@ -11,22 +11,31 @@ import java.util.Map;
 
 public class KeyBindingMaker {
 
-    public static ServerLevel level_server = null;
-    public static ServerPlayer player_server = null;
+    public static LocalPlayer player_local = null;
 
-    public static class Create {
+    public static String getKeyDisplayName (String category, String name) {
 
-        public static void keyPush (String name, int glfw, Runnable runnable) {
+        KeyMapping key = Storage.keys.get(category + "/" + name);
 
-            Storage.add(name, glfw, runnable, null);
+        if (key == null) {
 
-        }
-
-        public static void keyPushRelease (String name, int glfw, Runnable runnable_push, Runnable runnable_release) {
-
-            Storage.add(name, glfw, runnable_push, runnable_release);
+            return "";
 
         }
+
+        return key.getKey().getDisplayName().getString();
+
+    }
+
+    public static void addPush (String category, String name, int glfw, Runnable runnable) {
+
+        Storage.add(category, name, glfw, runnable, null);
+
+    }
+
+    public static void addPushRelease (String category, String name, int glfw, Runnable runnable_push, Runnable runnable_release) {
+
+        Storage.add(category, name, glfw, runnable_push, runnable_release);
 
     }
 
@@ -44,7 +53,7 @@ public class KeyBindingMaker {
 
         }
 
-        private static void add (String name, int glfw, Runnable runnable_push, Runnable runnable_release) {
+        private static void add (String category, String name, int glfw, Runnable runnable_push, Runnable runnable_release) {
 
             InputConstants.Type type = null;
 
@@ -58,12 +67,23 @@ public class KeyBindingMaker {
 
             }
 
-            KeyMapping key = new KeyMapping(name, type, glfw, Core.mod_name) {
+            String category_convert = category;
+
+            if (category_convert.isEmpty() == false) {
+
+                category_convert = " - " + category_convert;
+
+            }
+
+            KeyMapping key = new KeyMapping(name, type, glfw, Core.mod_name + category_convert) {
 
                 private boolean pause = false;
 
                 @Override
                 public void setDown (boolean is_down) {
+
+                    super.setDown(is_down);
+                    player_local = Minecraft.getInstance().player;
 
                     if (is_down == true) {
 
@@ -95,13 +115,11 @@ public class KeyBindingMaker {
 
                     }
 
-                    super.setDown(is_down);
-
                 }
 
             };
 
-            keys.put(name, key);
+            keys.put(category + "/" + name, key);
 
         }
 

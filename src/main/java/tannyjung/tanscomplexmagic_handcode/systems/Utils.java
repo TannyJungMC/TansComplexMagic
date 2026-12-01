@@ -1,7 +1,9 @@
 package tannyjung.tanscomplexmagic_handcode.systems;
 
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import tannyjung.tanscomplexmagic_core.Core;
+import tannyjung.tanscomplexmagic_core.game.NBTManager;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -10,7 +12,13 @@ public class Utils {
 
     public static boolean isUser (Player player) {
 
-        return player.getTags().contains(Utils.Tag.getUser());
+        return NBTManager.Mob.getLogic(player, "main", "is_user") == true;
+
+    }
+
+    public static boolean isMainKeyActive (ServerPlayer player_server) {
+
+        return NBTManager.Mob.getLogic(player_server, "main", "is_main_key_active") == true;
 
     }
 
