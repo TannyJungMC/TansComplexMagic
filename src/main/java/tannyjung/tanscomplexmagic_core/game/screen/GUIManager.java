@@ -633,7 +633,7 @@ public class GUIManager {
 
             String target_id = NBT.getText(player_server, "gui", "board_entity_" + tag + "_id");
             String target_name = NBT.getText(player_server, "gui", "board_entity_" + tag + "_name");
-            int radius = (int) NBT.getNumber(player_server, "gui", "board_entity_" + tag + "_list_radius");
+            int radius = (int) NBT.getNumber(player_server, "gui", "board_entity_" + tag + "_radius");
 
             List<Integer> list_remove = new ArrayList<>();
             Entity entity = null;

@@ -30,7 +30,8 @@ public class ScreenDrawing {
 
     public static void clear (boolean include_widget) {
 
-        ComponentOverlay.Storage.clear();
+        ComponentOverlay.Text.Storage.clear();
+        ComponentOverlay.Image.Storage.clear();
 
         if (include_widget == true) {
 
@@ -44,8 +45,8 @@ public class ScreenDrawing {
 
         private static int posX = 0;
         private static int posZ = 0;
-        private static int markX = 0;
-        private static int markZ = 0;
+        private static final Map<Integer, Integer> markX = new HashMap<>();
+        private static final Map<Integer, Integer> markZ = new HashMap<>();
 
         public static void set (Anchor.Type type, int posX, int posZ) {
 
@@ -86,41 +87,41 @@ public class ScreenDrawing {
 
         }
 
-        public static void setMark () {
+        public static void setMark (int identity) {
 
-            setMarkX();
-            setMarkZ();
-
-        }
-
-        public static void setMarkX () {
-
-            markX = posX;
+            setMarkX(identity);
+            setMarkZ(identity);
 
         }
 
-        public static void setMarkZ () {
+        public static void setMarkX (int identity) {
 
-            markZ = posZ;
-
-        }
-
-        public static void returnMark () {
-
-            returnMarkX();
-            returnMarkZ();
+            markX.put(identity, posX);
 
         }
 
-        public static void returnMarkX () {
+        public static void setMarkZ (int identity) {
 
-            posX = markX;
+            markZ.put(identity, posZ);
 
         }
 
-        public static void returnMarkZ () {
+        public static void returnMark (int identity) {
 
-            posZ = markZ;
+            returnMarkX(identity);
+            returnMarkZ(identity);
+
+        }
+
+        public static void returnMarkX (int identity) {
+
+            posX = markX.get(identity);
+
+        }
+
+        public static void returnMarkZ (int identity) {
+
+            posZ = markZ.get(identity);
 
         }
 
@@ -194,21 +195,20 @@ public class ScreenDrawing {
 
     public static class ComponentOverlay {
 
-        private static final Map<String, String> online_image_id = new HashMap<>();
-        private static final Map<String, String> online_image_status = new HashMap<>();
+        public static class Text {
 
-        private static void drawText (double scale, boolean shadow, String text) {
+            private static void draw (double scale, boolean shadow, String text) {
 
-            if (ScreenDrawing.graphic == null) {
+                if (ScreenDrawing.graphic == null) {
 
-                return;
+                    return;
 
-            }
+                }
 
-            int posX = Anchor.at_graphicX + Position.posX;
-            int posZ = Anchor.at_graphicZ + Position.posZ;
-            posX = (int) Math.round(posX / scale);
-            posZ = (int) Math.round(posZ / scale);
+                int posX = Anchor.at_graphicX + Position.posX;
+                int posZ = Anchor.at_graphicZ + Position.posZ;
+                posX = (int) Math.round(posX / scale);
+                posZ = (int) Math.round(posZ / scale);
 
             /*
             (1.20.1) (1.21.1)
@@ -222,206 +222,249 @@ public class ScreenDrawing {
             graphic.drawString(Minecraft.getInstance().font, text, posX, posZ, 0, shadow);
             graphic.pose().popMatrix();
             */
-            graphic.pose().pushPose();
-            graphic.pose().scale((float) scale, (float) scale, 1.0f);
-            graphic.drawString(Minecraft.getInstance().font, text, posX, posZ, 0, shadow);
-            graphic.pose().popPose();
+                graphic.pose().pushPose();
+                graphic.pose().scale((float) scale, (float) scale, 1.0f);
+                graphic.drawString(Minecraft.getInstance().font, text, posX, posZ, 0, shadow);
+                graphic.pose().popPose();
 
-        }
-        
-        public static void drawTextBasic (double scale, String text) {
+            }
 
-            Storage.addText(scale, false, text);
-            Position.addZ((int) Math.round(8 * scale));
-            
-        }
+            public static void drawBasic (double scale, String text) {
 
-        public static void drawTextParagraph (int length_per_line, String text) {
+                Storage.add(scale, false, text);
+                Position.addZ((int) Math.round(8 * scale));
 
-            Map<Integer, StringBuilder> paragraph = new HashMap<>();
-            int line = 0;
-            int width = 0;
-            int width_all = 0;
+            }
 
-            for (String word : text.split(" ")) {
+            public static void drawParagraph (int length_per_line, String text) {
 
-                word = word + " ";
-                width = (int) (Minecraft.getInstance().font.width(word) * NORMAL_FONT_SCALE);
+                Map<Integer, StringBuilder> paragraph = new HashMap<>();
+                int line = 0;
+                int width = 0;
+                int width_all = 0;
 
-                if (width_all + width < length_per_line) {
+                for (String word : text.split(" ")) {
 
-                    width_all = width_all + width;
+                    word = word + " ";
+                    width = (int) (Minecraft.getInstance().font.width(word) * NORMAL_FONT_SCALE);
+
+                    if (width_all + width < length_per_line) {
+
+                        width_all = width_all + width;
+
+                    } else {
+
+                        line = line + 1;
+                        width_all = width;
+
+                    }
+
+                    paragraph.computeIfAbsent(line, create -> new StringBuilder()).append(word);
+
+                }
+
+                for (Map.Entry<Integer, StringBuilder> entry : paragraph.entrySet()) {
+
+                    Storage.add(NORMAL_FONT_SCALE, false, entry.getValue().toString());
+                    Position.addZ(8);
+
+                }
+
+            }
+
+            public static void drawParagraphBulletedList (int length_per_line, String text) {
+
+                int posX = Position.posX;
+                int posZ = Position.posZ;
+                drawBasic(NORMAL_FONT_SCALE, "-");
+                Position.set(Anchor.type, posX + 8, posZ);
+                drawParagraph(length_per_line - 8, text);
+                Position.setX(posX);
+
+            }
+
+            private static void drawCentered (boolean is_side, boolean is_side_left, boolean have_shadow, double scale, String text) {
+
+                int posX = Position.posX;
+                int posZ = Position.posZ - (int) Math.round(((Minecraft.getInstance().font.lineHeight - 1) * scale) / 2.0);
+                int sizeX = (int) Math.round(Minecraft.getInstance().font.width(text) * scale);
+
+                if (is_side == true) {
+
+                    if (is_side_left == false) {
+
+                        posX = posX - sizeX;
+
+                    }
 
                 } else {
 
-                    line = line + 1;
-                    width_all = width;
+                    posX = posX - (int) Math.round(sizeX / 2.0);
 
                 }
 
-                paragraph.computeIfAbsent(line, create -> new StringBuilder()).append(word);
+                Position.set(Anchor.type, posX, posZ);
+                Storage.add(scale, have_shadow, text);
+                Position.addZ((int) Math.round(8 * scale));
 
             }
 
-            for (Map.Entry<Integer, StringBuilder> entry : paragraph.entrySet()) {
+            public static void drawCenteredBasic (double scale, String text) {
 
-                Storage.addText(NORMAL_FONT_SCALE, false, entry.getValue().toString());
-                Position.addZ(8);
+                drawCentered(false, false, false, scale, text);
 
             }
 
-        }
+            public static void drawCenteredBasicWithShadow (double scale, String text) {
 
-        public static void drawTextParagraphBulletedList (int length_per_line, String text) {
+                drawCentered(false, false, true, scale, text);
 
-            int posX = Position.posX;
-            int posZ = Position.posZ;
-            drawTextBasic(NORMAL_FONT_SCALE, "-");
-            Position.set(Anchor.type, posX + 8, posZ);
-            drawTextParagraph(length_per_line - 8, text);
-            Position.setX(posX);
+            }
 
-        }
+            public static void drawCenteredSideLeft (double scale, String text) {
 
-        private static void drawTextCentered (boolean is_side, boolean is_side_left, boolean have_shadow, double scale, String text) {
+                drawCentered(true, false, false, scale, text);
 
-            int posX = Position.posX;
-            int posZ = Position.posZ - (int) Math.round(((Minecraft.getInstance().font.lineHeight - 1) * scale) / 2.0);
-            int sizeX = (int) Math.round(Minecraft.getInstance().font.width(text) * scale);
+            }
 
-            if (is_side == true) {
-                
-                if (is_side_left == false) {
+            public static void drawCenteredSideRight (double scale, String text) {
 
-                    posX = posX - sizeX;
-                    
+                drawCentered(true, true, false, scale, text);
+
+            }
+
+            public static class Storage {
+
+                private static final List<Object[]> list = new ArrayList<>();
+
+                private static void clear () {
+
+                    list.clear();
+
                 }
 
-            } else {
-                
-                posX = posX - (int) Math.round(sizeX / 2.0);
-                
-            }
+                public static void render () {
 
-            Position.set(Anchor.type, posX, posZ);
-            Storage.addText(scale, have_shadow, text);
-            Position.addZ((int) Math.round(8 * scale));
+                    for (Object[] objects : new ArrayList<>(list)) {
 
-        }
+                        Position.set(Anchor.type, (int) objects[0], (int) objects[1]);
+                        draw((double) objects[2], (boolean) objects[3], (String) objects[4]);
 
-        public static void drawTextCenteredBasic (double scale, String text) {
+                    }
 
-            drawTextCentered(false, false, false, scale, text);
+                }
 
-        }
+                private static void add (double scale, boolean shadow, String text) {
 
-        public static void drawTextCenteredBasicWithShadow (double scale, String text) {
+                    if (GUIScreen.gui_screen == null) {
 
-            drawTextCentered(false, false, true, scale, text);
+                        draw(scale, shadow, text);
 
-        }
+                    } else {
 
-        public static void drawTextCenteredSideLeft (double scale, String text) {
+                        int posX = Position.posX;
+                        int posZ = Position.posZ;
+                        Storage.list.add(new Object[]{posX, posZ, scale, shadow, text});
 
-            drawTextCentered(true, false, false, scale, text);
+                    }
 
-        }
-
-        public static void drawTextCenteredSideRight (double scale, String text) {
-
-            drawTextCentered(true, true, false, scale, text);
-
-        }
-
-        private static void drawImage (int overall_sizeX, int overall_sizeZ, int slideX, int slideZ, int split_sizeX, int split_sizeZ, String path) {
-
-            if (ScreenDrawing.graphic == null) {
-
-                return;
+                }
 
             }
 
-            int posX = Anchor.at_graphicX + Position.posX;
-            int posZ = Anchor.at_graphicZ + Position.posZ;
-            graphic.blit(ResourceLocation.parse(path), posX, posZ, slideX ,slideZ, split_sizeX, split_sizeZ, overall_sizeX, overall_sizeZ);
-
         }
+        
+        public static class Image {
 
-        public static void drawImageBasic (int sizeX, int sizeZ, String path) {
+            private static void draw (int overall_sizeX, int overall_sizeZ, int slideX, int slideZ, int split_sizeX, int split_sizeZ, String path) {
 
-            Storage.addImage(sizeX, sizeZ, 0, 0, sizeX, sizeZ, path);
+                if (ScreenDrawing.graphic == null) {
 
-        }
+                    return;
 
-        public static void drawImageSplit (int overall_sizeX, int overall_sizeZ, boolean is_horizontal, int piece_count, int choose, String path) {
+                }
 
-            int split_sizeX = 0;
-            int split_sizeZ = 0;
-            int slideX = 0;
-            int slideZ = 0;
-
-            if (is_horizontal == true) {
-
-                split_sizeX = overall_sizeX / piece_count;
-                split_sizeZ = overall_sizeZ;
-                slideX = split_sizeX * choose;
-                slideZ = overall_sizeZ;
-
-            } else {
-
-                split_sizeX = overall_sizeX;
-                split_sizeZ = overall_sizeZ / piece_count;
-                slideX = overall_sizeX;
-                slideZ = split_sizeZ * choose;
+                int posX = Anchor.at_graphicX + Position.posX;
+                int posZ = Anchor.at_graphicZ + Position.posZ;
+                graphic.blit(ResourceLocation.parse(path), posX, posZ, slideX, slideZ, split_sizeX, split_sizeZ, overall_sizeX, overall_sizeZ);
 
             }
 
-            Storage.addImage(overall_sizeX, overall_sizeZ, slideX, slideZ, split_sizeX, split_sizeZ, path);
+            public static void drawBasic (int sizeX, int sizeZ, String path) {
 
-        }
+                Storage.add(sizeX, sizeZ, 0, 0, sizeX, sizeZ, path);
 
-        public static void drawImageOnline (int sizeX, int sizeZ, String url, String path_loading, String path_fail) {
+            }
 
-            String id = online_image_id.get(url);
+            public static void drawSplit (int overall_sizeX, int overall_sizeZ, boolean is_horizontal, int piece_count, int choose, String path) {
 
-            if (id == null) {
+                int split_sizeX = 0;
+                int split_sizeZ = 0;
+                int slideX = 0;
+                int slideZ = 0;
 
-                id = "tannyjung:online_image_" + (online_image_id.size() + 1) + ".png";
-                online_image_id.put(url, id);
-                online_image_status.put(id, "loading");
-                String id_final = id;
+                if (is_horizontal == true) {
 
-                Core.thread.submit(() -> {
+                    split_sizeX = overall_sizeX / piece_count;
+                    split_sizeZ = overall_sizeZ;
+                    slideX = split_sizeX * choose;
+                    slideZ = overall_sizeZ;
 
-                    {
+                } else {
 
-                        if (OutsideUtils.isURLAvailable(url) == true) {
+                    split_sizeX = overall_sizeX;
+                    split_sizeZ = overall_sizeZ / piece_count;
+                    slideX = overall_sizeX;
+                    slideZ = split_sizeZ * choose;
 
-                            try {
+                }
 
-                                BufferedImage buffer = ImageIO.read(URI.create(url).toURL());
-                                NativeImage native_image = new NativeImage(buffer.getWidth(), buffer.getHeight(), false);
+                Storage.add(overall_sizeX, overall_sizeZ, slideX, slideZ, split_sizeX, split_sizeZ, path);
 
-                                // Color Convert
-                                {
+            }
 
-                                    int argb = 0;
-                                    int a = 0;
-                                    int r = 0;
-                                    int g = 0;
-                                    int b = 0;
-                                    int abgr = 0;
+            public static void drawOnline (int sizeX, int sizeZ, String url, String path_loading, String path_fail) {
 
-                                    for (int scanY = 0; scanY < buffer.getHeight(); scanY++) {
+                String id = Storage.online_id.get(url);
 
-                                        for (int scanX = 0; scanX < buffer.getWidth(); scanX++) {
+                if (id == null) {
 
-                                            argb = buffer.getRGB(scanX, scanY);
-                                            a = (argb >>> 24) & 0xFF;
-                                            r = (argb >>> 16) & 0xFF;
-                                            g = (argb >>> 8) & 0xFF;
-                                            b = (argb) & 0xFF;
-                                            abgr = (a << 24) | (b << 16) | (g << 8) | r;
+                    id = "tannyjung:online_image_" + (Storage.online_id.size() + 1) + ".png";
+                    Storage.online_id.put(url, id);
+                    Storage.online_status.put(id, "loading");
+                    String id_final = id;
+
+                    Core.thread.submit(() -> {
+
+                        {
+
+                            if (OutsideUtils.isURLAvailable(url) == true) {
+
+                                try {
+
+                                    BufferedImage buffer = ImageIO.read(URI.create(url).toURL());
+                                    NativeImage native_image = new NativeImage(buffer.getWidth(), buffer.getHeight(), false);
+
+                                    // Color Convert
+                                    {
+
+                                        int argb = 0;
+                                        int a = 0;
+                                        int r = 0;
+                                        int g = 0;
+                                        int b = 0;
+                                        int abgr = 0;
+
+                                        for (int scanY = 0; scanY < buffer.getHeight(); scanY++) {
+
+                                            for (int scanX = 0; scanX < buffer.getWidth(); scanX++) {
+
+                                                argb = buffer.getRGB(scanX, scanY);
+                                                a = (argb >>> 24) & 0xFF;
+                                                r = (argb >>> 16) & 0xFF;
+                                                g = (argb >>> 8) & 0xFF;
+                                                b = (argb) & 0xFF;
+                                                abgr = (a << 24) | (b << 16) | (g << 8) | r;
 
                                             /*
                                             (1.20.1) (1.21.1)
@@ -429,13 +472,13 @@ public class ScreenDrawing {
                                             (1.21.8)
                                             native_image.setPixelABGR(scanX, scanY, abgr);
                                             */
-                                            native_image.setPixelRGBA(scanX, scanY, abgr);
+                                                native_image.setPixelRGBA(scanX, scanY, abgr);
+
+                                            }
 
                                         }
 
                                     }
-
-                                }
 
                                 /*
                                 (1.20.1) (1.21.1)
@@ -443,117 +486,92 @@ public class ScreenDrawing {
                                 (1.21.8)
                                 Minecraft.getInstance().getTextureManager().register(location, new DynamicTexture(() -> "test", native_image));
                                 */
-                                Minecraft.getInstance().getTextureManager().register(ResourceLocation.parse(id_final), new DynamicTexture(native_image));
+                                    Minecraft.getInstance().getTextureManager().register(ResourceLocation.parse(id_final), new DynamicTexture(native_image));
 
-                                online_image_status.put(id_final, "available");
+                                    Storage.online_status.put(id_final, "available");
 
-                            } catch (Exception exception) {
+                                } catch (Exception exception) {
 
-                                OutsideUtils.exception(new Exception(), exception, "");
-                                online_image_status.put(id_final, "fail");
+                                    OutsideUtils.exception(new Exception(), exception, "");
+                                    Storage.online_status.put(id_final, "fail");
+
+                                }
+
+                            } else {
+
+                                Storage.online_status.put(id_final, "fail");
 
                             }
 
-                        } else {
-
-                            online_image_status.put(id_final, "fail");
-
                         }
+
+                    });
+
+                }
+
+                String status = Storage.online_status.get(id);
+
+                if (status.equals("loading") == true) {
+
+                    id = path_loading;
+
+                } else if (status.equals("fail") == true) {
+
+                    id = path_fail;
+
+                }
+
+                if (id.isEmpty() == true) {
+
+                    return;
+
+                }
+
+                Storage.add(sizeX, sizeZ, 0, 0, sizeX, sizeZ, id);
+
+            }
+
+            public static class Storage {
+
+                private static final List<Object[]> image = new ArrayList<>();
+                private static final Map<String, String> online_id = new HashMap<>();
+                private static final Map<String, String> online_status = new HashMap<>();
+
+                private static void clear () {
+
+                    image.clear();
+
+                }
+
+                public static void render () {
+
+                    for (Object[] objects : new ArrayList<>(image)) {
+
+                        Position.set(Anchor.type, (int) objects[0], (int) objects[1]);
+                        draw((int) objects[2], (int) objects[3], (int) objects[4], (int) objects[5], (int) objects[6], (int) objects[7], (String) objects[8]);
 
                     }
 
-                });
+                }
 
-            }
+                private static void add (int overall_sizeX, int overall_sizeZ, int slideX, int slideZ, int split_sizeX, int split_sizeZ, String path) {
 
-            String status = online_image_status.get(id);
+                    if (GUIScreen.gui_screen == null) {
 
-            if (status.equals("loading") == true) {
+                        draw(overall_sizeX, overall_sizeZ, slideX, slideZ, split_sizeX, split_sizeZ, path);
 
-                id = path_loading;
+                    } else {
 
-            } else if (status.equals("fail") == true) {
+                        int posX = Position.posX;
+                        int posZ = Position.posZ;
+                        image.add(new Object[]{posX, posZ, overall_sizeX, overall_sizeZ, slideX, slideZ, split_sizeX, split_sizeZ, path});
 
-                id = path_fail;
-
-            }
-
-            if (id.isEmpty() == true) {
-
-                return;
-
-            }
-
-            Storage.addImage(sizeX, sizeZ, 0, 0, sizeX, sizeZ, id);
-
-        }
-
-        public static class Storage {
-
-            private static final List<Object[]> text = new ArrayList<>();
-            private static final List<Object[]> image = new ArrayList<>();
-
-            private static void clear () {
-
-                text.clear();
-                image.clear();
-
-            }
-
-            public static void renderText () {
-
-                for (Object[] objects : new ArrayList<>(text)) {
-
-                    Position.set(Anchor.type, (int) objects[0], (int) objects[1]);
-                    drawText((double) objects[2], (boolean) objects[3], (String) objects[4]);
+                    }
 
                 }
 
             }
-
-            public static void renderImage () {
-
-                for (Object[] objects : new ArrayList<>(image)) {
-
-                    Position.set(Anchor.type, (int) objects[0], (int) objects[1]);
-                    drawImage((int) objects[2], (int) objects[3], (int) objects[4], (int) objects[5], (int) objects[6], (int) objects[7], (String) objects[8]);
-
-                }
-
-            }
-
-            private static void addText (double scale, boolean shadow, String text) {
-
-                if (GUIScreen.gui_screen == null) {
-
-                    drawText(scale, shadow, text);
-
-                } else {
-
-                    int posX = Position.posX;
-                    int posZ = Position.posZ;
-                    Storage.text.add(new Object[]{posX, posZ, scale, shadow, text});
-
-                }
-
-            }
-
-            private static void addImage (int overall_sizeX, int overall_sizeZ, int slideX, int slideZ, int split_sizeX, int split_sizeZ, String path) {
-
-                if (GUIScreen.gui_screen == null) {
-
-                    drawImage(overall_sizeX, overall_sizeZ, slideX, slideZ, split_sizeX, split_sizeZ, path);
-
-                } else {
-
-                    int posX = Position.posX;
-                    int posZ = Position.posZ;
-                    image.add(new Object[]{posX, posZ, overall_sizeX, overall_sizeZ, slideX, slideZ, split_sizeX, split_sizeZ, path});
-
-                }
-
-            }
-
+            
         }
 
     }
@@ -647,7 +665,7 @@ public class ScreenDrawing {
                     int posX = Position.posX;
                     int posZ = Position.posZ;
                     Position.add(length / 2, -5);
-                    ComponentOverlay.drawTextCenteredBasicWithShadow(NORMAL_FONT_SCALE, text);
+                    ComponentOverlay.Text.drawCenteredBasicWithShadow(NORMAL_FONT_SCALE, text);
                     Position.set(Anchor.type, posX, posZ);
 
                 }
@@ -829,7 +847,7 @@ public class ScreenDrawing {
                     if (is_lock == true) {
 
                         Position.add(9 + (box.getWidth() / 2), 15);
-                        ComponentOverlay.drawTextCenteredBasic(NORMAL_FONT_SCALE, text_lock);
+                        ComponentOverlay.Text.drawCenteredBasic(NORMAL_FONT_SCALE, text_lock);
 
                     }
 
@@ -862,7 +880,7 @@ public class ScreenDrawing {
                 // Ingredient
                 {
 
-                    ComponentOverlay.drawTextBasic(NORMAL_FONT_SCALE, text);
+                    ComponentOverlay.Text.drawBasic(NORMAL_FONT_SCALE, text);
 
                 }
 
@@ -1063,7 +1081,7 @@ public class ScreenDrawing {
                     }
 
                     builder.append(" ").append(suffix);
-                    ComponentOverlay.drawTextBasic(NORMAL_FONT_SCALE, builder.toString());
+                    ComponentOverlay.Text.drawBasic(NORMAL_FONT_SCALE, builder.toString());
 
                 }
 
@@ -1158,7 +1176,7 @@ public class ScreenDrawing {
                         int posX = Position.posX;
                         int posZ = Position.posZ;
                         Position.add(16, -2);
-                        ComponentOverlay.drawTextCenteredSideRight(NORMAL_FONT_SCALE, text);
+                        ComponentOverlay.Text.drawCenteredSideRight(NORMAL_FONT_SCALE, text);
                         Position.set(Anchor.type, posX, posZ);
 
                     }
@@ -1266,7 +1284,7 @@ public class ScreenDrawing {
                         scanX = Position.posX;
                         scanZ = Position.posZ;
                         Position.add(10, -2);
-                        ComponentOverlay.drawTextCenteredSideRight(NORMAL_FONT_SCALE, scan);
+                        ComponentOverlay.Text.drawCenteredSideRight(NORMAL_FONT_SCALE, scan);
 
                     }
 
@@ -1323,7 +1341,7 @@ public class ScreenDrawing {
                 // Ingredient
                 {
 
-                    ComponentOverlay.drawTextBasic(NORMAL_FONT_SCALE, topic);
+                    ComponentOverlay.Text.drawBasic(NORMAL_FONT_SCALE, topic);
 
                 }
 
@@ -1347,7 +1365,7 @@ public class ScreenDrawing {
                 if (list.isEmpty() == true) {
 
                     Position.add(sizeX / 2, sizeZ / 2);
-                    ComponentOverlay.drawTextCenteredBasic(NORMAL_FONT_SCALE, "§fEmpty List");
+                    ComponentOverlay.Text.drawCenteredBasic(NORMAL_FONT_SCALE, "§fEmpty List");
 
                 } else {
 
@@ -1384,7 +1402,7 @@ public class ScreenDrawing {
                             }
 
                             Position.addZ(4);
-                            ComponentOverlay.drawTextBasic(NORMAL_FONT_SCALE, "§8" + (number + 1) + " " + scan);
+                            ComponentOverlay.Text.drawBasic(NORMAL_FONT_SCALE, "§8" + (number + 1) + " " + scan);
 
                         }
 
@@ -1395,7 +1413,11 @@ public class ScreenDrawing {
                 // Ingredient
                 {
 
-                    int slide_size = list.size() - line_limit;
+                    Position.set(Anchor.type, posX, posZ);
+                    Shape.drawLockedButton(sizeX, sizeZ);
+                    Position.addZ(sizeZ + 2);
+
+                    int slide_size = (list.size() - line_limit) - 1;
 
                     if (slide_size < 0) {
 
@@ -1403,10 +1425,7 @@ public class ScreenDrawing {
 
                     }
 
-                    Position.set(Anchor.type, posX, posZ);
-                    Shape.drawLockedButton(sizeX, sizeZ);
-                    Position.addZ(sizeZ + 2);
-                    Slider.drawBasic(sizeX, 0, slide_size - 1, 1, "gui", "board_" + name + "_page");
+                    Slider.drawBasic(sizeX, 0, slide_size, 1, "gui", "board_" + name + "_page");
                     Position.addZ(2);
                     Slider.drawBasic(sizeX, 0, list.size() - 1, 1, "gui", "board_" + name + "_select");
 
@@ -1444,9 +1463,9 @@ public class ScreenDrawing {
 
                     ScreenDrawing.Position.set(ScreenDrawing.Anchor.type, posX, posZ);
 
-                    ScreenDrawing.ComponentOverlay.drawTextBasic(1, title);
+                    ScreenDrawing.ComponentOverlay.Text.drawBasic(1, title);
                     ScreenDrawing.Position.addZ(8);
-                    ScreenDrawing.ComponentOverlay.drawTextParagraph(160, "   " + description);
+                    ScreenDrawing.ComponentOverlay.Text.drawParagraph(160, "   " + description);
 
                     ScreenDrawing.Position.setZ(posZ + 69);
                     ScreenDrawing.ComponentWidget.TextBox.drawText(160, "gui", "board_entity_" + tag + "_id", "Entity ID");

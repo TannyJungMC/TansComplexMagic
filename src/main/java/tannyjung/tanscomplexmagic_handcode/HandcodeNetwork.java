@@ -32,7 +32,7 @@ public class HandcodeNetwork {
 
                                 }
 
-                                Entity entity_book = EntityManager.Population.getEverywhereOneStatic(player_server.serverLevel(), "", "", Utils.Tag.convertSystemUser(player_server, new String[]{"flying_user_book"}));
+                                Entity entity_book = Book.Fly.get(player_server);
 
                                 if (entity_book != null) {
 
@@ -368,7 +368,7 @@ public class HandcodeNetwork {
 
                                 if (Mana.spend(player_server, mana) == true) {
 
-                                    NBTManager.Mob.addNumber(player_server, "spell_b3", "capacitor_max", mana * 40, true);
+                                    NBTManager.Mob.addNumber(player_server, "spell_b3", "capacitor_max", mana * 60, true);
 
                                 }
 

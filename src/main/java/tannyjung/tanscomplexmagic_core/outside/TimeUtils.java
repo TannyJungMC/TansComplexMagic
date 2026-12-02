@@ -20,7 +20,7 @@ public class TimeUtils {
 
         if (seconds >= 86400) {
 
-            convert_day = ((seconds / 86400) % 86400) + "d ";
+            convert_day = seconds / 86400 + "d ";
 
         }
 
@@ -116,7 +116,7 @@ public class TimeUtils {
 
     public static String getTimestampCurrent () {
 
-        long timestamp = LocalDateTime.now().getDayOfYear() * 31536000L;
+        long timestamp = LocalDateTime.now().getYear() * 31536000L;
         timestamp = timestamp + (LocalDateTime.now().getDayOfYear() * 86400L);
         timestamp = timestamp + (LocalDateTime.now().getHour() * 3600L);
         timestamp = timestamp + (LocalDateTime.now().getMinute() * 60L);

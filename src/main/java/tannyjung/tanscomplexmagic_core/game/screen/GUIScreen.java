@@ -123,14 +123,14 @@ public class GUIScreen extends AbstractContainerScreen<GUIContainer> {
     @Override
     protected void renderBg (GuiGraphics graphic, float partialTicks, int mouseX, int mouseY) {
 
-        ScreenDrawing.ComponentOverlay.Storage.renderImage();
+        ScreenDrawing.ComponentOverlay.Image.Storage.render();
 
     }
 
     @Override
     protected void renderLabels (GuiGraphics graphic, int mouseX, int mouseY) {
 
-        ScreenDrawing.ComponentOverlay.Storage.renderText();
+        ScreenDrawing.ComponentOverlay.Text.Storage.render();
 
     }
 

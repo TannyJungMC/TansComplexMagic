@@ -13,9 +13,9 @@ public class KeyBindingMaker {
 
     public static LocalPlayer player_local = null;
 
-    public static String getKeyDisplayName (String category, String name) {
+    public static String getKeyDisplayName (String category, String name, String name_sub) {
 
-        KeyMapping key = Storage.keys.get(category + "/" + name);
+        KeyMapping key = Storage.keys.get(category + "/" + name + "/" + name_sub);
 
         if (key == null) {
 
@@ -27,21 +27,21 @@ public class KeyBindingMaker {
 
     }
 
-    public static void addPush (String category, String name, int glfw, Runnable runnable) {
+    public static void addPush (String category, String name, String name_sub, int glfw, Runnable runnable) {
 
-        Storage.add(category, name, glfw, runnable, null);
+        Storage.add(category, name, name_sub, glfw, runnable, null);
 
     }
 
-    public static void addPushRelease (String category, String name, int glfw, Runnable runnable_push, Runnable runnable_release) {
+    public static void addPushRelease (String category, String name, String name_sub, int glfw, Runnable runnable_push, Runnable runnable_release) {
 
-        Storage.add(category, name, glfw, runnable_push, runnable_release);
+        Storage.add(category, name, name_sub, glfw, runnable_push, runnable_release);
 
     }
 
     public static class Storage {
 
-        public static Map<String, KeyMapping> keys = new HashMap<>();
+        public static final Map<String, KeyMapping> keys = new HashMap<>();
 
         public static void tick () {
 
@@ -53,8 +53,9 @@ public class KeyBindingMaker {
 
         }
 
-        private static void add (String category, String name, int glfw, Runnable runnable_push, Runnable runnable_release) {
+        private static void add (String category, String name, String name_sub, int glfw, Runnable runnable_push, Runnable runnable_release) {
 
+            String map_key = category + "/" + name + "/" + name_sub;
             InputConstants.Type type = null;
 
             if (glfw <= 8) {
@@ -67,15 +68,19 @@ public class KeyBindingMaker {
 
             }
 
-            String category_convert = category;
+            if (category.isEmpty() == false) {
 
-            if (category_convert.isEmpty() == false) {
-
-                category_convert = " - " + category_convert;
+                category = " - " + category;
 
             }
 
-            KeyMapping key = new KeyMapping(name, type, glfw, Core.mod_name + category_convert) {
+            if (name_sub.isEmpty() == false) {
+
+                name_sub = " - " + name_sub;
+
+            }
+
+            KeyMapping key = new KeyMapping(name + name_sub, type, glfw, Core.mod_name + category) {
 
                 private boolean pause = false;
 
@@ -119,7 +124,7 @@ public class KeyBindingMaker {
 
             };
 
-            keys.put(category + "/" + name, key);
+            keys.put(map_key, key);
 
         }
 

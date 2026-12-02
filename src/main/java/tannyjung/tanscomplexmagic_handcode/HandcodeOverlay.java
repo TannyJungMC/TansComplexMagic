@@ -28,7 +28,7 @@ public class HandcodeOverlay {
 
                 if (spell_b.equals("Territory Guardian") == true) {
 
-                    ScreenDrawing.ComponentOverlay.drawTextBasic(0.4, "§fTertiary Guardian Ammo (" + (int) NBTManager.Mob.getNumber(ScreenDrawing.player_local, "spell_b1", "ammo") + ")");
+                    ScreenDrawing.ComponentOverlay.Text.drawBasic(0.4, "§fAmmunition (" + (int) NBTManager.Mob.getNumber(ScreenDrawing.player_local, "spell_b1", "ammo") + ")");
 
                 } else if (spell_b.equals("Shooting Star") == true) {
 
@@ -44,13 +44,19 @@ public class HandcodeOverlay {
 
                         }
 
-                        ScreenDrawing.ComponentOverlay.drawTextBasic(0.4, "§fShooting Star Remaining Time (" + TimeUtils.convertSecondToReadable((long) remaining_time) + ")");
+                        ScreenDrawing.ComponentOverlay.Text.drawBasic(0.4, "§fRemaining Time (" + TimeUtils.convertSecondToReadable((long) remaining_time) + ")");
 
                     }
 
                 } else if (spell_b.equals("Seeking Chain") == true) {
 
-                    ScreenDrawing.ComponentOverlay.drawTextBasic(0.4, "§fSeeking Chain Capacitor (" + (int) NBTManager.Mob.getNumber(ScreenDrawing.player_local, "spell_b3", "capacitor") + ")");
+                    {
+
+                        ScreenDrawing.ComponentOverlay.Text.drawBasic(0.4, "§fActive (" + NBTManager.Mob.getLogic(ScreenDrawing.player_local, "spell_b3", "is_active") + ")");
+                        ScreenDrawing.Position.addZ(2);
+                        ScreenDrawing.ComponentOverlay.Text.drawBasic(0.4, "§fRemaining Time (" + TimeUtils.convertSecondToReadable((long) NBTManager.Mob.getNumber(ScreenDrawing.player_local, "spell_b3", "capacitor")) + ")");
+
+                    }
 
                 }
 
@@ -83,14 +89,14 @@ public class HandcodeOverlay {
                         if (have_basic_spell == true) {
 
                             ScreenDrawing.Position.addZ(8);
-                            ScreenDrawing.ComponentOverlay.drawTextBasic(0.4, "§f------------------------------");
+                            ScreenDrawing.ComponentOverlay.Text.drawBasic(0.4, "§f------------------------------");
                             ScreenDrawing.Position.addZ(8);
 
                         }
 
-                        ScreenDrawing.ComponentOverlay.drawTextBasic(0.4, "§fPause All Cards (" + NBTManager.Mob.getLogic(ScreenDrawing.player_local, "spell_a1", "is_pause_all") + ")");
+                        ScreenDrawing.ComponentOverlay.Text.drawBasic(0.4, "§fPause All Cards (" + NBTManager.Mob.getLogic(ScreenDrawing.player_local, "spell_a1", "is_pause_all") + ")");
                         ScreenDrawing.Position.addZ(2);
-                        ScreenDrawing.ComponentOverlay.drawTextBasic(0.4, "§fRadius (" + (int) NBTManager.Mob.getNumber(ScreenDrawing.player_local, "spell_a1", "radius") + ")");
+                        ScreenDrawing.ComponentOverlay.Text.drawBasic(0.4, "§fRadius (" + (int) NBTManager.Mob.getNumber(ScreenDrawing.player_local, "spell_a1", "radius") + ")");
                         ScreenDrawing.Position.addZ(8);
 
                         // Cards
@@ -111,7 +117,7 @@ public class HandcodeOverlay {
 
                                 }
 
-                                ScreenDrawing.ComponentOverlay.drawImageBasic(12, 12, "tanscomplexmagic:textures/block/spell_a1_card" + number + ".png");
+                                ScreenDrawing.ComponentOverlay.Image.drawBasic(12, 12, "tanscomplexmagic:textures/block/spell_a1_card" + number + ".png");
 
                                 // Status
                                 {
@@ -188,9 +194,9 @@ public class HandcodeOverlay {
 
                                     }
 
-                                    ScreenDrawing.Position.setMark();
+                                    ScreenDrawing.Position.setMark(1);
                                     ScreenDrawing.Position.add(10, 2);
-                                    ScreenDrawing.ComponentOverlay.drawTextBasic(0.4, status.toString());
+                                    ScreenDrawing.ComponentOverlay.Text.drawBasic(0.4, status.toString());
 
                                 }
 
@@ -207,8 +213,8 @@ public class HandcodeOverlay {
 
                                 }
 
-                                ScreenDrawing.ComponentOverlay.drawTextBasic(0.4, "§f" + target_duration);
-                                ScreenDrawing.Position.returnMark();
+                                ScreenDrawing.ComponentOverlay.Text.drawBasic(0.4, "§f" + target_duration);
+                                ScreenDrawing.Position.returnMark(1);
                                 ScreenDrawing.Position.addZ(15);
 
                             }

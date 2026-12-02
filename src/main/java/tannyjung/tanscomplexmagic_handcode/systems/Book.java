@@ -587,48 +587,7 @@ public class Book {
             String mode = NBTManager.Mob.getText(player_server, "book", "text_display_information_mode");
             String text = "";
 
-            if (mode.equals("Current Game Time") == true) {
-
-                {
-
-                    long current = player_server.serverLevel().getDayTime();
-                    long hour = (((current % 24000) / 1000) + 6) % 24;
-                    long minute = (long) Math.floor(((current % 1000) / 1000.0) * 60.0);
-                    String time = String.valueOf(minute);
-
-                    if (time.length() == 1) {
-
-                        time = "0" + time;
-
-                    }
-
-                    time = hour + ":" + time;
-
-                    if (time.length() == 4) {
-
-                        time = "0" + time;
-
-                    }
-
-                    text = "Current game time is " + time + " of day " + player_server.serverLevel().getGameTime() / 24000;
-
-                }
-
-            } else if (mode.equals("Distance to World Spawn") == true) {
-
-                text = "You are " + (int) player_server.position().distanceTo(GameUtils.Space.getWorldSpawnPos(player_server.serverLevel()).getCenter()) + " block(s) away from world spawn";
-
-            } else if (mode.equals("Distance to Custom Compass Position") == true) {
-
-                {
-
-                    int compassX = (int) NBTManager.Mob.getNumber(player_server, "book", "custom_compassX");
-                    int compassZ = (int) NBTManager.Mob.getNumber(player_server, "book", "custom_compassZ");
-                    text = "You are " + (int) player_server.position().distanceTo(new Vec3(compassX, player_server.getY(), compassZ)) + " block(s) away from custom compass position";
-
-                }
-
-            } else if (mode.equals("Distance to Selected Ally") == true) {
+            if (mode.equals("Distance to Selected Ally") == true) {
 
                 {
 
@@ -645,6 +604,12 @@ public class Book {
                     }
 
                 }
+
+            }
+
+            if (text.isEmpty() == true) {
+
+                return "";
 
             }
 

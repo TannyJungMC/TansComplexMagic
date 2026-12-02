@@ -2,6 +2,7 @@ package tannyjung.tanscomplexmagic_handcode;
 
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.phys.Vec3;
+import tannyjung.tanscomplexmagic_core.game.GameUtils;
 import tannyjung.tanscomplexmagic_core.game.NBTManager;
 import tannyjung.tanscomplexmagic_core.game.screen.GUIManager;
 import tannyjung.tanscomplexmagic_core.game.screen.ScreenDrawing;
@@ -22,20 +23,20 @@ public class HandcodeGUI {
             generateBackground();
 
             ScreenDrawing.Position.set(ScreenDrawing.Anchor.Type.CENTER, 8 * -22 + 0, 8 * -12 + 0);
-            ScreenDrawing.ComponentOverlay.drawTextBasic(1, "Welcome to Tan's Complex Magic!");
+            ScreenDrawing.ComponentOverlay.Text.drawBasic(1, "Welcome to Tan's Complex Magic!");
             ScreenDrawing.Position.addZ(8);
-            ScreenDrawing.ComponentOverlay.drawTextParagraph(160, "   If you have a question, issue, or want to see progress of my mods. You can join my small Discord Community link in my website.");
+            ScreenDrawing.ComponentOverlay.Text.drawParagraph(160, "   If you have a question, issue, or want to see progress of my mods. You can join my small Discord Community link in my website.");
             ScreenDrawing.Position.addZ(8);
-            ScreenDrawing.ComponentOverlay.drawTextParagraph(160, "   In short, Tan's Complex Magic is a support magic mod. Add a magic spell book with collection of my support spells. Designed with something like classes and idle game style. The magic requires your time as mana, the more time you spend in the game is the more powerful spells you can use.");
+            ScreenDrawing.ComponentOverlay.Text.drawParagraph(160, "   In short, Tan's Complex Magic is a support magic mod. Add a magic spell book with collection of my support spells. Designed with something like classes and idle game style. The magic requires your time as mana, the more time you spend in the game is the more powerful spells you can use.");
             ScreenDrawing.Position.addZ(8);
-            ScreenDrawing.ComponentOverlay.drawTextParagraph(160, "   Started developing on around October 2019, because I like some magic spells from Electroblob's Wizardry mod, especially support and summon magic. One day, I tried making my own magic systems using command blocks, then became SKYWIZA command block systems. Migrated to its own mod \"Lantern of the Woodlands\" on around September 2021, and now it is Tan's Complex Magic.");
+            ScreenDrawing.ComponentOverlay.Text.drawParagraph(160, "   Started developing on around October 2019, because I like some magic spells from Electroblob's Wizardry mod, especially support and summon magic. One day, I tried making my own magic systems using command blocks, then became SKYWIZA command block systems. Migrated to its own mod \"Lantern of the Woodlands\" on around September 2021, and now it is Tan's Complex Magic.");
 
             ScreenDrawing.Position.set(ScreenDrawing.Anchor.Type.CENTER, 8 * 2 + 0, 8 * -12 + 0);
-            ScreenDrawing.ComponentOverlay.drawTextBasic(1, "From Creator");
+            ScreenDrawing.ComponentOverlay.Text.drawBasic(1, "From Creator");
             ScreenDrawing.Position.addZ(8);
-            ScreenDrawing.ComponentOverlay.drawTextParagraph(160, "   My name is TannyJung, an artist from Thailand. Thank you for playing my mods! I am very happy to see people enjoy my hobby. You can support me by donate on Patreon, or simply by playing and sharing screenshots or videos with them. Your support can keep me motivated to continue developing mods. You can also follow me on socials. Some info about me, my social links, and info of my other projects can be found in my small website.");
+            ScreenDrawing.ComponentOverlay.Text.drawParagraph(160, "   My name is TannyJung, an artist from Thailand. Thank you for playing my mods! I am very happy to see people enjoy my hobby. You can support me by donate on Patreon, or simply by playing and sharing screenshots or videos with them. Your support can keep me motivated to continue developing mods. You can also follow me on socials. Some info about me, my social links, and info of my other projects can be found in my small website.");
             ScreenDrawing.Position.addZ(8);
-            ScreenDrawing.ComponentOverlay.drawTextParagraph(160, "   Hope you understand and respect in my style. I maybe not a good modder who open for requests and suggestions. I made mods for my feelings first, like artworks. Developed them using IntelliJ and MCreator. I might be a bit heretic, my ways maybe weird and different from the standard. If that makes you dislike me, I am sorry." );
+            ScreenDrawing.ComponentOverlay.Text.drawParagraph(160, "   Hope you understand and respect in my style. I maybe not a good modder who open for requests and suggestions. I made mods for my feelings first, like artworks. Developed them using IntelliJ and MCreator. I might be a bit heretic, my ways maybe weird and different from the standard. If that makes you dislike me, I am sorry." );
             ScreenDrawing.Position.set(ScreenDrawing.Anchor.Type.CENTER, 8 * 2 + 0, 8 * 10 + 0);
 
             ScreenDrawing.ComponentWidget.ButtonNormal.drawTextURL(160, "TannyJung's Website", "https://sites.google.com/view/tannyjung");
@@ -47,11 +48,11 @@ public class HandcodeGUI {
             generateBackground();
 
             ScreenDrawing.Position.set(ScreenDrawing.Anchor.Type.CENTER, 8 * -12 + 0, 8 * 0 + 0);
-            ScreenDrawing.ComponentOverlay.drawTextCenteredBasic(1.5, "Introduction");
+            ScreenDrawing.ComponentOverlay.Text.drawCenteredBasic(1.5, "Introduction");
 
             ScreenDrawing.Position.set(ScreenDrawing.Anchor.Type.CENTER, 8 * 2 + 0, 8 * -12 + 0);
-            ScreenDrawing.ComponentOverlay.drawTextParagraph(160, "   A special book by me");
-            ScreenDrawing.ComponentOverlay.drawTextParagraph(160, "   It is a long story, so here is a summary. When I was adopted by a kind old elf who ran a magic shop in the city, so I got a job there. I started to learn the magic, even I am not a person who can control mana by natural. There are a lot of magic spell books there, these are my favorites.");
+            ScreenDrawing.ComponentOverlay.Text.drawParagraph(160, "   A special book by me");
+            ScreenDrawing.ComponentOverlay.Text.drawParagraph(160, "   It is a long story, so here is a summary. When I was adopted by a kind old elf who ran a magic shop in the city, so I got a job there. I started to learn the magic, even I am not a person who can control mana by natural. There are a lot of magic spell books there, these are my favorites.");
 
         });
 
@@ -60,16 +61,16 @@ public class HandcodeGUI {
             generateBackground();
 
             ScreenDrawing.Position.set(ScreenDrawing.Anchor.Type.CENTER, 8 * -12 + 0, 8 * 0 + 0);
-            ScreenDrawing.ComponentOverlay.drawTextCenteredBasic(1.5, "Getting Started");
+            ScreenDrawing.ComponentOverlay.Text.drawCenteredBasic(1.5, "Getting Started");
 
             ScreenDrawing.Position.set(ScreenDrawing.Anchor.Type.CENTER, 8 * 2 + 0, 8 * -12 + 0);
-            ScreenDrawing.ComponentOverlay.drawTextBasic(1, "User Role");
+            ScreenDrawing.ComponentOverlay.Text.drawBasic(1, "User Role");
             ScreenDrawing.Position.addZ(8);
-            ScreenDrawing.ComponentOverlay.drawTextParagraph(160, "   By using my magic, you will need to get the user role first. Please read these important information before sign up for the role.");
+            ScreenDrawing.ComponentOverlay.Text.drawParagraph(160, "   By using my magic, you will need to get the user role first. Please read these important information before sign up for the role.");
             ScreenDrawing.Position.addZ(8);
-            ScreenDrawing.ComponentOverlay.drawTextParagraph(160, "   User role is a small magic designed to use with the book. It creates magic connection between you and the book, let you see magic statuses and control the spells using your hands from far distance. User role stores book status and your current progress at your body, so you will not lose them when you get a new book.");
+            ScreenDrawing.ComponentOverlay.Text.drawParagraph(160, "   User role is a small magic designed to use with the book. It creates magic connection between you and the book, let you see magic statuses and control the spells using your hands from far distance. User role stores book status and your current progress at your body, so you will not lose them when you get a new book.");
             ScreenDrawing.Position.addZ(8);
-            ScreenDrawing.ComponentOverlay.drawTextParagraph(160, "   There are also the Laws of Magic you need to know and follow. The laws include magic users, all spell books for sale, and my book as well. They established by the Guardians of the Capital, the main guild of adventurer in our kingdom. To prevent the misuse of magic.");
+            ScreenDrawing.ComponentOverlay.Text.drawParagraph(160, "   There are also the Laws of Magic you need to know and follow. The laws include magic users, all spell books for sale, and my book as well. They established by the Guardians of the Capital, the main guild of adventurer in our kingdom. To prevent the misuse of magic.");
 
         });
 
@@ -78,12 +79,12 @@ public class HandcodeGUI {
             generateBackground();
 
             ScreenDrawing.Position.set(ScreenDrawing.Anchor.Type.CENTER, 8 * -22 + 0, 8 * -12 + 0);
-            ScreenDrawing.ComponentOverlay.drawTextParagraph(160, "   Here is the Laws of Magic by summary. There are 2 important laws related to the use of my book.");
+            ScreenDrawing.ComponentOverlay.Text.drawParagraph(160, "   Here is the Laws of Magic by summary. There are 2 important laws related to the use of my book.");
             ScreenDrawing.Position.addZ(8);
-            ScreenDrawing.ComponentOverlay.drawTextParagraphBulletedList(160, "Do not use magic to harm people.");
-            ScreenDrawing.ComponentOverlay.drawTextParagraphBulletedList(160, "Do not use magic to destroy the structures");
+            ScreenDrawing.ComponentOverlay.Text.drawParagraphBulletedList(160, "Do not use magic to harm people.");
+            ScreenDrawing.ComponentOverlay.Text.drawParagraphBulletedList(160, "Do not use magic to destroy the structures");
             ScreenDrawing.Position.addZ(8);
-            ScreenDrawing.ComponentOverlay.drawTextParagraph(160, "   When cancel ...");
+            ScreenDrawing.ComponentOverlay.Text.drawParagraph(160, "   When cancel ...");
 
             ScreenDrawing.Position.set(ScreenDrawing.Anchor.Type.CENTER, 8 * -22 + 0, 8 * 10 + 0);
 
@@ -94,16 +95,16 @@ public class HandcodeGUI {
             });
 
             ScreenDrawing.Position.set(ScreenDrawing.Anchor.Type.CENTER, 8 * 2 + 0, 8 * -12 + 0);
-            ScreenDrawing.ComponentOverlay.drawTextBasic(1, "Basic Book Functions");
+            ScreenDrawing.ComponentOverlay.Text.drawBasic(1, "Basic Book Functions");
             ScreenDrawing.Position.addZ(8);
-            ScreenDrawing.ComponentOverlay.drawTextParagraph(160, "   Before go deeper, you may need to know basic of how to use the book first. Here is basic functions of the book.");
+            ScreenDrawing.ComponentOverlay.Text.drawParagraph(160, "   Before go deeper, you may need to know basic of how to use the book first. Here is basic functions of the book.");
             ScreenDrawing.Position.addZ(8);
-            ScreenDrawing.ComponentOverlay.drawTextParagraphBulletedList(160, "Open and close item book by hold it on right hand, hold the main key, then right click.");
-            ScreenDrawing.ComponentOverlay.drawTextParagraphBulletedList(160, "Open item book page by hold opened book on right hand and right click");
-            ScreenDrawing.ComponentOverlay.drawTextParagraphBulletedList(160, "Make the book fly by hold closed book on right hand, hold the main key, and right click on a block. This step needs user role, sign up in the book to receive it.");
-            ScreenDrawing.ComponentOverlay.drawTextParagraphBulletedList(160, "Pick up flying book by spam the main key 2 times within half second");
-            ScreenDrawing.ComponentOverlay.drawTextParagraphBulletedList(160, "Open flying book page by stand at front of it and click the main key");
-            ScreenDrawing.ComponentOverlay.drawTextParagraphBulletedList(160, "Set flying book mode between follow and stay by hold the main key for half second");
+            ScreenDrawing.ComponentOverlay.Text.drawParagraphBulletedList(160, "Open and close item book by hold it on right hand, hold the main key, then right click.");
+            ScreenDrawing.ComponentOverlay.Text.drawParagraphBulletedList(160, "Open item book page by hold opened book on right hand and right click");
+            ScreenDrawing.ComponentOverlay.Text.drawParagraphBulletedList(160, "Make the book fly by hold closed book on right hand, hold the main key, and right click on a block. This step needs user role, sign up in the book to receive it.");
+            ScreenDrawing.ComponentOverlay.Text.drawParagraphBulletedList(160, "Pick up flying book by spam the main key 2 times within half second");
+            ScreenDrawing.ComponentOverlay.Text.drawParagraphBulletedList(160, "Open flying book page by stand at front of it and click the main key");
+            ScreenDrawing.ComponentOverlay.Text.drawParagraphBulletedList(160, "Set flying book mode between follow and stay by hold the main key for half second");
 
         });
 
@@ -112,14 +113,14 @@ public class HandcodeGUI {
             generateBackground();
 
             ScreenDrawing.Position.set(ScreenDrawing.Anchor.Type.CENTER, 8 * -22 + 0, 8 * -12 + 0);
-            ScreenDrawing.ComponentOverlay.drawTextBasic(1, "Text Display");
+            ScreenDrawing.ComponentOverlay.Text.drawBasic(1, "Text Display");
             ScreenDrawing.Position.addZ(8);
-            ScreenDrawing.ComponentOverlay.drawTextParagraph(160, "   A book additional feature. Show some text inside the box at bottom-left of the book. There are 4 types for display. You can swap between types by click at the icon at left side of display box. Here is list of all available types.");
+            ScreenDrawing.ComponentOverlay.Text.drawParagraph(160, "   A book additional feature. Show some text inside the box at bottom-left of the book. There are 4 types for display. You can swap between types by click at the icon at left side of display box. Here is list of all available types.");
             ScreenDrawing.Position.addZ(8);
-            ScreenDrawing.ComponentOverlay.drawTextParagraphBulletedList(160, "None (Gray) : Shows nothing. Just a blank space for your eyes to rest.");
-            ScreenDrawing.ComponentOverlay.drawTextParagraphBulletedList(160, "Mana Summary (Yellow) : Shows your current mana, charge, and remaining time until full.");
-            ScreenDrawing.ComponentOverlay.drawTextParagraphBulletedList(160, "Information (Green) : Shows some info that might be useful");
-            ScreenDrawing.ComponentOverlay.drawTextParagraphBulletedList(160, "Trigger (Red) : Shows some info and make a sound when it detects something. Sound will be produced only when the book is on your left or right hand, or while it is flying.");
+            ScreenDrawing.ComponentOverlay.Text.drawParagraphBulletedList(160, "None (Gray) : Shows nothing. Just a blank space for your eyes to rest.");
+            ScreenDrawing.ComponentOverlay.Text.drawParagraphBulletedList(160, "Mana Summary (Yellow) : Shows your current mana, charge, and remaining time until full.");
+            ScreenDrawing.ComponentOverlay.Text.drawParagraphBulletedList(160, "Information (Green) : Shows some info that might be useful");
+            ScreenDrawing.ComponentOverlay.Text.drawParagraphBulletedList(160, "Trigger (Red) : Shows some info and make a sound when it detects something. Sound will be produced only when the book is on your left or right hand, or while it is flying.");
 
             ScreenDrawing.Position.set(ScreenDrawing.Anchor.Type.CENTER, 8 * 2 + 0, 8 * -12 + 0);
             ScreenDrawing.ComponentWidget.Radio.drawTopic("Information Mode", "book", "text_display_information_mode", new String[]{"Current Game Time", "Distance to World Spawn", "Distance to Custom Compass Position", "Distance to Selected Ally"});
@@ -147,14 +148,14 @@ public class HandcodeGUI {
                 generateBackground();
 
                 ScreenDrawing.Position.set(ScreenDrawing.Anchor.Type.CENTER, 8 * -12 + 0, 8 * 0 + 0);
-                ScreenDrawing.ComponentOverlay.drawTextCenteredBasic(1.5, "Basic Spells");
+                ScreenDrawing.ComponentOverlay.Text.drawCenteredBasic(1.5, "Basic Spells");
 
                 ScreenDrawing.Position.set(ScreenDrawing.Anchor.Type.CENTER, 8 * 2 + 0, 8 * -12 + 0);
-                ScreenDrawing.ComponentOverlay.drawTextParagraph(160, "   Basic spells is a list of small spells. Designed to be less complicated, easy to use, and can be used along with advanced spells.");
+                ScreenDrawing.ComponentOverlay.Text.drawParagraph(160, "   Basic spells is a list of small spells. Designed to be less complicated, easy to use, and can be used along with advanced spells.");
                 ScreenDrawing.Position.addZ(8);
-                ScreenDrawing.ComponentOverlay.drawTextParagraph(160, "   They are spells I like from the past. There are a lot of magic spell books there, these are my favorites.");
+                ScreenDrawing.ComponentOverlay.Text.drawParagraph(160, "   They are spells I like from the past. There are a lot of magic spell books there, these are my favorites.");
                 ScreenDrawing.Position.addZ(8);
-                ScreenDrawing.ComponentOverlay.drawTextParagraph(160, "   Unlike advanced spells, basic spells to the book to cast.");
+                ScreenDrawing.ComponentOverlay.Text.drawParagraph(160, "   Unlike advanced spells, basic spells to the book to cast.");
 
             });
 
@@ -187,7 +188,7 @@ public class HandcodeGUI {
                 int mana = Mana.get(ScreenDrawing.player_local)[0];
 
                 ScreenDrawing.Position.set(ScreenDrawing.Anchor.Type.CENTER, 8 * -22 + 0, 8 * -12 + 0);
-                ScreenDrawing.ComponentOverlay.drawTextBasic(1, "Select Spell");
+                ScreenDrawing.ComponentOverlay.Text.drawBasic(1, "Select Spell");
                 ScreenDrawing.Position.addZ(8);
 
                 ScreenDrawing.ComponentWidget.Radio.drawBasicTrigger("main", "spell_b", new String[]{"None", "Territory Guardian", "Shooting Star", "Seeking Chain", "Wall of Vines", "Pigeon Post"}, () -> {
@@ -197,20 +198,21 @@ public class HandcodeGUI {
                 });
 
                 ScreenDrawing.Position.addZ(8);
-                ScreenDrawing.ComponentOverlay.drawTextBasic(1, "General Settings");
+                ScreenDrawing.ComponentOverlay.Text.drawBasic(1, "General Settings");
                 ScreenDrawing.Position.addZ(8);
                 ScreenDrawing.ComponentWidget.Switch.drawText("spell_b", "is_overlay_enable", "Show Overlay");
 
                 ScreenDrawing.Position.set(ScreenDrawing.Anchor.Type.CENTER, 8 * 2 + 0, 8 * -12 + 0);
-                ScreenDrawing.ComponentOverlay.drawTextBasic(1, "Territory Guardian Settings");
+                ScreenDrawing.ComponentOverlay.Text.drawBasic(1, "Territory Guardian Settings");
                 ScreenDrawing.Position.addZ(8);
-                ScreenDrawing.ComponentWidget.Radio.drawTopic("Target", "spell_b1", "target", new String[]{"Attacker", "Non-Ally Enemy", "Mark"});
+                ScreenDrawing.Position.setMark(1);
+                ScreenDrawing.ComponentWidget.Radio.drawTopic("Target", "spell_b1", "target", new String[]{"Attacker", "Non-Ally Player", "Mark"});
                 ScreenDrawing.Position.addZ(8);
                 ScreenDrawing.ComponentWidget.Slider.drawText(160, 10, 100, 10, "spell_b1", "radius", "Radius");
                 ScreenDrawing.Position.addZ(4);
                 ScreenDrawing.ComponentWidget.Slider.drawText(160, 0, NBTManager.Mob.getNumber(ScreenDrawing.player_local, "spell_b1", "ammo_max"), 1, "spell_b1", "ammo", "Ammunition");
                 ScreenDrawing.Position.addZ(2);
-                ScreenDrawing.Position.setMark();
+                ScreenDrawing.Position.setMark(1);
 
                 ScreenDrawing.ComponentWidget.ButtonNormal.drawTextLockable(79, true, mana < 1, "+10 / 1 Mana", "+10 / 1 Mana", () -> {
 
@@ -220,7 +222,7 @@ public class HandcodeGUI {
 
                 });
 
-                ScreenDrawing.Position.returnMark();
+                ScreenDrawing.Position.returnMark(1);
                 ScreenDrawing.Position.addX(81);
 
                 ScreenDrawing.ComponentWidget.ButtonNormal.drawTextLockable(79, true, mana < 10, "+100 / 10 Mana", "+100 / 10 Mana", () -> {
@@ -232,7 +234,7 @@ public class HandcodeGUI {
                 });
 
                 ScreenDrawing.Position.set(ScreenDrawing.Anchor.Type.CENTER, 8 * 2 + 0, 8 * 1 + 6);
-                ScreenDrawing.ComponentOverlay.drawTextBasic(1, "Shooting Star Settings");
+                ScreenDrawing.ComponentOverlay.Text.drawBasic(1, "Shooting Star Settings");
                 ScreenDrawing.Position.addZ(8);
 
                 double capacitor = NBTManager.Mob.getNumber(ScreenDrawing.player_local, "spell_b2", "capacitor");
@@ -245,14 +247,14 @@ public class HandcodeGUI {
 
                 }
 
-                ScreenDrawing.ComponentOverlay.drawTextBasic(ScreenDrawing.NORMAL_FONT_SCALE, "Remaining Time : " + TimeUtils.convertSecondToReadable((long) remaining_time));
+                ScreenDrawing.ComponentOverlay.Text.drawBasic(ScreenDrawing.NORMAL_FONT_SCALE, "Remaining Time : " + TimeUtils.convertSecondToReadable((long) remaining_time));
 
                 ScreenDrawing.Position.addZ(8);
                 ScreenDrawing.ComponentWidget.Slider.drawText(160, 1, 10, 1, "spell_b2", "level", "Level");
                 ScreenDrawing.Position.addZ(4);
                 ScreenDrawing.ComponentWidget.Slider.drawText(160, 0, NBTManager.Mob.getNumber(ScreenDrawing.player_local, "spell_b2", "capacitor_max"), 1, "spell_b2", "capacitor", "Capacitor");
                 ScreenDrawing.Position.addZ(2);
-                ScreenDrawing.Position.setMark();
+                ScreenDrawing.Position.setMark(1);
 
                 ScreenDrawing.ComponentWidget.ButtonNormal.drawTextLockable(79, true, mana < 1, "+180 / 1 Mana", "+180 / 1 Mana", () -> {
 
@@ -262,7 +264,7 @@ public class HandcodeGUI {
 
                 });
 
-                ScreenDrawing.Position.returnMark();
+                ScreenDrawing.Position.returnMark(1);
                 ScreenDrawing.Position.addX(81);
 
                 ScreenDrawing.ComponentWidget.ButtonNormal.drawTextLockable(79, true, mana < 10, "+1800 / 10 Mana", "+1800 / 10 Mana", () -> {
@@ -281,24 +283,24 @@ public class HandcodeGUI {
                 int mana = Mana.get(ScreenDrawing.player_local)[0];
 
                 ScreenDrawing.Position.set(ScreenDrawing.Anchor.Type.CENTER, 8 * -22 + 0, 8 * -12 + 0);
-                ScreenDrawing.ComponentOverlay.drawTextBasic(1, "Seeking Chain Settings");
+                ScreenDrawing.ComponentOverlay.Text.drawBasic(1, "Seeking Chain Settings");
                 ScreenDrawing.Position.addZ(8);
-                ScreenDrawing.ComponentWidget.Switch.drawText("spell_b3", "is_activate", "Activate");
+                ScreenDrawing.ComponentOverlay.Text.drawBasic(ScreenDrawing.NORMAL_FONT_SCALE, "Remaining Time : " + TimeUtils.convertSecondToReadable((long) NBTManager.Mob.getNumber(ScreenDrawing.player_local, "spell_b3", "capacitor")));
+                ScreenDrawing.Position.addZ(8);
+                ScreenDrawing.ComponentWidget.Switch.drawText("spell_b3", "is_active", "Activate");
                 ScreenDrawing.Position.addZ(8);
                 ScreenDrawing.ComponentWidget.Radio.drawTopic("Target", "spell_b3", "target", new String[]{"User", "Items and EXP Orbs", "Selected Ally", "Mark"});
-                ScreenDrawing.Position.addZ(8);
-                ScreenDrawing.Position.setMark();
-                ScreenDrawing.ComponentWidget.Slider.drawText(79, 10, 100, 5, "spell_b3", "radius", "Radius");
-                ScreenDrawing.Position.returnMark();
-                ScreenDrawing.Position.addX(81);
-                ScreenDrawing.ComponentWidget.Slider.drawText(79, 5, (int) (NBTManager.Mob.getNumber(ScreenDrawing.player_local, "spell_b3", "radius") * 0.75), 1, "spell_b3", "radius_ignore", "Radius Ignore");
-                ScreenDrawing.Position.returnMarkX();
+
+                ScreenDrawing.Position.set(ScreenDrawing.Anchor.Type.CENTER, 8 * -22 + 0, 8 * 3 + 0);
+                ScreenDrawing.ComponentWidget.Slider.drawText(160, 10, 100, 5, "spell_b3", "radius", "Radius");
+                ScreenDrawing.Position.addZ(4);
+                ScreenDrawing.ComponentWidget.Slider.drawText(160, 5, (int) (NBTManager.Mob.getNumber(ScreenDrawing.player_local, "spell_b3", "radius") * 0.75), 1, "spell_b3", "radius_ignore", "Radius Ignore");
                 ScreenDrawing.Position.addZ(4);
                 ScreenDrawing.ComponentWidget.Slider.drawText(160, 0, NBTManager.Mob.getNumber(ScreenDrawing.player_local, "spell_b3", "capacitor_max"), 1, "spell_b3", "capacitor", "Capacitor");
                 ScreenDrawing.Position.addZ(2);
-                ScreenDrawing.Position.setMark();
+                ScreenDrawing.Position.setMark(1);
 
-                ScreenDrawing.ComponentWidget.ButtonNormal.drawTextLockable(79, true, mana < 1, "+40 / 1 Mana", "+40 / 1 Mana", () -> {
+                ScreenDrawing.ComponentWidget.ButtonNormal.drawTextLockable(79, true, mana < 1, "+60 / 1 Mana", "+60 / 1 Mana", () -> {
 
                     CompoundTag tag = new CompoundTag();
                     tag.putInt("mana", 1);
@@ -306,10 +308,10 @@ public class HandcodeGUI {
 
                 });
 
-                ScreenDrawing.Position.returnMark();
+                ScreenDrawing.Position.returnMark(1);
                 ScreenDrawing.Position.addX(81);
 
-                ScreenDrawing.ComponentWidget.ButtonNormal.drawTextLockable(79, true, mana < 10, "+400 / 10 Mana", "+400 / 10 Mana", () -> {
+                ScreenDrawing.ComponentWidget.ButtonNormal.drawTextLockable(79, true, mana < 10, "+600 / 10 Mana", "+600 / 10 Mana", () -> {
 
                     CompoundTag tag = new CompoundTag();
                     tag.putInt("mana", 10);
@@ -344,23 +346,23 @@ public class HandcodeGUI {
                 generateBackground();
 
                 ScreenDrawing.Position.set(ScreenDrawing.Anchor.Type.CENTER, 8 * -22 + 0, 8 * -12 + 0);
-                ScreenDrawing.ComponentOverlay.drawTextBasic(1, "Advantage of Nightfall");
+                ScreenDrawing.ComponentOverlay.Text.drawBasic(1, "Advantage of Nightfall");
                 ScreenDrawing.Position.addZ(8);
-                ScreenDrawing.ComponentOverlay.drawTextParagraph(160, "   The stars can see clearer in the night. The zodiac is the constellations, they also affected by night time as well. When the sun goes down, the zodiac cards will spend less energy from their capacitors. Unlike day time, they use more energy as some of their powers was blocked by the sunlight.");
+                ScreenDrawing.ComponentOverlay.Text.drawParagraph(160, "   The stars can see clearer in the night. The zodiac is the constellations, they also affected by night time as well. When the sun goes down, the zodiac cards will spend less energy from their capacitors. Unlike day time, they use more energy as some of their powers was blocked by the sunlight.");
 
                 ScreenDrawing.Position.set(ScreenDrawing.Anchor.Type.CENTER, 8 * 2 + 0, 8 * -12 + 0);
-                ScreenDrawing.ComponentOverlay.drawTextBasic(1, "Empowered Card");
+                ScreenDrawing.ComponentOverlay.Text.drawBasic(1, "Empowered Card");
                 ScreenDrawing.Position.addZ(8);
-                ScreenDrawing.ComponentOverlay.drawTextParagraph(160, "   Every time, the Earth rotates around itself. This changes some of the effects of zodiac signs. Every hour, one of zodiac cards will be empowered. Makes it generates free energy into its capacitor of positive or negative effect.");
+                ScreenDrawing.ComponentOverlay.Text.drawParagraph(160, "   Every time, the Earth rotates around itself. This changes some of the effects of zodiac signs. Every hour, one of zodiac cards will be empowered. Makes it generates free energy into its capacitor of positive or negative effect.");
                 ScreenDrawing.Position.addZ(8);
-                ScreenDrawing.ComponentOverlay.drawTextParagraph(160, "   From my tests. Empowered card have about 5 levels. Higher level is the more of capacitor recharge from the generation. Empower levels mostly randomly between 1 to 3, but sometimes rarely, it can get higher to 4 and 5.");
+                ScreenDrawing.ComponentOverlay.Text.drawParagraph(160, "   From my tests. Empowered card have about 5 levels. Higher level is the more of capacitor recharge from the generation. Empower levels mostly randomly between 1 to 3, but sometimes rarely, it can get higher to 4 and 5.");
 
                 ScreenDrawing.Position.addZ(8);
-                ScreenDrawing.ComponentOverlay.drawTextBasic(ScreenDrawing.NORMAL_FONT_SCALE, "Current Empower");
+                ScreenDrawing.ComponentOverlay.Text.drawBasic(ScreenDrawing.NORMAL_FONT_SCALE, "Current Empower");
                 ScreenDrawing.Position.addZ(4);
-                ScreenDrawing.ComponentOverlay.drawTextBasic(ScreenDrawing.NORMAL_FONT_SCALE, "- Sign : " + SpellA1.getNameFromNumber((int) NBTManager.Mob.getNumber(ScreenDrawing.player_local, "spell_a1", "empowered_card")));
+                ScreenDrawing.ComponentOverlay.Text.drawBasic(ScreenDrawing.NORMAL_FONT_SCALE, "- Sign : " + SpellA1.getNameFromNumber((int) NBTManager.Mob.getNumber(ScreenDrawing.player_local, "spell_a1", "empowered_card")));
                 ScreenDrawing.Position.addZ(4);
-                ScreenDrawing.ComponentOverlay.drawTextBasic(ScreenDrawing.NORMAL_FONT_SCALE, "- Level : " + (int) NBTManager.Mob.getNumber(ScreenDrawing.player_local, "spell_a1", "empowered_card_level"));
+                ScreenDrawing.ComponentOverlay.Text.drawBasic(ScreenDrawing.NORMAL_FONT_SCALE, "- Level : " + (int) NBTManager.Mob.getNumber(ScreenDrawing.player_local, "spell_a1", "empowered_card_level"));
                 ScreenDrawing.Position.addZ(4);
                 String positive_negative = "";
 
@@ -374,9 +376,9 @@ public class HandcodeGUI {
 
                 }
 
-                ScreenDrawing.ComponentOverlay.drawTextBasic(ScreenDrawing.NORMAL_FONT_SCALE, "- Effect Type : " + positive_negative);
+                ScreenDrawing.ComponentOverlay.Text.drawBasic(ScreenDrawing.NORMAL_FONT_SCALE, "- Effect Type : " + positive_negative);
                 ScreenDrawing.Position.addZ(4);
-                ScreenDrawing.ComponentOverlay.drawTextBasic(ScreenDrawing.NORMAL_FONT_SCALE, "- Remaining Time : " + TimeUtils.convertSecondToReadable(TimeUtils.getRemain(NBTManager.Mob.getText(ScreenDrawing.player_local, "spell_a1", "timestamp_next_empower"))));
+                ScreenDrawing.ComponentOverlay.Text.drawBasic(ScreenDrawing.NORMAL_FONT_SCALE, "- Remaining Time : " + TimeUtils.convertSecondToReadable(TimeUtils.getRemain(NBTManager.Mob.getText(ScreenDrawing.player_local, "spell_a1", "timestamp_next_empower"))));
 
             });
 
@@ -394,7 +396,7 @@ public class HandcodeGUI {
                 generateBackground();
 
                 ScreenDrawing.Position.set(ScreenDrawing.Anchor.Type.CENTER, 8 * -22 + 0, 8 * -12 + 0);
-                ScreenDrawing.ComponentOverlay.drawTextBasic(1, "General Settings");
+                ScreenDrawing.ComponentOverlay.Text.drawBasic(1, "General Settings");
                 ScreenDrawing.Position.addZ(8);
                 ScreenDrawing.ComponentWidget.Switch.drawText("spell_a1", "is_pause_all", "Pause All Cards");
                 ScreenDrawing.Position.addZ(2);
@@ -423,7 +425,7 @@ public class HandcodeGUI {
                 });
 
                 ScreenDrawing.Position.addZ(2);
-                ScreenDrawing.Position.setMarkZ();
+                ScreenDrawing.Position.setMarkZ(1);
 
                 ScreenDrawing.ComponentWidget.ButtonNormal.drawText(79, "Activate Cards", () -> {
 
@@ -431,7 +433,7 @@ public class HandcodeGUI {
 
                 });
 
-                ScreenDrawing.Position.returnMarkZ();
+                ScreenDrawing.Position.returnMarkZ(1);
                 ScreenDrawing.Position.addX(81);
 
                 ScreenDrawing.ComponentWidget.ButtonNormal.drawText(79, "Deactivate Cards", () -> {
@@ -499,9 +501,9 @@ public class HandcodeGUI {
     private static void generateBackground () {
 
         ScreenDrawing.Position.set(ScreenDrawing.Anchor.Type.CENTER, 8 * -25 + 0, 8 * -15 + 0);
-        ScreenDrawing.ComponentOverlay.drawImageBasic(400, 240, "tanscomplexmagic:textures/screens/book/background.png");
+        ScreenDrawing.ComponentOverlay.Image.drawBasic(400, 240, "tanscomplexmagic:textures/screens/book/background.png");
         ScreenDrawing.Position.set(ScreenDrawing.Anchor.Type.CENTER, 8 * 1 + 0, 8 * 13 + 6);
-        ScreenDrawing.ComponentOverlay.drawImageSplit(168, 7, true, 24, (int) ((ScreenDrawing.player_local.clientLevel.dayTime() % 24000) / 1000), "tanscomplexmagic:textures/screens/book/clock.png");
+        ScreenDrawing.ComponentOverlay.Image.drawSplit(168, 7, true, 24, (int) ((ScreenDrawing.player_local.clientLevel.dayTime() % 24000) / 1000), "tanscomplexmagic:textures/screens/book/clock.png");
         ScreenDrawing.Position.set(ScreenDrawing.Anchor.Type.CENTER, 8 * 25 + 0, 8 * 15 + 0);
 
         ScreenDrawing.ComponentWidget.ButtonImage.draw(16, 8, true, true, false, "tanscomplexmagic:textures/screens/book/close.png", () -> {
@@ -530,9 +532,9 @@ public class HandcodeGUI {
             }
 
             ScreenDrawing.Position.set(ScreenDrawing.Anchor.Type.CENTER, 8 * -21 + 1, 8 * 12 + 0);
-            ScreenDrawing.ComponentOverlay.drawTextBasic(0.5, page_left.toString());
+            ScreenDrawing.ComponentOverlay.Text.drawBasic(0.5, page_left.toString());
             ScreenDrawing.Position.set(ScreenDrawing.Anchor.Type.CENTER, 8 * 19 + 6, 8 * 12 + 0);
-            ScreenDrawing.ComponentOverlay.drawTextBasic(0.5, page_right.toString());
+            ScreenDrawing.ComponentOverlay.Text.drawBasic(0.5, page_right.toString());
 
         }
 
@@ -568,14 +570,14 @@ public class HandcodeGUI {
             degree = (int) Math.round(degree / 45.0);
 
             ScreenDrawing.Position.set(ScreenDrawing.Anchor.Type.CENTER, 8 * 2 - 0, 8 * 13 + 6);
-            ScreenDrawing.ComponentOverlay.drawImageSplit(56, 7, true, 8, degree, "tanscomplexmagic:textures/screens/book/compass.png");
+            ScreenDrawing.ComponentOverlay.Image.drawSplit(56, 7, true, 8, degree, "tanscomplexmagic:textures/screens/book/compass.png");
 
             destination_pos = Book.CustomCompass.getCustom(ScreenDrawing.player_local);
             degree = (int) OutsideUtils.Calculation.getDegreeDestinationX(ScreenDrawing.player_local.getYRot(), ScreenDrawing.player_local.getX(), ScreenDrawing.player_local.getZ(), destination_pos.x, destination_pos.z);
             degree = (int) Math.round(degree / 45.0);
 
             ScreenDrawing.Position.set(ScreenDrawing.Anchor.Type.CENTER, 8 * 3 - 0, 8 * 13 + 6);
-            ScreenDrawing.ComponentOverlay.drawImageSplit(56, 7, true, 8, degree, "tanscomplexmagic:textures/screens/book/compass_custom.png");
+            ScreenDrawing.ComponentOverlay.Image.drawSplit(56, 7, true, 8, degree, "tanscomplexmagic:textures/screens/book/compass_custom.png");
             ScreenDrawing.Position.set(ScreenDrawing.Anchor.Type.CENTER, 8 * 4 + 0, 8 * 13 + 8);
 
             ScreenDrawing.ComponentWidget.ButtonImage.draw(6, 3, true, true, false, "tanscomplexmagic:textures/screens/book/compass_custom_set.png", () -> {
@@ -593,7 +595,6 @@ public class HandcodeGUI {
 
             int[] mana = Mana.get(ScreenDrawing.player_local);
             String type = NBTManager.Mob.getText(ScreenDrawing.player_local, "book", "text_display_type");
-            String trigger_mode = NBTManager.Mob.getText(ScreenDrawing.player_local, "book", "text_display_trigger_mode");
             int text_type = 0;
             String text = "";
 
@@ -602,19 +603,24 @@ public class HandcodeGUI {
                 if (type.equals("mana") == true) {
 
                     text_type = 1;
-                    String time = "";
 
-                    if (mana[0] == Mana.CAPACITY_MAX) {
+                    {
 
-                        time = "Full";
+                        String time = "";
 
-                    } else {
+                        if (mana[0] == Mana.CAPACITY_MAX) {
 
-                        time = "Will be full in " + TimeUtils.convertSecondToReadable(TimeUtils.getRemain(NBTManager.Mob.getText(ScreenDrawing.player_local, "main", "timestamp_mana")));
+                            time = "Full";
+
+                        } else {
+
+                            time = "Will be full in " + TimeUtils.convertSecondToReadable(TimeUtils.getRemain(NBTManager.Mob.getText(ScreenDrawing.player_local, "main", "timestamp_mana")));
+
+                        }
+
+                        text = "§eMana " + mana[0] + "/" + Mana.CAPACITY_MAX + " Charge " + mana[1] + "/60 - " + time;
 
                     }
-
-                    text = "§eMana " + mana[0] + "/" + Mana.CAPACITY_MAX + " Charge " + mana[1] + "/60 - " + time;
 
                 } else {
 
@@ -622,23 +628,92 @@ public class HandcodeGUI {
 
                         text_type = 2;
 
+                        {
+
+                            String text_display_information_mode = NBTManager.Mob.getText(ScreenDrawing.player_local, "book", "text_display_information_mode");
+
+                            if (text_display_information_mode.equals("Current Game Time") == true) {
+
+                                {
+
+                                    long current = ScreenDrawing.player_local.level().getDayTime();
+                                    long hour = (((current % 24000) / 1000) + 6) % 24;
+                                    long minute = (long) Math.floor(((current % 1000) / 1000.0) * 60.0);
+                                    String time = String.valueOf(minute);
+
+                                    if (time.length() == 1) {
+
+                                        time = "0" + time;
+
+                                    }
+
+                                    time = hour + ":" + time;
+
+                                    if (time.length() == 4) {
+
+                                        time = "0" + time;
+
+                                    }
+
+                                    text = "Current game time is " + time + " of day " + ScreenDrawing.player_local.level().getGameTime() / 24000;
+
+                                }
+
+                            } else if (text_display_information_mode.equals("Distance to World Spawn") == true) {
+
+                                text = "You are " + (int) ScreenDrawing.player_local.position().distanceTo(GameUtils.Space.getWorldSpawnPos(ScreenDrawing.player_local.level()).getCenter()) + " block(s) away from world spawn";
+
+                            } else if (text_display_information_mode.equals("Distance to Custom Compass Position") == true) {
+
+                                {
+
+                                    int compassX = (int) NBTManager.Mob.getNumber(ScreenDrawing.player_local, "book", "custom_compassX");
+                                    int compassZ = (int) NBTManager.Mob.getNumber(ScreenDrawing.player_local, "book", "custom_compassZ");
+                                    text = "You are " + (int) ScreenDrawing.player_local.position().distanceTo(new Vec3(compassX, ScreenDrawing.player_local.getY(), compassZ)) + " block(s) away from custom compass position";
+
+                                }
+
+                            }
+
+                            if (text.isEmpty() == false) {
+
+                                text = "§a" + text;
+
+                            }
+
+                        }
+
                     } else if (type.equals("trigger") == true) {
 
                         text_type = 3;
 
-                        if (trigger_mode.equals("Mana Full") == true) {
+                        {
 
-                            if (mana[0] == Mana.CAPACITY_MAX) {
+                            String trigger_mode = NBTManager.Mob.getText(ScreenDrawing.player_local, "book", "text_display_trigger_mode");
 
-                                text = "Mana is full";
+                            if (trigger_mode.equals("Mana Full") == true) {
 
-                            } else {
+                                {
 
-                                text = "Mana will be full in " + TimeUtils.convertSecondToReadable(TimeUtils.getRemain(NBTManager.Mob.getText(ScreenDrawing.player_local, "main", "timestamp_mana")));
+                                    if (mana[0] == Mana.CAPACITY_MAX) {
+
+                                        text = "Mana is full";
+
+                                    } else {
+
+                                        text = "Mana will be full in " + TimeUtils.convertSecondToReadable(TimeUtils.getRemain(NBTManager.Mob.getText(ScreenDrawing.player_local, "main", "timestamp_mana")));
+
+                                    }
+
+                                }
 
                             }
 
-                            text = "§c" + text;
+                            if (text.isEmpty() == false) {
+
+                                text = "§c" + text;
+
+                            }
 
                         }
 
@@ -654,9 +729,9 @@ public class HandcodeGUI {
 
             }
 
-            ScreenDrawing.ComponentOverlay.drawTextBasic(0.48, text);
+            ScreenDrawing.ComponentOverlay.Text.drawBasic(0.48, text);
             ScreenDrawing.Position.set(ScreenDrawing.Anchor.Type.CENTER, 8 * -23 - 4, 8 * 13 + 6);
-            ScreenDrawing.ComponentOverlay.drawImageSplit(28, 7, true, 4, text_type, "tanscomplexmagic:textures/screens/book/text_display_type.png");
+            ScreenDrawing.ComponentOverlay.Image.drawSplit(28, 7, true, 4, text_type, "tanscomplexmagic:textures/screens/book/text_display_type.png");
             ScreenDrawing.Position.set(ScreenDrawing.Anchor.Type.CENTER, 8 * -23 - 4, 8 * 13 + 6);
 
             ScreenDrawing.ComponentWidget.ButtonImage.draw(14, 7, true, true, false, "tanscomplexmagic:textures/screens/book/text_display_type_set.png", () -> {
@@ -716,7 +791,7 @@ public class HandcodeGUI {
 
                 for (int number = 1; number <= 5; number++) {
 
-                    ScreenDrawing.Position.setMark();
+                    ScreenDrawing.Position.setMark(1);
                     int number_final = number;
 
                     ScreenDrawing.ComponentWidget.ButtonImage.draw(24, 16, false, true, false, "tanscomplexmagic:textures/screens/book/page_flag_custom.png", () -> {
@@ -725,7 +800,7 @@ public class HandcodeGUI {
 
                     });
 
-                    ScreenDrawing.Position.setMarkX();
+                    ScreenDrawing.Position.setMarkX(1);
                     ScreenDrawing.Position.add(19, 2);
                     ScreenDrawing.ComponentWidget.ButtonImage.draw(8, 4, true, true, false, "tanscomplexmagic:textures/screens/book/page_flag_custom_set.png", () -> {
 
@@ -733,7 +808,7 @@ public class HandcodeGUI {
 
                     });
 
-                    ScreenDrawing.Position.returnMarkX();
+                    ScreenDrawing.Position.returnMarkX(1);
                     ScreenDrawing.Position.addZ(2);
 
                 }
@@ -747,9 +822,9 @@ public class HandcodeGUI {
 
             int[] mana = Mana.get(ScreenDrawing.player_local);
             ScreenDrawing.Position.set(ScreenDrawing.Anchor.Type.CENTER, 8 * 24 + 3, 8 * 5 + 6);
-            ScreenDrawing.ComponentOverlay.drawImageSplit(61, 60, true, 61, mana[1], "tanscomplexmagic:textures/screens/book/mana_bar_charge.png");
+            ScreenDrawing.ComponentOverlay.Image.drawSplit(61, 60, true, 61, mana[1], "tanscomplexmagic:textures/screens/book/mana_bar_charge.png");
             ScreenDrawing.Position.set(ScreenDrawing.Anchor.Type.CENTER, 8 * 24 + 3, 8 * -14 + 4);
-            ScreenDrawing.ComponentOverlay.drawImageSplit(151, 150, true, 151, mana[0], "tanscomplexmagic:textures/screens/book/mana_bar.png");
+            ScreenDrawing.ComponentOverlay.Image.drawSplit(151, 150, true, 151, mana[0], "tanscomplexmagic:textures/screens/book/mana_bar.png");
 
         }
 
@@ -770,17 +845,17 @@ public class HandcodeGUI {
         }
 
         ScreenDrawing.Position.set(ScreenDrawing.Anchor.Type.CENTER, posX, 8 * -12 + 0);
-        ScreenDrawing.Position.setMark();
-        ScreenDrawing.ComponentOverlay.drawImageBasic(16, 16, "tanscomplexmagic:textures/screens/spell_b/" + number + "_icon.png");
-        ScreenDrawing.Position.returnMark();
+        ScreenDrawing.Position.setMark(1);
+        ScreenDrawing.ComponentOverlay.Image.drawBasic(16, 16, "tanscomplexmagic:textures/screens/spell_b/" + number + "_icon.png");
+        ScreenDrawing.Position.returnMark(1);
         ScreenDrawing.Position.add(24, 8);
-        ScreenDrawing.ComponentOverlay.drawTextCenteredSideRight(1, name);
-        ScreenDrawing.Position.returnMark();
+        ScreenDrawing.ComponentOverlay.Text.drawCenteredSideRight(1, name);
+        ScreenDrawing.Position.returnMark(1);
         ScreenDrawing.Position.addZ(28);
 
         for (String scan : descriptions) {
 
-            ScreenDrawing.ComponentOverlay.drawTextParagraph(160, "   " + scan);
+            ScreenDrawing.ComponentOverlay.Text.drawParagraph(160, "   " + scan);
             ScreenDrawing.Position.addZ(8);
 
         }
@@ -792,19 +867,19 @@ public class HandcodeGUI {
         generateBackground();
 
         ScreenDrawing.Position.set(ScreenDrawing.Anchor.Type.CENTER, 8 * -22 + 0, 8 * -12 + 0);
-        ScreenDrawing.ComponentOverlay.drawImageBasic(20, 36, "tanscomplexmagic:textures/screens/book/background_black.png");
+        ScreenDrawing.ComponentOverlay.Image.drawBasic(20, 36, "tanscomplexmagic:textures/screens/book/background_black.png");
         ScreenDrawing.Position.add(2, 2);
-        ScreenDrawing.ComponentOverlay.drawImageBasic(32, 32, "tanscomplexmagic:textures/block/spell_a1_card" + number + ".png");
+        ScreenDrawing.ComponentOverlay.Image.drawBasic(32, 32, "tanscomplexmagic:textures/block/spell_a1_card" + number + ".png");
         ScreenDrawing.Position.set(ScreenDrawing.Anchor.Type.CENTER, 8 * -18 + 0, 8 * -10 - 3);
-        ScreenDrawing.ComponentOverlay.drawTextCenteredSideRight(1, SpellA1.getNameFromNumber(number));
+        ScreenDrawing.ComponentOverlay.Text.drawCenteredSideRight(1, SpellA1.getNameFromNumber(number));
         ScreenDrawing.Position.set(ScreenDrawing.Anchor.Type.CENTER, 8 * -18 + 0, 8 * -9 - 1);
-        ScreenDrawing.ComponentOverlay.drawTextCenteredSideRight(ScreenDrawing.NORMAL_FONT_SCALE, caption);
+        ScreenDrawing.ComponentOverlay.Text.drawCenteredSideRight(ScreenDrawing.NORMAL_FONT_SCALE, caption);
 
         ScreenDrawing.Position.set(ScreenDrawing.Anchor.Type.CENTER, 8 * -22 + 0, 8 * -6 + 0);
 
         for (String scan : description_left) {
 
-            ScreenDrawing.ComponentOverlay.drawTextParagraph(160, scan);
+            ScreenDrawing.ComponentOverlay.Text.drawParagraph(160, scan);
             ScreenDrawing.Position.addZ(8);
 
         }
@@ -813,13 +888,13 @@ public class HandcodeGUI {
 
         for (String scan : description_right) {
 
-            ScreenDrawing.ComponentOverlay.drawTextParagraph(160, scan);
+            ScreenDrawing.ComponentOverlay.Text.drawParagraph(160, scan);
             ScreenDrawing.Position.addZ(8);
 
         }
 
         ScreenDrawing.Position.addZ(8);
-        ScreenDrawing.ComponentOverlay.drawImageBasic(160, 80, "tanscomplexmagic:textures/screens/spell_a/1_drawing_card" + number + ".png");
+        ScreenDrawing.ComponentOverlay.Image.drawBasic(160, 80, "tanscomplexmagic:textures/screens/spell_a/1_drawing_card" + number + ".png");
 
     }
 
@@ -838,29 +913,29 @@ public class HandcodeGUI {
         }
 
         ScreenDrawing.Position.set(ScreenDrawing.Anchor.Type.CENTER, posX, 8 * -12 + 0);
-        ScreenDrawing.ComponentOverlay.drawTextBasic(1, name + " Settings");
+        ScreenDrawing.ComponentOverlay.Text.drawBasic(1, name + " Settings");
         ScreenDrawing.Position.addZ(8);
-        ScreenDrawing.ComponentOverlay.drawTextBasic( ScreenDrawing.NORMAL_FONT_SCALE, "Number of Target Detected : " + (int) NBTManager.Mob.getNumber(ScreenDrawing.player_local, "spell_a1", "number_of_target_detected" + number));
+        ScreenDrawing.ComponentOverlay.Text.drawBasic( ScreenDrawing.NORMAL_FONT_SCALE, "Number of Target Detected : " + (int) NBTManager.Mob.getNumber(ScreenDrawing.player_local, "spell_a1", "number_of_target_detected" + number));
         ScreenDrawing.Position.addZ(4);
-        ScreenDrawing.ComponentOverlay.drawTextBasic(ScreenDrawing.NORMAL_FONT_SCALE, "Remaining Duration : " + TimeUtils.convertSecondToReadable((long) NBTManager.Mob.getNumber(ScreenDrawing.player_local, "spell_a1", "remaining_duration" + number)));
+        ScreenDrawing.ComponentOverlay.Text.drawBasic(ScreenDrawing.NORMAL_FONT_SCALE, "Remaining Duration : " + TimeUtils.convertSecondToReadable((long) NBTManager.Mob.getNumber(ScreenDrawing.player_local, "spell_a1", "remaining_duration" + number)));
         ScreenDrawing.Position.addZ(8);
-        ScreenDrawing.Position.setMarkZ();
+        ScreenDrawing.Position.setMarkZ(1);
         ScreenDrawing.ComponentWidget.Switch.drawText("spell_a1", "is_card_activate" + number, "Activate Card");
         ScreenDrawing.Position.addZ(2);
         ScreenDrawing.ComponentWidget.Switch.drawText("spell_a1", "is_card_activate_effect" + number, "Activate Effect");
-        ScreenDrawing.Position.returnMarkZ();
-        ScreenDrawing.Position.setMarkX();
+        ScreenDrawing.Position.returnMarkZ(1);
+        ScreenDrawing.Position.setMarkX(1);
         ScreenDrawing.Position.addX(80);
         ScreenDrawing.ComponentWidget.Switch.drawText("spell_a1", "is_card_negative" + number, "Flip Card");
         ScreenDrawing.Position.addZ(2);
         ScreenDrawing.ComponentWidget.Switch.drawText("spell_a1", "is_card_high_power_mode" + number, "High Power Mode");
-        ScreenDrawing.Position.returnMarkX();
+        ScreenDrawing.Position.returnMarkX(1);
 
         // Targets
         {
 
             ScreenDrawing.Position.addZ(8);
-            ScreenDrawing.ComponentOverlay.drawTextBasic(ScreenDrawing.NORMAL_FONT_SCALE, "Targets");
+            ScreenDrawing.ComponentOverlay.Text.drawBasic(ScreenDrawing.NORMAL_FONT_SCALE, "Targets");
             ScreenDrawing.Position.addZ(4);
 
             boolean is_libra_effect_sharing = number == 7 && NBTManager.Mob.getLogic(ScreenDrawing.player_local, "spell_a1", "is_card_negative7") == true;
@@ -904,7 +979,7 @@ public class HandcodeGUI {
             ScreenDrawing.Position.setZ(26);
             ScreenDrawing.ComponentWidget.Slider.drawTextWithSuffix(160, 0, NBTManager.Mob.getNumber(ScreenDrawing.player_local, "spell_a1", "capacitor_max_positive" + number), 1, "spell_a1", "capacitor_positive" + number, "Capacitor Positive", empowered_positive);
             ScreenDrawing.Position.addZ(2);
-            ScreenDrawing.Position.setMark();
+            ScreenDrawing.Position.setMark(1);
             int mana = Mana.get(ScreenDrawing.player_local)[0];
 
             ScreenDrawing.ComponentWidget.ButtonNormal.drawTextLockable(79, true, mana < 1, "+" + capacitor_per_mana_positive + " / 1 Mana", "+" + capacitor_per_mana_positive + " / 1 Mana", () -> {
@@ -918,7 +993,7 @@ public class HandcodeGUI {
 
             });
 
-            ScreenDrawing.Position.returnMark();
+            ScreenDrawing.Position.returnMark(1);
             ScreenDrawing.Position.addX(81);
 
             ScreenDrawing.ComponentWidget.ButtonNormal.drawTextLockable(79, true, mana < 10, "+" + capacitor_per_mana_positive * 10 + " / 10 Mana", "+" + capacitor_per_mana_positive * 10 + " / 10 Mana", () -> {
@@ -932,11 +1007,11 @@ public class HandcodeGUI {
 
             });
 
-            ScreenDrawing.Position.returnMarkX();
+            ScreenDrawing.Position.returnMarkX(1);
             ScreenDrawing.Position.addZ(8);
             ScreenDrawing.ComponentWidget.Slider.drawTextWithSuffix(160, 0, NBTManager.Mob.getNumber(ScreenDrawing.player_local, "spell_a1", "capacitor_max_negative" + number), 1, "spell_a1", "capacitor_negative" + number, "Capacitor Negative", empowered_negative);
             ScreenDrawing.Position.addZ(2);
-            ScreenDrawing.Position.setMark();
+            ScreenDrawing.Position.setMark(1);
 
             ScreenDrawing.ComponentWidget.ButtonNormal.drawTextLockable(79, true, mana < 1, "+" + capacitor_per_mana_negative + " / 1 Mana", "+" + capacitor_per_mana_negative + " / 1 Mana", () -> {
 
@@ -949,7 +1024,7 @@ public class HandcodeGUI {
 
             });
 
-            ScreenDrawing.Position.returnMark();
+            ScreenDrawing.Position.returnMark(1);
             ScreenDrawing.Position.addX(81);
 
             ScreenDrawing.ComponentWidget.ButtonNormal.drawTextLockable(79, true, mana < 10, "+" + capacitor_per_mana_negative * 10 + " / 10 Mana", "+" + capacitor_per_mana_negative * 10 + " / 10 Mana", () -> {
