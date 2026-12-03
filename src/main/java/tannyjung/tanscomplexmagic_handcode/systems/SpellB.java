@@ -1187,7 +1187,15 @@ public class SpellB {
 
                 if (entity_target != null) {
 
-                    entity_target.teleportTo(entity_head.getX(), entity_head.getY(), entity_head.getZ());
+                    if (entity_target instanceof ServerPlayer == true) {
+
+                        entity_target.teleportTo(entity_head.getX(), entity_head.getY(), entity_head.getZ());
+
+                    } else {
+
+                        entity_target.setPos(entity_head.position());
+
+                    }
 
                 }
 

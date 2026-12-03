@@ -16,8 +16,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import tannyjung.tanscomplexmagic_core.Core;
 import tannyjung.tanscomplexmagic_core.game.screen.GUIManager;
-import tannyjung.tanscomplexmagic_core.outside.FileManager;
-import tannyjung.tanscomplexmagic_core.outside.NetworkManager;
+import tannyjung.tanscomplexmagic_core.outside.network.NetworkManager;
 import tannyjung.tanscomplexmagic_core.outside.OutsideUtils;
 
 import java.util.*;
@@ -57,63 +56,6 @@ public class NBTManager {
         }
 
         return null;
-
-    }
-
-    public static String convertFileToForgeData (String path) {
-
-        StringBuilder data = new StringBuilder();
-        String[] split = null;
-        Set<String> normal = new HashSet<>();
-
-        // Add Normal
-        {
-
-            normal.add("-");
-            normal.add("0");
-            normal.add("1");
-            normal.add("2");
-            normal.add("3");
-            normal.add("4");
-            normal.add("5");
-            normal.add("6");
-            normal.add("7");
-            normal.add("8");
-            normal.add("9");
-
-        }
-
-        for (String scan : FileManager.readTXT(path)) {
-
-            if (scan.isEmpty() == false && scan.startsWith("---") == false) {
-
-                split = scan.split(" = ");
-
-                if (split[1].isEmpty() == true || split[1].equals("none") == true) {
-
-                    continue;
-
-                } else if (normal.contains(split[1].substring(0, 1)) == true) {
-
-                    data.append(split[0]).append(":").append(split[1]);
-
-                } else if (split[1].equals("true") == true || split[1].equals("false") == true) {
-
-                    data.append(split[0]).append(":").append(split[1]);
-
-                } else {
-
-                    data.append(split[0]).append(":\"").append(split[1]).append("\"");
-
-                }
-
-                data.append(",");
-
-            }
-
-        }
-
-        return "{NeoForgeData:{" + Core.mod_id + ":{" + data + "}}}";
 
     }
 
@@ -196,7 +138,7 @@ public class NBTManager {
         String part_name = "display:{Name:\"" + createTextDoubleBackslash(name) + "\"},";
         String part_lore = "Lore:[\"" + createTextDoubleBackslash(lore) + "\"],";
         String part_custom_data = "tag:{" + Core.mod_id + ":{" + custom_data + "}},";
-        String part_forge_data = "BlockEntityData:{NeoForgeData:{" + Core.mod_id + ":{" + forge_data + "}}},";
+        String part_forge_data = "BlockEntityData:{ForgeData:{" + Core.mod_id + ":{" + forge_data + "}}},";
         (1.21.1)
         String part_name = "custom_name:\"" + createTextDoubleBackslash(name) + "\",";
         String part_lore = "lore:[\"" + createTextDoubleBackslash(lore) + "\"],";

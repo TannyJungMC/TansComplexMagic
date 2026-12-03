@@ -1,10 +1,8 @@
-package tannyjung.tanscomplexmagic_core.outside;
+package tannyjung.tanscomplexmagic_core.outside.network;
 
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.level.Level;
 import tannyjung.tanscomplexmagic_core.game.screen.GUIManager;
 import tannyjung.tanscomplexmagic_handcode.HandcodeNetwork;
 

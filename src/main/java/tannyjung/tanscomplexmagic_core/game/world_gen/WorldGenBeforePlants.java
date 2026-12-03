@@ -10,9 +10,9 @@ import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConf
 import tannyjung.tanscomplexmagic_core.game.GameUtils;
 import tannyjung.tanscomplexmagic_handcode.HandcodeWorldGen;
 
-public class WorldGenStepLast extends Feature <NoneFeatureConfiguration> {
+public class WorldGenBeforePlants extends Feature <NoneFeatureConfiguration> {
 
-    public WorldGenStepLast() {
+    public WorldGenBeforePlants () {
 
         super(NoneFeatureConfiguration.CODEC);
 
@@ -27,7 +27,7 @@ public class WorldGenStepLast extends Feature <NoneFeatureConfiguration> {
         String dimension = GameUtils.Space.getDimensionID(level_server).replace(":", "-");
         ChunkPos chunk_pos = new ChunkPos(context.origin());
 
-        HandcodeWorldGen.stepLast(level_world_gen, level_server, chunk_generator, dimension, chunk_pos);
+        HandcodeWorldGen.stepBeforePlants(level_world_gen, level_server, chunk_generator, dimension, chunk_pos);
         return true;
 
     }

@@ -21,7 +21,6 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.WorldGenLevel;
@@ -64,6 +63,49 @@ public class GameUtils {
 
 	}
 
+	private static void runCommand (ServerLevel level_server, Entity entity, Vec3 vec3, String command) {
+
+		/*
+		(1.20.1) (1.21.1)
+		level_server.getServer().getCommands().performPrefixedCommand(new CommandSourceStack(CommandSource.NULL, vec3, Vec2.ZERO, level_server, 4, "", Component.empty(), level_server.getServer(), null).withSuppressedOutput(), command);
+		(1.21.8)
+		level_server.getServer().getCommands().performPrefixedCommand(new CommandSourceStack(CommandSource.NULL, vec3, Vec2.ZERO, level_server, PermissionSet.ALL_PERMISSIONS, "", Component.empty(), level_server.getServer(), null).withSuppressedOutput(), command);
+		*/
+
+		Vec2 vec2 = null;
+
+		if (entity == null) {
+
+			vec2 = Vec2.ZERO;
+
+		} else {
+
+			vec2 = entity.getRotationVector();
+
+		}
+
+		level_server.getServer().getCommands().performPrefixedCommand(new CommandSourceStack(CommandSource.NULL, vec3, vec2, level_server, 4, "", Component.empty(), level_server.getServer(), entity).withSuppressedOutput(), command);
+
+	}
+
+	public static void runCommandBasic (ServerLevel level_server, String command) {
+
+		runCommand(level_server, null, Vec3.ZERO, command);
+
+	}
+
+	public static void runCommandPosition (ServerLevel level_server, Vec3 vec3, String command) {
+
+		runCommand(level_server, null, vec3, command);
+
+	}
+
+	public static void runCommandEntity (Entity entity, String command) {
+
+		runCommand((ServerLevel) entity.level(), entity, entity.position(), command);
+
+	}
+
 	public static void sendChatMessage (ServerLevel level_server, String data) {
 
 		String[] split = data.split(" \\| ")[0].split(" / ");
@@ -75,11 +117,11 @@ public class GameUtils {
 
 		}
 
-		runCommand(level_server, Vec3.ZERO, "tellraw @a [{\"text\":\"\"}," + Data.createText("[" + Core.mod_id_short + "] / " + prefix_color + " / This message was sent from " + Core.mod_name + " mod (Global) |   | " + data) + "]");
+		GameUtils.runCommandBasic(level_server, "tellraw @a [{\"text\":\"\"}," + Data.createText("[" + Core.mod_id_short + "] / " + prefix_color + " / This message was sent from " + Core.mod_name + " mod (Global) |   | " + data) + "]");
 
 	}
 
-	public static void sendChatMessagePrivate (Player player, String data) {
+	public static void sendChatMessagePrivate (ServerPlayer player_server, String data) {
 
 		String[] split = data.split(" \\| ")[0].split(" / ");
 		String prefix_color = "white";
@@ -90,35 +132,7 @@ public class GameUtils {
 
 		}
 
-		runCommandEntity(player, "tellraw @s [{\"text\":\"\"}," + Data.createText("[" + Core.mod_id_short + "] / " + prefix_color + " / This message was sent from " + Core.mod_name + " mod (Private) |   | " + data) + "]");
-
-	}
-
-	public static void runCommand (ServerLevel level_server, Vec3 vec3, String command) {
-
-		/*
-		(1.20.1) (1.21.1)
-		level_server.getServer().getCommands().performPrefixedCommand(new CommandSourceStack(CommandSource.NULL, vec3, Vec2.ZERO, level_server, 4, "", Component.literal(""), level_server.getServer(), null).withSuppressedOutput(), command);
-		(1.21.8)
-		level_server.getServer().getCommands().performPrefixedCommand(new CommandSourceStack(CommandSource.NULL, vec3, Vec2.ZERO, level_server, PermissionSet.ALL_PERMISSIONS, "", Component.literal(""), level_server.getServer(), null).withSuppressedOutput(), command);
-		*/
-		level_server.getServer().getCommands().performPrefixedCommand(new CommandSourceStack(CommandSource.NULL, vec3, Vec2.ZERO, level_server, 4, "", Component.literal(""), level_server.getServer(), null).withSuppressedOutput(), command);
-
-	}
-
-	public static void runCommandEntity (Entity entity, String command) {
-
-		if (entity.level() instanceof ServerLevel level_server) {
-
-			/*
-			(1.20.1) (1.21.1)
-			level_server.getServer().getCommands().performPrefixedCommand(new CommandSourceStack(CommandSource.NULL, entity.position(), entity.getRotationVector(), level_server, 4, entity.getName().getString(), entity.getDisplayName(), level_server.getServer(), entity), command);
-			(1.21.8)
-			level_server.getServer().getCommands().performPrefixedCommand(new CommandSourceStack(CommandSource.NULL, entity.position(), entity.getRotationVector(), level_server, PermissionSet.ALL_PERMISSIONS, entity.getName().getString(), entity.getDisplayName(), level_server.getServer(), entity), command);
-			*/
-			level_server.getServer().getCommands().performPrefixedCommand(new CommandSourceStack(CommandSource.NULL, entity.position(), entity.getRotationVector(), level_server, 4, entity.getName().getString(), entity.getDisplayName(), level_server.getServer(), entity), command);
-
-		}
+		GameUtils.runCommandEntity(player_server, "tellraw @s [{\"text\":\"\"}," + Data.createText("[" + Core.mod_id_short + "] / " + prefix_color + " / This message was sent from " + Core.mod_name + " mod (Private) |   | " + data) + "]");
 
 	}
 
@@ -585,7 +599,7 @@ public class GameUtils {
 			String part_name = "display:{Name:\"" + createTextDoubleBackslash(name) + "\"},";
 			String part_lore = "Lore:[\"" + createTextDoubleBackslash(lore) + "\"],";
 			String part_custom_data = "tag:{" + Core.mod_id + ":{" + custom_data + "}},";
-			String part_forge_data = "BlockEntityData:{NeoForgeData:{" + Core.mod_id + ":{" + forge_data + "}}},";
+			String part_forge_data = "BlockEntityData:{ForgeData:{" + Core.mod_id + ":{" + forge_data + "}}},";
 			(1.21.1)
 			String part_name = "custom_name:\"" + createTextDoubleBackslash(name) + "\",";
 			String part_lore = "lore:[\"" + createTextDoubleBackslash(lore) + "\"],";

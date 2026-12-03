@@ -1,4 +1,4 @@
-package tannyjung.tanscomplexmagic_core.outside.config;
+package tannyjung.tanscomplexmagic_core.outside.custom;
 
 
 import tannyjung.tanscomplexmagic_core.Core;

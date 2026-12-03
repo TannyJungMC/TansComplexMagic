@@ -1,4 +1,4 @@
-package tannyjung.tanscomplexmagic_core.outside;
+package tannyjung.tanscomplexmagic_core.outside.network;
 
 import io.netty.buffer.Unpooled;
 import net.minecraft.nbt.CompoundTag;
@@ -12,11 +12,14 @@ import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 import org.jetbrains.annotations.NotNull;
 import tannyjung.tanscomplexmagic_core.Core;
+import tannyjung.tanscomplexmagic_core.outside.FileManager;
+import tannyjung.tanscomplexmagic_core.outside.OutsideUtils;
+import tannyjung.tanscomplexmagic_core.outside.TimeUtils;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 
-public record NetworkManager (boolean is_core, String category, String name, CompoundTag extra) implements CustomPacketPayload {
+public record NetworkManager(boolean is_core, String category, String name, CompoundTag extra) implements CustomPacketPayload {
 
     public static final Type<NetworkManager> type = new Type<>(ResourceLocation.fromNamespaceAndPath(Core.mod_id, "network"));
 

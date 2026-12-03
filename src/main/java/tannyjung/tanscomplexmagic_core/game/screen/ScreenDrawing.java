@@ -13,7 +13,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import tannyjung.tanscomplexmagic_core.Core;
-import tannyjung.tanscomplexmagic_core.outside.NetworkManager;
+import tannyjung.tanscomplexmagic_core.outside.network.NetworkManager;
 import tannyjung.tanscomplexmagic_core.outside.OutsideUtils;
 
 import javax.imageio.ImageIO;

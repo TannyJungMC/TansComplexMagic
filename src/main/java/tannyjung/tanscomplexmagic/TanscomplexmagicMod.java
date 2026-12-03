@@ -49,7 +49,7 @@ public class TanscomplexmagicMod {
 		TanscomplexmagicModVariables.ATTACHMENT_TYPES.register(modEventBus);
 		TanscomplexmagicModParticleTypes.REGISTRY.register(modEventBus);
 		// Start of user code block mod init
-		tannyjung.tanscomplexmagic_core.Core.start(modEventBus);
+		tannyjung.tanscomplexmagic_core.game.events.EventCenter.bus(modEventBus);
 		// End of user code block mod init
 	}
 

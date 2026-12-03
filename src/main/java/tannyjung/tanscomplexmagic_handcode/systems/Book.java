@@ -14,8 +14,9 @@ import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 import tannyjung.tanscomplexmagic.init.TanscomplexmagicModItems;
-import tannyjung.tanscomplexmagic_core.Core;
+import tannyjung.tanscomplexmagic_core.*;
 import tannyjung.tanscomplexmagic_core.game.*;
+import tannyjung.tanscomplexmagic_core.RegisterGUI;
 import tannyjung.tanscomplexmagic_core.game.screen.GUIManager;
 
 public class Book {
@@ -107,7 +108,7 @@ public class Book {
 
     public static void openByPage (ServerPlayer player_server, int page) {
 
-        String name = GUIManager.getNameFromNumber("book", page);
+        String name = RegisterGUI.getNameFromNumber("book", page);
 
         if (name.isEmpty() == true) {
 
@@ -123,7 +124,7 @@ public class Book {
 
     public static void openByName (ServerPlayer player_server, String name) {
 
-        int page = GUIManager.getNumberFromName("book", name);
+        int page = RegisterGUI.getNumberFromName("book", name);
         openByPage(player_server, page);
 
     }
@@ -155,7 +156,7 @@ public class Book {
 
     public static String getCurrentPageName (Player player) {
 
-        return GUIManager.getNameFromNumber("book", getCurrentPageNumber(player));
+        return RegisterGUI.getNameFromNumber("book", getCurrentPageNumber(player));
 
     }
 

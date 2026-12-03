@@ -18,6 +18,7 @@ import net.minecraft.world.phys.Vec3;
 import tannyjung.tanscomplexmagic_core.Core;
 
 import java.util.*;
+import java.util.function.Consumer;
 
 public class EntityManager {
 
@@ -84,25 +85,33 @@ public class EntityManager {
 
     }
 
-    private static void summonWorldGen (ServerLevel level_server, Vec3 vec3, String id, String name, String[] tags, String custom, boolean is_system) {
+    private static void summonWorldGen (ServerLevel level_server, Vec3 vec3, String id, String name, String[] tags, String custom, Consumer<Entity> consumer, boolean is_system) {
 
         level_server.getServer().execute(() -> {
 
-            summon(level_server, vec3, false, id, name, tags, custom, is_system);
+            Entity entity = summon(level_server, vec3, false, id, name, tags, custom, is_system);
+
+            if (consumer == null) {
+
+                return;
+
+            }
+
+            consumer.accept(entity);
 
         });
 
     }
 
-    public static void summonWorldGenSystem (ServerLevel level_server, Vec3 vec3, String id, String name, String[] tags, String custom) {
+    public static void summonWorldGenSystem (ServerLevel level_server, Vec3 vec3, String id, String name, String[] tags, String custom, Consumer<Entity> consumer) {
 
-        summonWorldGen(level_server, vec3, id, name, tags, custom, true);
+        summonWorldGen(level_server, vec3, id, name, tags, custom, consumer, true);
 
     }
 
-    public static void summonWorldGenNonSystem (ServerLevel level_server, Vec3 vec3, String id, String name, String[] tags, String custom) {
+    public static void summonWorldGenNonSystem (ServerLevel level_server, Vec3 vec3, String id, String name, String[] tags, String custom, Consumer<Entity> consumer) {
 
-        summonWorldGen(level_server, vec3, id, name, tags, custom, false);
+        summonWorldGen(level_server, vec3, id, name, tags, custom, consumer, false);
 
     }
 

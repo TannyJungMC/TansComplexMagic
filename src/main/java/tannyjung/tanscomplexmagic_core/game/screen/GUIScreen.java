@@ -10,7 +10,8 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import org.lwjgl.glfw.GLFW;
-import tannyjung.tanscomplexmagic_core.outside.NetworkManager;
+import tannyjung.tanscomplexmagic_core.RegisterGUI;
+import tannyjung.tanscomplexmagic_core.outside.network.NetworkManager;
 
 public class GUIScreen extends AbstractContainerScreen<GUIContainer> {
 
@@ -20,7 +21,7 @@ public class GUIScreen extends AbstractContainerScreen<GUIContainer> {
     public static String current_name = "";
     public static String current_nbt_type = "";
 
-    public GUIScreen (GUIContainer container, Inventory inventory, Component text) {
+    public GUIScreen(GUIContainer container, Inventory inventory, Component text) {
 
         super(container, inventory, text);
         gui_screen = this;
@@ -40,7 +41,7 @@ public class GUIScreen extends AbstractContainerScreen<GUIContainer> {
     public static void sync (LocalPlayer player_local) {
 
         ScreenDrawing.player_local = player_local;
-        GUIManager.sync();
+        RegisterGUI.syncWidgetValues();
         ScreenDrawing.clear(true);
 
     }
@@ -172,7 +173,7 @@ public class GUIScreen extends AbstractContainerScreen<GUIContainer> {
 
         }
 
-        GUIManager.draw(category, name);
+        RegisterGUI.draw(category, name);
 
     }
 

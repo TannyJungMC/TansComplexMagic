@@ -1,4 +1,4 @@
-package tannyjung.tanscomplexmagic_core.outside;
+package tannyjung.tanscomplexmagic_core.outside.network;
 
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.nbt.*;

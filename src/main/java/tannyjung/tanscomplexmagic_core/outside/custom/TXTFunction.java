@@ -1,9 +1,8 @@
-package tannyjung.tanscomplexmagic_core.outside;
+package tannyjung.tanscomplexmagic_core.outside.custom;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -12,13 +11,12 @@ import tannyjung.tanscomplexmagic_core.Core;
 import tannyjung.tanscomplexmagic_core.game.BlockManager;
 import tannyjung.tanscomplexmagic_core.game.EntityManager;
 import tannyjung.tanscomplexmagic_core.game.GameUtils;
-import tannyjung.tanscomplexmagic_core.game.NBTManager;
+import tannyjung.tanscomplexmagic_core.outside.CacheManager;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class TXTFunction {
-
-    public static int count_delayed_command = 0;
 
 	public static void run (ServerLevel level_server, BlockPos pos, String path, boolean randomly) {
 
@@ -35,7 +33,7 @@ public class TXTFunction {
 
         }
         
-        StringBuilder export_command = new StringBuilder();
+        List<String> commands = new ArrayList<>();
         boolean run_test = false;
         boolean run_test_result = true;
         boolean run_skip = false;
@@ -440,13 +438,13 @@ public class TXTFunction {
 
                                                                         level_server.getServer().execute(() -> {
 
-                                                                            GameUtils.runCommand(level_server, pos.getCenter(), variable_text_final);
+                                                                            GameUtils.runCommandPosition(level_server, pos.getCenter(), variable_text_final);
 
                                                                         });
 
                                                                     } else {
 
-                                                                        export_command.append("|").append(variable_text);
+                                                                        commands.add(variable_text);
 
                                                                     }
 
@@ -480,54 +478,17 @@ public class TXTFunction {
 
         }
 
-        // Export Command
-        {
+        if (commands.isEmpty() == false) {
 
-            if (export_command.isEmpty() == false) {
+            EntityManager.summonWorldGenSystem(level_server, pos.getCenter(), "minecraft:marker", "Delayed Command", new String[]{Core.mod_id_big + "-delayed_command"}, "", entity -> {
 
-                String command = export_command.toString();
+                for (String command : commands) {
 
-                if (command.startsWith("|") == true) {
-
-                    command = command.substring(1);
+                    GameUtils.runCommandEntity(entity, command);
 
                 }
 
-                String command_final = command.replace("'", "*").replace("\"", "$");
-                EntityManager.summonWorldGenSystem(level_server, pos.getCenter(), "marker", "Delayed Command", new String[]{Core.mod_id_big + "-delayed_command"}, "{NeoForgeData:{" + Core.mod_id + ":{core:{command:\"" + command_final + "\"}}}}");
-                
-            }
-
-        }
-
-    }
-
-    public static void runDelayedCommand (ServerLevel level_server, Entity entity) {
-
-        if (level_server.isPositionEntityTicking(entity.blockPosition()) == false) {
-
-            return;
-
-        }
-
-        for (String command : NBTManager.Mob.getText(entity, "core", "command").replace("*", "'").replace("$", "\"").split("\\|")) {
-
-            level_server.getServer().execute(() -> GameUtils.runCommand(level_server, entity.position(), command));
-
-        }
-
-        entity.discard();
-
-    }
-
-    public static void loop (ServerLevel level_server) {
-
-        List<Entity> list = EntityManager.Population.getEverywhereStatic(level_server, "", "", new String[]{Core.mod_id_big + "-delayed_command"});
-        count_delayed_command = list.size();
-
-        for (Entity entity : list) {
-
-            TXTFunction.runDelayedCommand(level_server, entity);
+            });
 
         }
 

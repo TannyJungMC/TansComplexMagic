@@ -1,4 +1,4 @@
-package tannyjung.tanscomplexmagic_core.outside.config;
+package tannyjung.tanscomplexmagic_core.outside.custom;
 
 import net.minecraft.server.level.ServerLevel;
 import tannyjung.tanscomplexmagic_core.Core;
@@ -12,7 +12,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 
-public class TannyPackManager {
+public class CustomPackMain {
 
     public static File getCurrentFile () {
 
@@ -174,11 +174,11 @@ public class TannyPackManager {
 
                         if (level_server != null) {
 
-                            GameUtils.sendChatMessage(level_server, "Detected a new update of main pack (" + Core.main_pack_type + ") for " + Core.mod_name + " mod available to download. You're currently using " + test[1] + " but there's new " + test[2] + " version. You can manual update by follow the guide in the  / gold | Wiki / white / " + Core.wiki + " |  or click  / gold | here / white / /" + Core.mod_id_big + " pack update_main" + " |  to let the mod update it. After the update may causes some issues in your world. If you very care about this world, then I would recommend to do it before start new world instead. / gold");
+                            GameUtils.sendChatMessage(level_server, "Detected a new update of main pack (" + Core.main_pack_type + ") for " + Core.mod_name + " mod available to download. You're currently using " + test[1] + " but there's new " + test[2] + " version. You can manual update by follow the guide in the  / gold | Wiki / white / " + Core.url_wiki + " |  or click  / gold | here / white / /" + Core.mod_id_big + " pack update_main" + " |  to let the mod update it. After the update may causes some issues in your world. If you very care about this world, then I would recommend to do it before start new world instead. / gold");
 
                         } else {
 
-                            Core.logger.info("Detected a new update of main pack ({}) for {} mod available to download. You're currently using {} but there's new {} version. You can manual update by follow the guide in the wiki ({}) or use [ /{} pack update_main ] command to let the mod update it. After the update may causes some issues in your world. If you very care about this world, then I would recommend to do it before start new world instead.", Core.main_pack_type, Core.mod_name, test[1], test[2], Core.wiki, Core.mod_id_big);
+                            Core.logger.info("Detected a new update of main pack ({}) for {} mod available to download. You're currently using {} but there's new {} version. You can manual update by follow the guide in the wiki ({}) or use [ /{} pack update_main ] command to let the mod update it. After the update may causes some issues in your world. If you very care about this world, then I would recommend to do it before start new world instead.", Core.main_pack_type, Core.mod_name, test[1], test[2], Core.url_wiki, Core.mod_id_big);
 
                         }
 
@@ -238,11 +238,11 @@ public class TannyPackManager {
 
                         if (level_server != null) {
 
-                            GameUtils.sendChatMessage(level_server, "Can't check for new update of main pack (" + Core.main_pack_type + ") for " + Core.mod_name + " mod right now, because the mod can't send to GitHub. This maybe internet connection problem, the website currently down, your country blocked GitHub, or there's a new mod update. Here is the  / red | Wiki / white / " + Core.wiki + " |  if you want to manual install it. / red");
+                            GameUtils.sendChatMessage(level_server, "Can't check for new update of main pack (" + Core.main_pack_type + ") for " + Core.mod_name + " mod right now, because the mod can't send to GitHub. This maybe internet connection problem, the website currently down, your country blocked GitHub, or there's a new mod update. Here is the  / red | Wiki / white / " + Core.url_wiki + " |  if you want to manual install it. / red");
 
                         } else {
 
-                            Core.logger.error("Can't check for new update of main pack ({}) for {} mod right now, because the mod can't send to GitHub. This maybe internet connection problem, the website currently down, your country blocked GitHub, or there's a new mod update. Here is wiki if you want to manual install it ({}).", Core.main_pack_type, Core.mod_name, Core.wiki);
+                            Core.logger.error("Can't check for new update of main pack ({}) for {} mod right now, because the mod can't send to GitHub. This maybe internet connection problem, the website currently down, your country blocked GitHub, or there's a new mod update. Here is wiki if you want to manual install it ({}).", Core.main_pack_type, Core.mod_name, Core.url_wiki);
 
                         }
 
@@ -254,11 +254,11 @@ public class TannyPackManager {
 
                         if (level_server != null) {
 
-                            GameUtils.sendChatMessage(level_server, "Can't check for new update of main pack (" + Core.main_pack_type + ") for " + Core.mod_name + " mod right now, because something went wrong with version testing. This maybe internet connection problem, the website currently down, your country blocked GitHub, or there's a new mod update. Here is the  / red | Wiki / white / " + Core.wiki + " |  if you want to manual install it. / red");
+                            GameUtils.sendChatMessage(level_server, "Can't check for new update of main pack (" + Core.main_pack_type + ") for " + Core.mod_name + " mod right now, because something went wrong with version testing. This maybe internet connection problem, the website currently down, your country blocked GitHub, or there's a new mod update. Here is the  / red | Wiki / white / " + Core.url_wiki + " |  if you want to manual install it. / red");
 
                         } else {
 
-                            Core.logger.error("Can't check for new update of main pack ({}) for {} mod right now, because something went wrong with version testing. This maybe internet connection problem, the website currently down, your country blocked GitHub, or there's a new mod update. Here is wiki if you want to manual install it ({}).", Core.main_pack_type, Core.mod_name, Core.wiki);
+                            Core.logger.error("Can't check for new update of main pack ({}) for {} mod right now, because something went wrong with version testing. This maybe internet connection problem, the website currently down, your country blocked GitHub, or there's a new mod update. Here is wiki if you want to manual install it ({}).", Core.main_pack_type, Core.mod_name, Core.url_wiki);
 
                         }
 
@@ -437,11 +437,11 @@ public class TannyPackManager {
 
                         if (level_server != null) {
 
-                            GameUtils.sendChatMessage(level_server, "Can't install main pack (" + Core.main_pack_type + ") latest version for " + Core.mod_name + " mod right now, because the mod can't send to GitHub. This maybe internet connection problem, the website currently down, your country blocked GitHub, or there's a new mod update. Here is the  / red | Wiki / white / " + Core.wiki + " |  if you want to manual install it. / red");
+                            GameUtils.sendChatMessage(level_server, "Can't install main pack (" + Core.main_pack_type + ") latest version for " + Core.mod_name + " mod right now, because the mod can't send to GitHub. This maybe internet connection problem, the website currently down, your country blocked GitHub, or there's a new mod update. Here is the  / red | Wiki / white / " + Core.url_wiki + " |  if you want to manual install it. / red");
 
                         } else {
 
-                            Core.logger.error("Can't install main pack ({}) latest version for {} mod right now, because the mod can't send to GitHub. This maybe internet connection problem, the website currently down, your country blocked GitHub, or there's a new mod update. Here is wiki if you want to manual install it ({}).", Core.main_pack_type, Core.mod_name, Core.wiki);
+                            Core.logger.error("Can't install main pack ({}) latest version for {} mod right now, because the mod can't send to GitHub. This maybe internet connection problem, the website currently down, your country blocked GitHub, or there's a new mod update. Here is wiki if you want to manual install it ({}).", Core.main_pack_type, Core.mod_name, Core.url_wiki);
 
                         }
 
@@ -453,11 +453,11 @@ public class TannyPackManager {
 
                         if (level_server != null) {
 
-                            GameUtils.sendChatMessage(level_server, "Can't update main pack (" + Core.main_pack_type + ") for " + Core.mod_name + " mod to new version from GitHub right now, because the mod can't send to GitHub. This maybe internet connection problem, the website currently down, your country blocked GitHub, or there's a new mod update. Here is the  / red | Wiki / white / " + Core.wiki + " |  if you want to manual update it. / red");
+                            GameUtils.sendChatMessage(level_server, "Can't update main pack (" + Core.main_pack_type + ") for " + Core.mod_name + " mod to new version from GitHub right now, because the mod can't send to GitHub. This maybe internet connection problem, the website currently down, your country blocked GitHub, or there's a new mod update. Here is the  / red | Wiki / white / " + Core.url_wiki + " |  if you want to manual update it. / red");
 
                         } else {
 
-                            Core.logger.error("Can't update main pack ({}) for {} mod to new version from GitHub right now, because the mod can't send to GitHub. This maybe internet connection problem, the website currently down, your country blocked GitHub, or there's a new mod update. Here is wiki if you want to manual update it ({}).", Core.main_pack_type, Core.mod_name, Core.wiki);
+                            Core.logger.error("Can't update main pack ({}) for {} mod to new version from GitHub right now, because the mod can't send to GitHub. This maybe internet connection problem, the website currently down, your country blocked GitHub, or there's a new mod update. Here is wiki if you want to manual update it ({}).", Core.main_pack_type, Core.mod_name, Core.url_wiki);
 
                         }
 
@@ -475,11 +475,11 @@ public class TannyPackManager {
 
                         if (level_server != null) {
 
-                            GameUtils.sendChatMessage(level_server, "Can't install main pack (" + Core.main_pack_type + ") latest version for " + Core.mod_name + " mod from GitHub right now, because something went wrong with version testing. This maybe internet connection problem, the website currently down, your country blocked GitHub, or there's a new mod update. Here is the  / red | Wiki / white / " + Core.wiki + " |  if you want to manual install it. / red");
+                            GameUtils.sendChatMessage(level_server, "Can't install main pack (" + Core.main_pack_type + ") latest version for " + Core.mod_name + " mod from GitHub right now, because something went wrong with version testing. This maybe internet connection problem, the website currently down, your country blocked GitHub, or there's a new mod update. Here is the  / red | Wiki / white / " + Core.url_wiki + " |  if you want to manual install it. / red");
 
                         } else {
 
-                            Core.logger.error("Can't install main pack ({}) latest version for {} mod from GitHub right now, because something went wrong with version testing. This maybe internet connection problem, the website currently down, your country blocked GitHub, or there's a new mod update. Here is wiki if you want to manual install it ({}).", Core.main_pack_type, Core.mod_name, Core.wiki);
+                            Core.logger.error("Can't install main pack ({}) latest version for {} mod from GitHub right now, because something went wrong with version testing. This maybe internet connection problem, the website currently down, your country blocked GitHub, or there's a new mod update. Here is wiki if you want to manual install it ({}).", Core.main_pack_type, Core.mod_name, Core.url_wiki);
 
                         }
 
@@ -491,11 +491,11 @@ public class TannyPackManager {
 
                         if (level_server != null) {
 
-                            GameUtils.sendChatMessage(level_server, "Can't update main pack (" + Core.main_pack_type + ") for " + Core.mod_name + " mod to new version from GitHub right now, because something went wrong with version testing. This maybe internet connection problem, the website currently down, your country blocked GitHub, or there's a new mod update. Here is the  / red | Wiki / white / " + Core.wiki + " |  if you want to manual update it. / red");
+                            GameUtils.sendChatMessage(level_server, "Can't update main pack (" + Core.main_pack_type + ") for " + Core.mod_name + " mod to new version from GitHub right now, because something went wrong with version testing. This maybe internet connection problem, the website currently down, your country blocked GitHub, or there's a new mod update. Here is the  / red | Wiki / white / " + Core.url_wiki + " |  if you want to manual update it. / red");
 
                         } else {
 
-                            Core.logger.error("Can't update main pack ({}) for {} mod to new version from GitHub right now, because something went wrong with version testing. This maybe internet connection problem, the website currently down, your country blocked GitHub, or there's a new mod update. Here is wiki if you want to manual update it ({}).", Core.main_pack_type, Core.mod_name, Core.wiki);
+                            Core.logger.error("Can't update main pack ({}) for {} mod to new version from GitHub right now, because something went wrong with version testing. This maybe internet connection problem, the website currently down, your country blocked GitHub, or there's a new mod update. Here is wiki if you want to manual update it ({}).", Core.main_pack_type, Core.mod_name, Core.url_wiki);
 
                         }
 

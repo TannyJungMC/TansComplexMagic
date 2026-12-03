@@ -6,13 +6,13 @@ import tannyjung.tanscomplexmagic_core.outside.TimeUtils;
 
 public class HandcodeOverlay {
     
-    public static void eventMenu () {
+    public static void drawMenu () {
 
 
 
     }
 
-    public static void eventInGame () {
+    public static void drawInGame () {
 
         ScreenDrawing.Position.set(ScreenDrawing.Anchor.Type.TOP_LEFT, 10, 10);
         boolean have_basic_spell = false;

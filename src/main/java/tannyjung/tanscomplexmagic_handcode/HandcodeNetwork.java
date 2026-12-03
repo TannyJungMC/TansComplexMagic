@@ -5,7 +5,9 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 import tannyjung.tanscomplexmagic_core.Core;
-import tannyjung.tanscomplexmagic_core.game.*;
+import tannyjung.tanscomplexmagic_core.game.EntityManager;
+import tannyjung.tanscomplexmagic_core.game.NBTManager;
+import tannyjung.tanscomplexmagic_core.game.GameUtils;
 import tannyjung.tanscomplexmagic_handcode.systems.*;
 
 public class HandcodeNetwork {
@@ -314,7 +316,7 @@ public class HandcodeNetwork {
 
                                 } else {
 
-                                    Book.openByName(player_server, extra.getString("page_name"));
+                                    Book.openByName(player_server, extra.getString("name"));
 
                                 }
 
