@@ -1,13 +1,13 @@
 package tannyjung.tanscomplexmagic_handcode;
 
-import tannyjung.tanscomplexmagic_core.RegisterCommand;
+import tannyjung.tanscomplexmagic_core.game.CommandMaker;
 
 import java.util.ArrayList;
 import java.util.List;
 
 public class HandcodeCommand {
 
-    public static List<RegisterCommand.Command> register () {
+    public static List<CommandMaker.Command> register () {
 
         return new ArrayList<>();
         

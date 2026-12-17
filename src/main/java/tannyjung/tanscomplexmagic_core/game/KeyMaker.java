@@ -1,16 +1,17 @@
-package tannyjung.tanscomplexmagic_core;
+package tannyjung.tanscomplexmagic_core.game;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
+import tannyjung.tanscomplexmagic_core.Core;
 import tannyjung.tanscomplexmagic_handcode.HandcodeKey;
 
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.Map;
 
-public class RegisterKey {
+public class KeyMaker {
 
     private static final Map<String, KeyMapping> keys = new HashMap<>();
     public static LocalPlayer player_local = null;

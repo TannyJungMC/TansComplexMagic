@@ -16,14 +16,13 @@ import net.minecraft.world.phys.Vec3;
 import tannyjung.tanscomplexmagic.init.TanscomplexmagicModItems;
 import tannyjung.tanscomplexmagic_core.*;
 import tannyjung.tanscomplexmagic_core.game.*;
-import tannyjung.tanscomplexmagic_core.RegisterGUI;
 import tannyjung.tanscomplexmagic_core.game.screen.GUIManager;
 
 public class Book {
 
     public static void whenRightClick (ServerPlayer player_server) {
 
-        boolean is_main_key_active = Utils.isMainKeyActive(player_server);
+        boolean is_main_key_active = Utils.MainKey.isActive(player_server);
         ItemStack item_left = player_server.getItemBySlot(EquipmentSlot.OFFHAND);
         ItemStack item_right = player_server.getItemBySlot(EquipmentSlot.MAINHAND);
 
@@ -44,7 +43,7 @@ public class Book {
 
                     player_server.setItemSlot(EquipmentSlot.MAINHAND, TanscomplexmagicModItems.USER_BOOK.toStack());
 
-                    Core.DelayedWork.createBasic(4, () -> {
+                    Core.DelayWork.createBasicServerPre(4, () -> {
 
                         GameUtils.playSound(player_server.serverLevel(), player_server.position(), (Math.random() * 0.5) + 0.25, 10, "minecraft:block.wood.break");
 
@@ -70,7 +69,7 @@ public class Book {
 
             if (item_left.getItem() == TanscomplexmagicModItems.USER_BOOK_OPEN.asItem()) {
 
-                ItemManager.setCooldown(player_server, item_left, 20);
+                // ItemManager.setCooldown(player_server, item_left, 20);
 
             }
 
@@ -80,7 +79,7 @@ public class Book {
 
     public static void whenRightClickAtBlock (ServerPlayer player_server, Vec3 vec3) {
 
-        if (Utils.isMainKeyActive(player_server) == false || player_server.getMainHandItem().getItem() != TanscomplexmagicModItems.USER_BOOK.asItem()) {
+        if (Utils.MainKey.isActive(player_server) == false || player_server.getMainHandItem().getItem() != TanscomplexmagicModItems.USER_BOOK.asItem()) {
 
             whenRightClick(player_server);
             return;
@@ -108,7 +107,7 @@ public class Book {
 
     public static void openByPage (ServerPlayer player_server, int page) {
 
-        String name = RegisterGUI.getNameFromNumber("book", page);
+        String name = GUIManager.Register.getNameFromNumber("book", page);
 
         if (name.isEmpty() == true) {
 
@@ -124,7 +123,7 @@ public class Book {
 
     public static void openByName (ServerPlayer player_server, String name) {
 
-        int page = RegisterGUI.getNumberFromName("book", name);
+        int page = GUIManager.Register.getNumberFromName("book", name);
         openByPage(player_server, page);
 
     }
@@ -156,7 +155,7 @@ public class Book {
 
     public static String getCurrentPageName (Player player) {
 
-        return RegisterGUI.getNameFromNumber("book", getCurrentPageNumber(player));
+        return GUIManager.Register.getNameFromNumber("book", getCurrentPageNumber(player));
 
     }
 
@@ -175,10 +174,10 @@ public class Book {
 
             }
 
-            // Fly Follow
+            // Stay and Follow
             {
 
-                boolean is_follow = isFollowMode(entity_book) == true;
+                boolean is_follow = isModeFollow(entity_book) == true;
                 Vec3 vec3 = null;
 
                 if (is_follow == true) {
@@ -320,7 +319,7 @@ public class Book {
 
             }
 
-            entity_book = DisplayManager.summonItem(player_server.serverLevel(), vec3, (int) (Math.random() * 360), 0, 1, true, "Flying User Book", Utils.Tag.convertSystemUser(player_server, new String[]{"flying_user_book"}), "tanscomplexmagic:user_book");
+            entity_book = DisplayManager.summonItem(player_server.serverLevel(), vec3, (int) (Math.random() * 360), 0, 1, 5, true, "Flying User Book", Utils.Tag.convertSystemUser(player_server, new String[]{"flying_user_book"}), "tanscomplexmagic:user_book");
 
             if (entity_book == null) {
 
@@ -328,7 +327,7 @@ public class Book {
 
             }
 
-            setStay(player_server, entity_book, vec3);
+            setModeStay(player_server, entity_book, vec3);
 
             vec3 = getStayPosition(entity_book);
             entity_book.setPos(vec3);
@@ -344,13 +343,13 @@ public class Book {
             ItemManager.removeFromBody(player_server, TanscomplexmagicModItems.USER_BOOK_OPEN.asItem());
             GameUtils.playSound(player_server.serverLevel(), player_server.position(), (Math.random() * 0.5) + 0.5, 50, "minecraft:block.bell.use");
 
-            Core.DelayedWork.createBasic(20, () -> {
+            Core.DelayWork.createBasicServerPre(20, () -> {
 
                 SpellB.cancel(player_server);
 
-                GameUtils.spawnParticle(player_server.serverLevel(), player_server.position(), 0, 0, 0, 0, 1, "minecraft:flash");
+                ParticleSpawner.createSingleEntity(player_server.serverLevel(), player_server, 0, 0, 0, 0, 0, 0, 0, 1, "minecraft:flash");
                 GameUtils.playSound(player_server.serverLevel(), player_server.position(), (Math.random() * 0.5) + 0.5, 50, "minecraft:entity.illusioner.cast_spell");
-                GameUtils.spawnParticle(player_server.serverLevel(), player_server.position().add(0, 1, 0), 1, 1, 1, 0, 10, "minecraft:firework");
+                ParticleSpawner.createSingleBlock(player_server.serverLevel(), player_server.position().add(0, 1, 0), 1, 1, 1, 0, 10, "minecraft:firework");
                 ItemManager.give(player_server, TanscomplexmagicModItems.USER_BOOK.toStack());
 
             });
@@ -360,16 +359,16 @@ public class Book {
                 DisplayManager.setItemID(entity_book, "tanscomplexmagic:user_book");
                 GameUtils.playSound(player_server.serverLevel(), entity_book.position(), (Math.random() * 0.5) + 0.5, 50, "minecraft:block.bell.use");
 
-                Core.DelayedWork.createBasic(20, () -> {
+                Core.DelayWork.createBasicServerPre(20, () -> {
 
                     if (player_server.serverLevel().getBlockState(entity_book.blockPosition()).getBlock() == Blocks.LIGHT) {
 
-                        BlockManager.removeNormal(player_server.serverLevel(), entity_book.blockPosition());
+                        BlockManager.removeBasic(player_server.serverLevel(), entity_book.blockPosition(), false);
 
                     }
 
-                    GameUtils.spawnParticle(player_server.serverLevel(), entity_book.position(), 0, 0, 0, 0, 1, "minecraft:flash");
-                    GameUtils.spawnParticle(player_server.serverLevel(), entity_book.position(), 0.25, 0.25, 0.25, 0.01, 10, "minecraft:campfire_signal_smoke");
+                    ParticleSpawner.createSingleEntity(player_server.serverLevel(), entity_book, 0, 0, 0, 0, 0, 0, 0, 1, "minecraft:flash");
+                    ParticleSpawner.createSingleEntity(player_server.serverLevel(), entity_book, 0, 0, 0, 0.25, 0.25, 0.25, 0.01, 10, "minecraft:campfire_signal_smoke");
                     GameUtils.playSound(player_server.serverLevel(), player_server.position(), (Math.random() * 0.5) + 0.5, 50, "minecraft:entity.illusioner.cast_spell");
                     entity_book.discard();
 
@@ -405,7 +404,7 @@ public class Book {
 
         }
 
-        public static Vec3 getStayPosition (Entity entity_book) {
+        private static Vec3 getStayPosition (Entity entity_book) {
 
             double stayX = NBTManager.Mob.getNumber(entity_book, "main", "stayX");
             double stayY = NBTManager.Mob.getNumber(entity_book, "main", "stayY");
@@ -414,7 +413,22 @@ public class Book {
 
         }
 
-        public static void setStay (ServerPlayer player_server, Entity entity_book, Vec3 vec3) {
+        private static void setStayPosition (Entity entity_book, Vec3 vec3) {
+
+            NBTManager.Mob.setNumber(entity_book, "main", "stayX", vec3.x, false);
+            NBTManager.Mob.setNumber(entity_book, "main", "stayY",  vec3.y, false);
+            NBTManager.Mob.setNumber(entity_book, "main", "stayZ",  vec3.z, false);
+
+        }
+
+        public static boolean isModeFollow (Entity entity_book) {
+
+            Vec3 vec3 = getStayPosition(entity_book);
+            return vec3.x == 0 && vec3.y == 0 && vec3.z == 0;
+
+        }
+
+        public static void setModeStay (ServerPlayer player_server, Entity entity_book, Vec3 vec3) {
 
             BlockPos pos = BlockPos.containing(vec3);
 
@@ -444,29 +458,16 @@ public class Book {
 
             }
 
-            NBTManager.Mob.setNumber(entity_book, "main", "stayX", vec3.x, false);
-            NBTManager.Mob.setNumber(entity_book, "main", "stayY",  vec3.y, false);
-            NBTManager.Mob.setNumber(entity_book, "main", "stayZ",  vec3.z, false);
-
-            GameUtils.spawnParticle(player_server.serverLevel(), vec3, 0, 0, 0, 0, 1, "tanscomplexmagic:book_stay_mark");
+            setStayPosition(entity_book, vec3);
+            ParticleSpawner.createSingleBlock(player_server.serverLevel(), vec3, 0, 0, 0, 0, 1, "tanscomplexmagic:book_stay_mark");
             GameUtils.playSound(player_server.serverLevel(), vec3, 1, 20, "minecraft:block.amethyst_block.resonate");
             GameUtils.playSound(player_server.serverLevel(), player_server.position(), 1, 20, "minecraft:block.amethyst_block.resonate");
 
         }
 
-        public static boolean isFollowMode (Entity entity_book) {
+        public static void setModeFollow (ServerPlayer player_server, Entity entity_book) {
 
-            Vec3 vec3 = getStayPosition(entity_book);
-            return vec3.x == 0 && vec3.y == 0 && vec3.z == 0;
-
-        }
-
-        public static void setFollow (ServerPlayer player_server, Entity entity_book) {
-
-            NBTManager.Mob.setNumber(entity_book, "main", "stayX", 0, false);
-            NBTManager.Mob.setNumber(entity_book, "main", "stayY",  0, false);
-            NBTManager.Mob.setNumber(entity_book, "main", "stayZ",  0, false);
-
+            setStayPosition(entity_book, new Vec3(0, 0, 0));
             GameUtils.playSound(player_server.serverLevel(), player_server.position(), 0, 20, "minecraft:block.amethyst_block.resonate");
 
             if (player_server.serverLevel().getBlockState(entity_book.blockPosition()).getBlock() != Blocks.LIGHT) {
@@ -475,7 +476,7 @@ public class Book {
 
             }
 
-            BlockManager.removeNormal(player_server.serverLevel(), entity_book.blockPosition());
+            BlockManager.removeBasic(player_server.serverLevel(), entity_book.blockPosition(), false);
 
         }
 

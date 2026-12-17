@@ -6,43 +6,25 @@ import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.Renderable;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
 import org.lwjgl.glfw.GLFW;
-import tannyjung.tanscomplexmagic_core.RegisterGUI;
-import tannyjung.tanscomplexmagic_core.outside.network.NetworkManager;
 
 public class GUIScreen extends AbstractContainerScreen<GUIContainer> {
 
     public static GUIScreen gui_screen = null;
     private static boolean on_refresh_queue = false;
+
     public static String current_category = "";
     public static String current_name = "";
     public static String current_nbt_type = "";
 
-    public GUIScreen(GUIContainer container, Inventory inventory, Component text) {
+    public GUIScreen (GUIContainer container, Inventory inventory, Component text) {
 
         super(container, inventory, text);
         gui_screen = this;
         ScreenDrawing.player_local = (LocalPlayer) container.player;
-
-    }
-
-    public static void close () {
-
-        NetworkManager.runServerCore("gui", "close", new CompoundTag());
-        Widget.removeAll();
-
-        gui_screen = null;
-
-    }
-
-    public static void sync (LocalPlayer player_local) {
-
-        ScreenDrawing.player_local = player_local;
-        RegisterGUI.syncWidgetValues();
-        ScreenDrawing.clear(true);
 
     }
 
@@ -173,7 +155,15 @@ public class GUIScreen extends AbstractContainerScreen<GUIContainer> {
 
         }
 
-        RegisterGUI.draw(category, name);
+        GUIManager.Register.draw(category, name);
+
+    }
+
+    public static void sync (Player player) {
+
+        ScreenDrawing.player_local = (LocalPlayer) player;
+        GUIManager.Register.syncWidgetValues();
+        ScreenDrawing.clear(true);
 
     }
 

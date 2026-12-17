@@ -1,469 +1,194 @@
 package tannyjung.tanscomplexmagic_handcode;
 
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.phys.Vec3;
-import tannyjung.tanscomplexmagic_core.Core;
 import tannyjung.tanscomplexmagic_core.game.EntityManager;
 import tannyjung.tanscomplexmagic_core.game.NBTManager;
-import tannyjung.tanscomplexmagic_core.game.GameUtils;
+import tannyjung.tanscomplexmagic_core.outside.NetworkManager;
 import tannyjung.tanscomplexmagic_handcode.systems.*;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public class HandcodeNetwork {
 
-    public static void run (ServerPlayer player_server, String category, String name, CompoundTag extra) {
+    public static List<NetworkManager.Storage.Network> register () {
 
-        if (category.equals("key") == true) {
+        List<NetworkManager.Storage.Network> list = new ArrayList<>();
 
-            {
+        list.add(new NetworkManager.Storage.Network("key", "main_push", () -> {
 
-                if (name.startsWith("main_") == true) {
+            Utils.MainKey.whenPush((ServerPlayer) NetworkManager.Storage.player_server);
 
-                    {
+        }));
 
-                        if (name.equals("main_push") == true) {
+        list.add(new NetworkManager.Storage.Network("key", "main_release", () -> {
 
-                            {
+            Utils.MainKey.whenRelease((ServerPlayer) NetworkManager.Storage.player_server);
 
-                                NBTManager.Mob.setLogic(player_server, "main", "is_main_key_active", true, false);
+        }));
 
-                                if (Utils.isUser(player_server) == false) {
+        list.add(new NetworkManager.Storage.Network("gui", "get_user", () -> {
 
-                                    return;
+            String tag = Utils.Tag.getUser();
 
-                                }
+            if (NBTManager.Mob.getLogic(NetworkManager.Storage.player_server, "main", "is_user") == true) {
 
-                                Entity entity_book = Book.Fly.get(player_server);
+                NBTManager.Mob.setLogic(NetworkManager.Storage.player_server, "main", "is_user", false, true);
+                EntityManager.removeTag(NetworkManager.Storage.player_server, tag);
 
-                                if (entity_book != null) {
+            } else {
 
-                                    // Open Flying Book
-                                    {
-
-                                        if (Book.Fly.isUserLookAt(player_server, entity_book) == true && Book.Fly.isModelOpen(entity_book) == true) {
-
-                                            Book.openByPage(player_server, Book.getCurrentPageNumber(player_server));
-                                            return;
-
-                                        }
-
-                                    }
-
-                                }
-
-                                NBTManager.Mob.addNumber(player_server, "main", "main_key_spam", 1, false);
-
-                                Core.DelayedWork.createBasic(5, () -> {
-
-                                    if (NBTManager.Mob.getNumber(player_server, "main", "main_key_spam") == 1 && Utils.isMainKeyActive(player_server) == true) {
-
-                                        // Book Stay Follow
-                                        {
-
-                                            if (entity_book == null) {
-
-                                                return;
-
-                                            }
-
-                                            Vec3 vec3 = Book.Fly.getStayPosition(entity_book);
-
-                                            if (vec3.x == 0 && vec3.y == 0 && vec3.z == 0) {
-
-                                                vec3 = EntityManager.DirectionalPos.getRayForward(player_server, Book.Fly.MAX_DISTANCE_SET_STAY, true).vec3();
-
-                                            } else {
-
-                                                if (entity_book.getX() == vec3.x && entity_book.getZ() == vec3.z) {
-
-                                                    vec3 = null;
-
-                                                } else {
-
-                                                    vec3 = entity_book.position();
-
-                                                }
-
-                                            }
-
-                                            if (vec3 == null) {
-
-                                                Book.Fly.setFollow(player_server, entity_book);
-
-                                            } else {
-
-                                                Book.Fly.setStay(player_server, entity_book, vec3);
-
-                                            }
-
-                                        }
-
-                                        NBTManager.Mob.setNumber(player_server, "main", "main_key_spam", 0, false);
-
-                                    }
-
-                                });
-
-                                Core.DelayedWork.createBasic(10, () -> {
-
-                                    if (NBTManager.Mob.getNumber(player_server, "main", "main_key_spam") == 2 && Utils.isMainKeyActive(player_server) == false) {
-
-                                        Book.Fly.pickup(player_server);
-                                        NBTManager.Mob.setNumber(player_server, "main", "main_key_spam", 0, false);
-
-                                    }
-
-                                });
-
-                                Core.DelayedWork.createBasic(10, () -> {
-
-                                    NBTManager.Mob.setNumber(player_server, "main", "main_key_spam", 0, false);
-
-                                });
-
-                            }
-
-                        } else if (name.equals("main_release") == true) {
-
-                            NBTManager.Mob.setLogic(player_server, "main", "is_main_key_active", false, false);
-
-                        }
-
-                    }
-
-                } else {
-
-                    {
-
-                        if (name.startsWith("spell_b") == true) {
-
-                            {
-
-                                if (name.equals("spell_b3") == true) {
-
-                                    SpellB.SeekingChain.key(player_server);
-
-                                }
-
-                            }
-
-                        } else if (name.startsWith("spell_a1_") == true) {
-
-                            {
-
-                                if (name.equals("spell_a1_activate") == true) {
-
-                                    {
-
-                                        if (NBTManager.Mob.getLogic(player_server, "spell_a1", "is_active") == false) {
-
-                                            NBTManager.Mob.setLogic(player_server, "spell_a1", "is_active", true, true);
-                                            SpellA1.activate(player_server);
-                                            GameUtils.playSound(player_server.serverLevel(), player_server.position(), 1.5, 20, "minecraft:block.note_block.chime");
-
-                                            Core.DelayedWork.createBasic(3, () -> {
-
-                                                GameUtils.playSound(player_server.serverLevel(), player_server.position(), 2, 20, "minecraft:block.note_block.chime");
-
-                                            });
-
-                                        } else {
-
-                                            NBTManager.Mob.setLogic(player_server, "spell_a1", "is_active", false, true);
-                                            SpellA1.deactivate(player_server);
-
-                                            for (Entity entity : EntityManager.Population.getEverywhereStatic(player_server.serverLevel(), "", "", Utils.Tag.convertSystemUser(player_server, new String[]{"spell_a1"}))) {
-
-                                                entity.discard();
-
-                                            }
-
-                                            GameUtils.playSound(player_server.serverLevel(), player_server.position(), 1, 20, "minecraft:block.note_block.chime");
-
-                                            Core.DelayedWork.createBasic(3, () -> {
-
-                                                GameUtils.playSound(player_server.serverLevel(), player_server.position(), 0.5, 20, "minecraft:block.note_block.chime");
-
-                                            });
-
-                                        }
-
-                                    }
-
-                                } else if (name.equals("spell_a1_pause_all") == true) {
-
-                                    {
-
-                                        boolean value = NBTManager.Mob.getLogic(player_server, "spell_a1", "is_pause_all") == false;
-                                        NBTManager.Mob.setLogic(player_server, "spell_a1", "is_pause_all", value, true);
-                                        double pitch = 0;
-
-                                        if (value == true) {
-
-                                            pitch = 1.25;
-
-                                        } else {
-
-                                            pitch = 1.75;
-
-                                        }
-
-                                        GameUtils.playSound(player_server.serverLevel(), player_server.position(), pitch, 20, "minecraft:block.note_block.bell");
-
-                                    }
-
-                                } else if (name.startsWith("spell_a1_radius_") == true) {
-
-                                    {
-
-                                        if (name.equals("spell_a1_radius_stop") == true) {
-
-                                            NBTManager.Mob.setNumber(player_server, "spell_a1", "radius_key_control", 0, false);
-                                            NBTManager.Mob.setNumber(player_server, "spell_a1", "radius_key_control_tick", 0, false);
-
-                                        } else if (name.equals("spell_a1_radius_increase") == true) {
-
-                                            NBTManager.Mob.setNumber(player_server, "spell_a1", "radius_key_control", 2, false);
-
-                                        } else if (name.equals("spell_a1_radius_decrease") == true) {
-
-                                            NBTManager.Mob.setNumber(player_server, "spell_a1", "radius_key_control", 1, false);
-
-                                        }
-
-                                    }
-
-                                }
-
-                            }
-
-                        }
-
-                    }
-
-                }
+                NBTManager.Mob.setLogic(NetworkManager.Storage.player_server, "main", "is_user", true, true);
+                EntityManager.addTag(NetworkManager.Storage.player_server, tag);
 
             }
 
-        } else if (category.equals("gui") == true) {
+        }));
 
-            {
+        list.add(new NetworkManager.Storage.Network("gui", "buy_capacitor", () -> {
 
-                if (name.equals("get_user") == true) {
+            int mana = NetworkManager.Storage.extra_server.getInt("mana");
+            String nbt_category = NetworkManager.Storage.extra_server.getString("nbt_category");
+            String nbt_name = NetworkManager.Storage.extra_server.getString("nbt_name");
+            Utils.buyCapacitor((ServerPlayer) NetworkManager.Storage.player_server, nbt_category, nbt_name, mana);
 
-                    {
+        }));
 
-                        String tag = Utils.Tag.getUser();
+        // Book GUI
+        {
 
-                        if (NBTManager.Mob.getLogic(player_server, "main", "is_user") == true) {
+            list.add(new NetworkManager.Storage.Network("gui", "book_close", () -> {
 
-                            NBTManager.Mob.setLogic(player_server, "main", "is_user", false, true);
-                            EntityManager.removeTag(player_server, tag);
+                Book.close((ServerPlayer) NetworkManager.Storage.player_server);
 
-                        } else {
+            }));
 
-                            NBTManager.Mob.setLogic(player_server, "main", "is_user", true, true);
-                            EntityManager.addTag(player_server, tag);
+            list.add(new NetworkManager.Storage.Network("gui", "book_page_previous", () -> {
 
-                        }
+                Book.pageTurnPrevious((ServerPlayer) NetworkManager.Storage.player_server);
 
-                    }
+            }));
 
-                } else if (name.startsWith("book_") == true) {
+            list.add(new NetworkManager.Storage.Network("gui", "book_page_next", () -> {
 
-                    {
+                Book.pageTurnNext((ServerPlayer) NetworkManager.Storage.player_server);
 
-                        if (name.equals("book_close") == true) {
+            }));
 
-                            Book.close(player_server);
+            list.add(new NetworkManager.Storage.Network("gui", "book_compass_custom_set", () -> {
 
-                        } else if (name.equals("book_page_previous") == true) {
+                Book.CustomCompass.setCustom((ServerPlayer) NetworkManager.Storage.player_server);
 
-                            Book.pageTurnPrevious(player_server);
+            }));
 
-                        } else if (name.equals("book_page_next") == true) {
+            list.add(new NetworkManager.Storage.Network("gui", "book_text_display", () -> {
 
-                            Book.pageTurnNext(player_server);
+                Book.TextDisplay.setType((ServerPlayer) NetworkManager.Storage.player_server);
 
-                        } else if (name.equals("book_compass_custom_set") == true) {
+            }));
 
-                            Book.CustomCompass.setCustom(player_server);
+            list.add(new NetworkManager.Storage.Network("gui", "book_page_flag_custom", () -> {
 
-                        } else if (name.equals("book_text_display") == true) {
+                int number = NetworkManager.Storage.extra_server.getInt("number");
+                Book.CustomPageFlag.go((ServerPlayer) NetworkManager.Storage.player_server, number);
 
-                            Book.TextDisplay.setType(player_server);
+            }));
 
-                        } else if (name.startsWith("book_page_flag") == true) {
+            list.add(new NetworkManager.Storage.Network("gui", "book_page_flag_custom_set", () -> {
 
-                            {
+                int number = NetworkManager.Storage.extra_server.getInt("number");
+                Book.CustomPageFlag.set((ServerPlayer) NetworkManager.Storage.player_server, number, Book.getCurrentPageName(NetworkManager.Storage.player_server));
 
-                                if (name.startsWith("book_page_flag_custom") == true) {
+            }));
 
-                                    {
+            list.add(new NetworkManager.Storage.Network("gui", "book_page_flag", () -> {
 
-                                        if (name.startsWith("book_page_flag_custom_set") == true) {
+                Book.openByName((ServerPlayer) NetworkManager.Storage.player_server, NetworkManager.Storage.extra_server.getString("name"));
 
-                                            Book.CustomPageFlag.set(player_server, Integer.parseInt(name.substring("book_page_flag_custom_set".length())), Book.getCurrentPageName(player_server));
-
-                                        } else {
-
-                                            Book.CustomPageFlag.go(player_server, Integer.parseInt(name.substring("book_page_flag_custom".length())));
-
-                                        }
-
-                                    }
-
-                                } else {
-
-                                    Book.openByName(player_server, extra.getString("name"));
-
-                                }
-
-                            }
-
-                        }
-
-                    }
-
-                } else if (name.startsWith("spell_b") == true) {
-
-                    {
-
-                        if (name.equals("spell_b_restart") == true) {
-
-                            SpellB.cancel(player_server);
-
-                        } else if (name.equals("spell_b1_buy") == true) {
-
-                            {
-
-                                int mana = extra.getInt("mana");
-
-                                if (Mana.spend(player_server, mana) == true) {
-
-                                    NBTManager.Mob.addNumber(player_server, "spell_b1", "ammo_max", mana * 10, true);
-
-                                }
-
-                            }
-
-                        } else if (name.equals("spell_b2_buy") == true) {
-
-                            {
-
-                                int mana = extra.getInt("mana");
-
-                                if (Mana.spend(player_server, mana) == true) {
-
-                                    NBTManager.Mob.addNumber(player_server, "spell_b2", "capacitor_max", mana * 180, true);
-
-                                }
-
-                            }
-
-                        } else if (name.equals("spell_b3_buy") == true) {
-
-                            {
-
-                                int mana = extra.getInt("mana");
-
-                                if (Mana.spend(player_server, mana) == true) {
-
-                                    NBTManager.Mob.addNumber(player_server, "spell_b3", "capacitor_max", mana * 60, true);
-
-                                }
-
-                            }
-
-                        }
-
-                    }
-
-                } else if (name.startsWith("spell_a1_") == true) {
-
-                    {
-
-                        if (name.startsWith("spell_a1_activate_") == true) {
-
-                            {
-
-                                String type = name.substring("spell_a1_activate_".length());
-
-                                if (type.equals("cards") == true) {
-
-                                    type = "";
-
-                                } else {
-
-                                    type = "_effect";
-
-                                }
-
-                                for (int number = 1; number <= 13; number++) {
-
-                                    NBTManager.Mob.setLogic(player_server, "spell_a1", "is_card_activate" + type + number, true, true);
-
-                                }
-
-                                if (type.isEmpty() == true) {
-
-                                    SpellA1.Card.refresh(player_server);
-
-                                }
-
-                            }
-
-                        } else if (name.startsWith("spell_a1_deactivate_") == true) {
-
-                            {
-
-                                String type = name.substring("spell_a1_deactivate_".length());
-
-                                if (type.equals("cards") == true) {
-
-                                    type = "";
-
-                                } else {
-
-                                    type = "_effect";
-
-                                }
-
-                                for (int number = 1; number <= 13; number++) {
-
-                                    NBTManager.Mob.setLogic(player_server, "spell_a1", "is_card_activate" + type + number, false, true);
-
-                                }
-
-                            }
-
-                        } else if (name.equals("spell_a1_buy") == true) {
-
-                            {
-
-                                int number = extra.getInt("number");
-                                String positive_negative = extra.getString("positive_negative");
-                                int capacitor_per_mana = extra.getInt("capacitor_per_mana");
-                                int mana = extra.getInt("mana");
-
-                                if (Mana.spend(player_server, mana) == true) {
-
-                                    NBTManager.Mob.addNumber(player_server, "spell_a1", "capacitor_max_" + positive_negative + number, capacitor_per_mana * mana, true);
-
-                                }
-
-                            }
-
-                        }
-
-                    }
-
-                }
-
-            }
+            }));
 
         }
+
+        // Basic Spells
+        {
+
+            list.add(new NetworkManager.Storage.Network("gui", "spell_b_restart", () -> {
+
+                SpellB.cancel((ServerPlayer) NetworkManager.Storage.player_server);
+
+            }));
+
+            list.add(new NetworkManager.Storage.Network("key", "spell_b3", () -> {
+
+                SpellB3SeekingChain.key((ServerPlayer) NetworkManager.Storage.player_server);
+
+            }));
+
+            list.add(new NetworkManager.Storage.Network("key", "spell_b4_mode", () -> {
+
+                SpellB4TerraFlattening.keyMode((ServerPlayer) NetworkManager.Storage.player_server);
+
+            }));
+
+            list.add(new NetworkManager.Storage.Network("key", "spell_b4_set", () -> {
+
+                SpellB4TerraFlattening.keySet((ServerPlayer) NetworkManager.Storage.player_server);
+
+            }));
+
+        }
+        
+        // Advanced Spells
+        {
+
+            list.add(new NetworkManager.Storage.Network("key", "spell_a1_activate", () -> {
+
+                SpellA1FalseDivination.keyActivate((ServerPlayer) NetworkManager.Storage.player_server);
+
+            }));
+
+            list.add(new NetworkManager.Storage.Network("key", "spell_a1_pause", () -> {
+
+                SpellA1FalseDivination.keyPause((ServerPlayer) NetworkManager.Storage.player_server);
+
+            }));
+
+            list.add(new NetworkManager.Storage.Network("key", "spell_a1_radius", () -> {
+
+                String type = NetworkManager.Storage.extra_server.getString("type");
+                SpellA1FalseDivination.keyRadius((ServerPlayer) NetworkManager.Storage.player_server, type);
+
+            }));
+
+            list.add(new NetworkManager.Storage.Network("gui", "spell_a1_activate_cards", () -> {
+
+                boolean is_activate = NetworkManager.Storage.extra_server.getBoolean("is_activate");
+
+                for (int number = 1; number <= 13; number++) {
+
+                    NBTManager.Mob.setLogic(NetworkManager.Storage.player_server, "spell_a1", "is_card_activate" + number, is_activate, true);
+
+                }
+
+                SpellA1FalseDivination.Card.refresh((ServerPlayer) NetworkManager.Storage.player_server);
+
+            }));
+
+            list.add(new NetworkManager.Storage.Network("gui", "spell_a1_activate_effects", () -> {
+
+                boolean is_activate = NetworkManager.Storage.extra_server.getBoolean("is_activate");
+
+                for (int number = 1; number <= 13; number++) {
+
+                    NBTManager.Mob.setLogic(NetworkManager.Storage.player_server, "spell_a1", "is_card_activate_effect" + number, is_activate, true);
+
+                }
+
+            }));
+
+        }
+        
+        return list;
 
     }
 

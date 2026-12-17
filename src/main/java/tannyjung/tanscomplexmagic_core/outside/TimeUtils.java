@@ -160,7 +160,7 @@ public class TimeUtils {
 
         reset_timestamps = true;
 
-        Core.DelayedWork.createBasic(20, () -> {
+        Core.DelayWork.createBasicServerPre(20, () -> {
 
             reset_timestamps = false;
 

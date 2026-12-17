@@ -235,7 +235,7 @@ public class TXTFunction {
 
                                                                 pos_convert = pos.offset(offset_posX, offset_posY, offset_posZ);
 
-                                                                if (GameUtils.Environment.test(GameUtils.Environment.getAt(level_server, pos_convert), variable_text) == true) {
+                                                                if (GameUtils.Space.testBiome(GameUtils.Space.getBiomeAt(level_server, pos_convert), variable_text) == true) {
 
                                                                     continue;
 
@@ -377,7 +377,7 @@ public class TXTFunction {
                                                                 if (random.nextDouble() < chance) {
 
                                                                     pos_convert = pos.offset(offset_posX, offset_posY, offset_posZ);
-                                                                    GameUtils.Space.placeFeature(level_server, pos_convert, variable_text);
+                                                                    GameUtils.placeFeature(level_server, pos_convert, variable_text);
 
                                                                 }
 
@@ -480,7 +480,13 @@ public class TXTFunction {
 
         if (commands.isEmpty() == false) {
 
-            EntityManager.summonWorldGenSystem(level_server, pos.getCenter(), "minecraft:marker", "Delayed Command", new String[]{Core.mod_id_big + "-delayed_command"}, "", entity -> {
+            EntityManager.summonMarkerWorldGen(level_server, pos.getCenter(), "minecraft:marker", "Delayed Command", new String[]{Core.mod_id_big + "-delayed_command"}, "", entity -> {
+
+                if (entity == null) {
+
+                    return;
+
+                }
 
                 for (String command : commands) {
 

@@ -9,62 +9,41 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.phys.Vec3;
+import tannyjung.tanscomplexmagic_core.Core;
 import tannyjung.tanscomplexmagic_core.game.*;
 import tannyjung.tanscomplexmagic_core.outside.TimeUtils;
 
 import java.util.*;
 
-public class SpellA1 {
+public class SpellA1FalseDivination {
 
-    private static final int MAX_RADIUS = 100;
-
-    public static void activate (ServerPlayer player_server) {
-
-        BlockPos pos = null;
-
-        if (Utils.isMainKeyActive(player_server) == true) {
-
-            Entity entity_book = Book.Fly.get(player_server);
-
-            if (entity_book != null) {
-
-                pos = entity_book.blockPosition().below();
-
-            }
-
-        }
-
-        if (pos == null) {
-
-            pos = BlockPos.containing(EntityManager.DirectionalPos.getRayForward(player_server, 200, true).vec3());
-
-            if (BlockManager.isPassable(player_server.serverLevel(), pos) == false || BlockManager.isPassable(player_server.serverLevel(), pos.below()) == true) {
-
-                pos = player_server.blockPosition();
-
-            }
-
-        }
-
-        GameUtils.spawnParticle(player_server.serverLevel(), pos.getCenter().add(0, -0.5, 0), 0, 0, 0, 1, 10, "minecraft:instant_effect");
-
-        Entity entity_center = EntityManager.summonSystem(player_server.serverLevel(), pos.getCenter().add(0, -0.5, 0), false, "minecraft:marker", "Zodiac Center", Utils.Tag.convertSystemUser(player_server, new String[]{"spell_a1", "spell_a1_center"}), "");
-
-        if (entity_center == null) {
-
-            return;
-
-        }
-
-        Card.summonAll(player_server, entity_center);
-
-    }
-
-    public static void deactivate (ServerPlayer player_server) {
-
-        Card.removeAll(player_server);
-
-    }
+    public static final int CAPACITY_PER_MANA_1_POSITIVE = 60 * 3;
+    public static final int CAPACITY_PER_MANA_1_NEGATIVE = 60 * 5;
+    public static final int CAPACITY_PER_MANA_2_POSITIVE = 60 * 1;
+    public static final int CAPACITY_PER_MANA_2_NEGATIVE = 60 * 5;
+    public static final int CAPACITY_PER_MANA_3_POSITIVE = 60 * 2;
+    public static final int CAPACITY_PER_MANA_3_NEGATIVE = 60 * 5;
+    public static final int CAPACITY_PER_MANA_4_POSITIVE = 60 * 3;
+    public static final int CAPACITY_PER_MANA_4_NEGATIVE = 60 * 3;
+    public static final int CAPACITY_PER_MANA_5_POSITIVE = 60 * 1;
+    public static final int CAPACITY_PER_MANA_5_NEGATIVE = 60 * 4;
+    public static final int CAPACITY_PER_MANA_6_POSITIVE = 60 * 1;
+    public static final int CAPACITY_PER_MANA_6_NEGATIVE = 60 * 2;
+    public static final int CAPACITY_PER_MANA_7_POSITIVE = 60 * 1;
+    public static final int CAPACITY_PER_MANA_7_NEGATIVE = 60 * 1;
+    public static final int CAPACITY_PER_MANA_8_POSITIVE = 60 * 3;
+    public static final int CAPACITY_PER_MANA_8_NEGATIVE = 60 * 2;
+    public static final int CAPACITY_PER_MANA_9_POSITIVE = 60 * 2;
+    public static final int CAPACITY_PER_MANA_9_NEGATIVE = 60 * 4;
+    public static final int CAPACITY_PER_MANA_10_POSITIVE = 60 * 1;
+    public static final int CAPACITY_PER_MANA_10_NEGATIVE = 60 * 3;
+    public static final int CAPACITY_PER_MANA_11_POSITIVE = 60 * 2;
+    public static final int CAPACITY_PER_MANA_11_NEGATIVE = 60 * 3;
+    public static final int CAPACITY_PER_MANA_12_POSITIVE = 60 * 2;
+    public static final int CAPACITY_PER_MANA_12_NEGATIVE = 60 * 3;
+    public static final int CAPACITY_PER_MANA_13_POSITIVE = 60 * 1;
+    public static final int CAPACITY_PER_MANA_13_NEGATIVE = 60 * 1;
+    public static final int MAX_RADIUS = 100;
 
     public static void loopTick (ServerPlayer player_server) {
 
@@ -171,6 +150,113 @@ public class SpellA1 {
 
     }
 
+    public static void start (ServerPlayer player_server) {
+
+        NBTManager.Mob.setLogic(player_server, "spell_a1", "is_active", true, true);
+        BlockPos pos = BlockPos.containing(EntityManager.DirectionalPos.getRayForward(player_server, 200, true).vec3());
+
+        if (BlockManager.isPassable(player_server.serverLevel(), pos) == false || BlockManager.isPassable(player_server.serverLevel(), pos.below()) == true) {
+
+            pos = player_server.blockPosition();
+
+        }
+
+        Vec3 vec3 = pos.getCenter().add(0, -0.5, 0);
+        Entity entity_center = EntityManager.summonMarker(player_server.serverLevel(), vec3, "Zodiac Center", Utils.Tag.convertSystemUser(player_server, new String[]{"spell_a1", "spell_a1_center"}), "");
+
+        if (entity_center == null) {
+
+            return;
+
+        }
+
+        Card.summonAll(player_server, entity_center);
+        ParticleSpawner.createSingleBlock(player_server.serverLevel(), vec3, 0, 0, 0, 1, 10, "minecraft:instant_effect");
+
+    }
+
+    public static void cancel (ServerPlayer player_server) {
+
+        NBTManager.Mob.setLogic(player_server, "spell_a1", "is_active", false, true);
+        Card.removeAll(player_server);
+
+        for (Entity scan : EntityManager.Population.getEverywhereStatic(player_server.serverLevel(), "", "", Utils.Tag.convertSystemUser(player_server, new String[]{"spell_a1"}))) {
+
+            scan.discard();
+
+        }
+
+    }
+
+    public static void keyActivate (ServerPlayer player_server) {
+
+        if (NBTManager.Mob.getLogic(player_server, "spell_a1", "is_active") == false) {
+
+            GameUtils.playSound(player_server.serverLevel(), player_server.position(), 1.5, 20, "minecraft:block.note_block.chime");
+
+            Core.DelayWork.createBasicServerPre(3, () -> {
+
+                GameUtils.playSound(player_server.serverLevel(), player_server.position(), 2, 20, "minecraft:block.note_block.chime");
+
+            });
+
+            SpellA1FalseDivination.start(player_server);
+
+        } else {
+
+            GameUtils.playSound(player_server.serverLevel(), player_server.position(), 1, 20, "minecraft:block.note_block.chime");
+
+            Core.DelayWork.createBasicServerPre(3, () -> {
+
+                GameUtils.playSound(player_server.serverLevel(), player_server.position(), 0.5, 20, "minecraft:block.note_block.chime");
+
+            });
+
+            SpellA1FalseDivination.cancel(player_server);
+
+        }
+
+    }
+
+    public static void keyPause (ServerPlayer player_server) {
+
+        boolean value = NBTManager.Mob.getLogic(player_server, "spell_a1", "is_pause") == false;
+        NBTManager.Mob.setLogic(player_server, "spell_a1", "is_pause", value, true);
+        double pitch = 0;
+
+        if (value == true) {
+
+            pitch = 1.75;
+
+        } else {
+
+            pitch = 1.25;
+
+        }
+
+        GameUtils.playSound(player_server.serverLevel(), player_server.position(), pitch, 20, "minecraft:block.note_block.bell");
+
+    }
+
+    public static void keyRadius (ServerPlayer player_server, String type) {
+
+        if (type.equals("stop") == true) {
+
+            NBTManager.Mob.setNumber(player_server, "spell_a1", "radius_key_control", 0, false);
+            NBTManager.Mob.setNumber(player_server, "spell_a1", "radius_key_control_tick", 0, false);
+
+        } else if (type.equals("increase") == true) {
+
+            NBTManager.Mob.setNumber(player_server, "spell_a1", "radius_key_control", 2, false);
+
+        } else if (type.equals("decrease") == true) {
+
+            NBTManager.Mob.setNumber(player_server, "spell_a1", "radius_key_control", 1, false);
+
+        }
+
+    }
+
     private static void updateCenter (ServerPlayer player_server, Entity entity_center) {
 
         double rotation = entity_center.getYRot();
@@ -202,7 +288,7 @@ public class SpellA1 {
 
     }
 
-    public static String getNameFromNumber (int number) {
+    public static String getZodiacNameFromNumber (int number) {
 
         if (number == 1) return "Aries";
         else if (number == 2)
@@ -235,120 +321,6 @@ public class SpellA1 {
     }
 
     public static class Card {
-
-        public static void refresh (ServerPlayer player_server) {
-
-            removeAll(player_server);
-
-            Entity entity_center = EntityManager.Population.getEverywhereOneStatic(player_server.serverLevel(), "", "", Utils.Tag.convertSystemUser(player_server, new String[]{"spell_a1", "spell_a1_center"}));
-
-            if (entity_center == null) {
-
-                return;
-
-            }
-
-            summonAll(player_server, entity_center);
-
-        }
-
-        private static void summonAll (ServerPlayer player_server, Entity entity_center) {
-
-            entity_center.setYRot((float) (Math.random() * 360));
-            List<Integer> list = new ArrayList<>();
-
-            for (int number = 1; number <= 13; number++) {
-
-                if (NBTManager.Mob.getLogic(player_server, "spell_a1", "is_card_activate" + number) == true) {
-
-                    list.add(number);
-
-                }
-
-            }
-
-            int[] numbers = new int[list.size()];
-
-            for (int loop = 0; loop < list.size(); loop++) {
-
-                numbers[loop] = list.get(loop);
-
-            }
-
-            summonSpecific(player_server, entity_center, numbers);
-
-        }
-
-        private static void summonSpecific (ServerPlayer player_server, Entity entity_center, int[] numbers) {
-
-            double radius = NBTManager.Mob.getNumber(player_server, "spell_a1", "radius");
-            double height = 0;
-
-            if (radius <= NBTManager.Mob.getNumber(player_server, "spell_a1", "radius_touch_ground")) {
-
-                height = 0.075;
-
-            } else {
-
-                height = radius;
-
-            }
-
-            Vec3 vec3 = entity_center.position().add(0, height, 0);
-
-            for (int number : numbers) {
-
-                entity_center.setYRot((float) (entity_center.getYRot() + (360.0 / numbers.length)));
-                DisplayManager.summonItem(player_server.serverLevel(), vec3, (int) (entity_center.getYRot() + 180), 90, 0, true, "Zodiac Card " + number, Utils.Tag.convertSystemUser(player_server, new String[]{"spell_a1", "spell_a1_card", "spell_a1_card" + number}), "tanscomplexmagic:spell_a_1_card_" + number);
-
-                if (entity_center.getYRot() >= 360) {
-
-                    entity_center.setYRot(entity_center.getYRot() - 360);
-
-                }
-
-            }
-
-            GameUtils.spawnParticle(player_server.serverLevel(), vec3, 0, 0, 0, 0, 1, "minecraft:flash");
-            GameUtils.playSound(player_server.serverLevel(), vec3, 0, radius * 5, "minecraft:entity.evoker.prepare_summon");
-            GameUtils.playSound(player_server.serverLevel(), vec3, 0, radius * 20, "minecraft:block.enchantment_table.use");
-
-        }
-
-        private static void removeAll (ServerPlayer player_server) {
-
-            double radius = NBTManager.Mob.getNumber(player_server, "spell_a1", "radius");
-
-            Map<Integer, Entity> cards = getActive(player_server);
-            Entity entity_card = null;
-
-            for (int number = 1; number <= 13; number++) {
-
-                entity_card = cards.get(number);
-
-                if (entity_card == null) {
-
-                    continue;
-
-                }
-
-                removeSpecific(player_server, entity_card, number, radius);
-
-            }
-
-        }
-
-        private static void removeSpecific (ServerPlayer player_server, Entity entity_card, int card_number, double radius) {
-
-            NBTManager.Mob.setText(player_server, "spell_a1", "card_status" + card_number, "", true);
-            NBTManager.Mob.setNumber(player_server, "spell_a1", "number_of_target_detected" + card_number, 0, true);
-            NBTManager.Mob.setNumber(player_server, "spell_a1", "remaining_duration" + card_number, 0, true);
-
-            GameUtils.spawnParticle(player_server.serverLevel(), entity_card.position(), 0, 0, 0, 0, 1, "minecraft:flash");
-            GameUtils.playSound(player_server.serverLevel(), entity_card.position(), 0, radius * 4, "minecraft:entity.evoker.cast_spell");
-            entity_card.discard();
-
-        }
 
         private static void loopTick (ServerPlayer player_server, Entity entity_center, Map<Integer, Entity> cards) {
 
@@ -529,11 +501,11 @@ public class SpellA1 {
                         }
 
                         int capacitor = (int) NBTManager.Mob.getNumber(player_server, "spell_a1", "capacitor_" + positive_negative + number);
-                        int capacitor_max = (int) NBTManager.Mob.getNumber(player_server, "spell_a1", "capacitor_max_" + positive_negative + number);
+                        int capacitor_max = (int) NBTManager.Mob.getNumber(player_server, "spell_a1", "capacitor_" + positive_negative + number + "_max");
 
                         for (Entity entity : target_sort) {
 
-                            Effect.giveSort(player_server, number, entity, is_negative, is_high_power_mode);
+                            Effect.give(player_server, number, entity, is_negative, is_high_power_mode);
                             capacitor = capacitor - capacitor_spend_per_second;
                             capacitor_max = capacitor_max - capacitor_spend_per_second;
 
@@ -553,7 +525,7 @@ public class SpellA1 {
                         }
 
                         NBTManager.Mob.setNumber(player_server, "spell_a1", "capacitor_" + positive_negative + number, capacitor, true);
-                        NBTManager.Mob.setNumber(player_server, "spell_a1", "capacitor_max_" + positive_negative + number, capacitor_max, true);
+                        NBTManager.Mob.setNumber(player_server, "spell_a1", "capacitor_" + positive_negative + number + "_max", capacitor_max, true);
 
                     }
 
@@ -583,6 +555,120 @@ public class SpellA1 {
                 NBTManager.Mob.setNumber(player_server, "spell_a1", "remaining_duration" + number, remaining_duration, true);
 
             }
+
+        }
+
+        public static void refresh (ServerPlayer player_server) {
+
+            removeAll(player_server);
+
+            Entity entity_center = EntityManager.Population.getEverywhereOneStatic(player_server.serverLevel(), "", "", Utils.Tag.convertSystemUser(player_server, new String[]{"spell_a1", "spell_a1_center"}));
+
+            if (entity_center == null) {
+
+                return;
+
+            }
+
+            summonAll(player_server, entity_center);
+
+        }
+
+        private static void summonAll (ServerPlayer player_server, Entity entity_center) {
+
+            entity_center.setYRot((float) (Math.random() * 360));
+            List<Integer> list = new ArrayList<>();
+
+            for (int number = 1; number <= 13; number++) {
+
+                if (NBTManager.Mob.getLogic(player_server, "spell_a1", "is_card_activate" + number) == true) {
+
+                    list.add(number);
+
+                }
+
+            }
+
+            int[] numbers = new int[list.size()];
+
+            for (int loop = 0; loop < list.size(); loop++) {
+
+                numbers[loop] = list.get(loop);
+
+            }
+
+            summonSpecific(player_server, entity_center, numbers);
+
+        }
+
+        private static void summonSpecific (ServerPlayer player_server, Entity entity_center, int[] numbers) {
+
+            double radius = NBTManager.Mob.getNumber(player_server, "spell_a1", "radius");
+            double height = 0;
+
+            if (radius <= NBTManager.Mob.getNumber(player_server, "spell_a1", "radius_touch_ground")) {
+
+                height = 0.075;
+
+            } else {
+
+                height = radius;
+
+            }
+
+            Vec3 vec3 = entity_center.position().add(0, height, 0);
+
+            for (int number : numbers) {
+
+                entity_center.setYRot((float) (entity_center.getYRot() + (360.0 / numbers.length)));
+                DisplayManager.summonItem(player_server.serverLevel(), vec3, (int) (entity_center.getYRot() + 180), 90, 0, 5, true, "Zodiac Card " + number, Utils.Tag.convertSystemUser(player_server, new String[]{"spell_a1", "spell_a1_card", "spell_a1_card" + number}), "tanscomplexmagic:spell_a_1_card_" + number);
+
+                if (entity_center.getYRot() >= 360) {
+
+                    entity_center.setYRot(entity_center.getYRot() - 360);
+
+                }
+
+            }
+
+            ParticleSpawner.createSingleBlock(player_server.serverLevel(), vec3, 0, 0, 0, 0, 1, "minecraft:flash");
+            GameUtils.playSound(player_server.serverLevel(), vec3, 0, radius * 5, "minecraft:entity.evoker.prepare_summon");
+            GameUtils.playSound(player_server.serverLevel(), vec3, 0, radius * 20, "minecraft:block.enchantment_table.use");
+
+        }
+
+        private static void removeAll (ServerPlayer player_server) {
+
+            double radius = NBTManager.Mob.getNumber(player_server, "spell_a1", "radius");
+
+            Map<Integer, Entity> cards = getActive(player_server);
+            Entity entity_card = null;
+
+            for (int number = 1; number <= 13; number++) {
+
+                entity_card = cards.get(number);
+
+                if (entity_card == null) {
+
+                    continue;
+
+                }
+
+                removeSpecific(player_server, entity_card, number, radius);
+
+            }
+
+        }
+
+        private static void removeSpecific (ServerPlayer player_server, Entity entity_card, int card_number, double radius) {
+
+            NBTManager.Mob.setText(player_server, "spell_a1", "card_status" + card_number, "", true);
+            NBTManager.Mob.setNumber(player_server, "spell_a1", "number_of_target_detected" + card_number, 0, true);
+            NBTManager.Mob.setNumber(player_server, "spell_a1", "remaining_duration" + card_number, 0, true);
+
+            ParticleSpawner.createSingleEntity(player_server.serverLevel(), entity_card, 0, 0, 0, 0, 0, 0, 0, 1, "minecraft:flash");
+            GameUtils.playSound(player_server.serverLevel(), entity_card.position(), 0, radius * 4, "minecraft:entity.evoker.cast_spell");
+            entity_card.discard();
 
         }
 
@@ -652,13 +738,7 @@ public class SpellA1 {
 
                     if (NBTManager.Mob.getText(player_server, "spell_a1", "card_status" + card_number).equals("Flipping") == false) {
 
-                        // At Start of Flipping
-                        {
-
-                            NBTManager.Mob.setText(player_server, "spell_a1", "card_status" + card_number, "Flipping", true);
-                            GameUtils.playSound(player_server.serverLevel(), entity_card.position(), (Math.random() * 0.5) + 0.5, radius * 4.0, "minecraft:block.ender_chest.open");
-
-                        }
+                        whenStartFlip(player_server, entity_card, card_number, radius, degree_set == 90);
 
                     }
 
@@ -718,22 +798,7 @@ public class SpellA1 {
 
                     if (entity_card.getXRot() == degree_set || entity_card.getXRot() == -180) {
 
-                        // Finish Flipping
-                        {
-
-                            GameUtils.playSound(player_server.serverLevel(), entity_card.position(), 0, radius * 4.0, "minecraft:block.iron_door.open");
-
-                            if (degree_set == 90) {
-
-                                NBTManager.Mob.setText(player_server, "spell_a1", "card_status" + card_number, "", true);
-
-                            } else {
-
-                                NBTManager.Mob.setText(player_server, "spell_a1", "card_status" + card_number, "Distributing", true);
-
-                            }
-
-                        }
+                        whenFinishFlip(player_server, entity_card, card_number, radius, degree_set == 90);
 
                     }
 
@@ -765,7 +830,7 @@ public class SpellA1 {
 
         private static int getPoseDegree (ServerPlayer player_server, int card_number) {
 
-            if (NBTManager.Mob.getLogic(player_server, "spell_a1", "is_pause_all") == true) {
+            if (NBTManager.Mob.getLogic(player_server, "spell_a1", "is_pause") == true) {
 
                 return 90;
 
@@ -838,29 +903,58 @@ public class SpellA1 {
 
         }
 
+        private static void whenStartFlip (ServerPlayer player_server, Entity entity_card, int card_number, double radius, boolean is_rest) {
+
+            NBTManager.Mob.setText(player_server, "spell_a1", "card_status" + card_number, "Flipping", true);
+            GameUtils.playSound(player_server.serverLevel(), entity_card.position(), (Math.random() * 0.5) + 0.5, radius * 4.0, "minecraft:block.ender_chest.open");
+
+            if (is_rest == true) {
+
+                return;
+
+            }
+
+        }
+
+        private static void whenFinishFlip (ServerPlayer player_server, Entity entity_card, int card_number, double radius, boolean is_rest) {
+
+            GameUtils.playSound(player_server.serverLevel(), entity_card.position(), 0, radius * 4.0, "minecraft:block.iron_door.open");
+
+            if (is_rest == true) {
+
+                NBTManager.Mob.setText(player_server, "spell_a1", "card_status" + card_number, "", true);
+
+            } else {
+
+                NBTManager.Mob.setText(player_server, "spell_a1", "card_status" + card_number, "Distributing", true);
+
+            }
+
+        }
+
     }
 
     private static class Effect {
 
-        private static void giveSort (ServerPlayer player_server, int card_number, Entity entity, boolean is_negative, boolean is_high_power_mod) {
+        private static void give (ServerPlayer player_server, int card_number, Entity entity, boolean is_negative, boolean is_high_power_mod) {
 
-            if (card_number == 1) give1(entity, is_negative, is_high_power_mod);
-            if (card_number == 2) give2(entity, is_negative, is_high_power_mod);
-            if (card_number == 3) give3(entity, is_negative, is_high_power_mod);
-            if (card_number == 4) give4(entity, is_negative, is_high_power_mod);
-            if (card_number == 5) give5(entity, is_negative, is_high_power_mod);
-            if (card_number == 6) give6(entity, is_negative, is_high_power_mod);
+            if (card_number == 1) give1(player_server, entity, is_negative, is_high_power_mod);
+            if (card_number == 2) give2(player_server, entity, is_negative, is_high_power_mod);
+            if (card_number == 3) give3(player_server, entity, is_negative, is_high_power_mod);
+            if (card_number == 4) give4(player_server, entity, is_negative, is_high_power_mod);
+            if (card_number == 5) give5(player_server, entity, is_negative, is_high_power_mod);
+            if (card_number == 6) give6(player_server, entity, is_negative, is_high_power_mod);
             if (card_number == 7) give7(player_server, entity, is_negative, is_high_power_mod);
             if (card_number == 8) give8(player_server, entity, is_negative, is_high_power_mod);
-            if (card_number == 9) give9(entity, is_negative, is_high_power_mod);
-            if (card_number == 10) give10(entity, is_negative, is_high_power_mod);
-            if (card_number == 11) give11(entity, is_negative, is_high_power_mod);
+            if (card_number == 9) give9(player_server, entity, is_negative, is_high_power_mod);
+            if (card_number == 10) give10(player_server, entity, is_negative, is_high_power_mod);
+            if (card_number == 11) give11(player_server, entity, is_negative, is_high_power_mod);
             if (card_number == 12) give12(player_server, entity, is_negative, is_high_power_mod);
-            if (card_number == 13) give13(entity, is_negative, is_high_power_mod);
+            if (card_number == 13) give13(player_server, entity, is_negative, is_high_power_mod);
 
         }
 
-        private static void give1 (Entity entity, boolean is_negative, boolean is_high_power_mode) {
+        private static void give1 (ServerPlayer player_server, Entity entity, boolean is_negative, boolean is_high_power_mode) {
 
             if (is_negative == false) {
 
@@ -871,7 +965,7 @@ public class SpellA1 {
                         EffectManager.giveBasic(entity, "minecraft:blindness", 0, 20);
                         GameUtils.playSound((ServerLevel) entity.level(), entity.position(), 0.75, 20, "minecraft:entity.goat.ambient");
                         GameUtils.playSound((ServerLevel) entity.level(), entity.position(), 0.75, 20, "minecraft:block.beacon.power_select");
-                        GameUtils.spawnParticle((ServerLevel) entity.level(), entity.getEyePosition(), 1, 1, 1, 0, 5, "minecraft:end_rod");
+                        ParticleSpawner.createSingleBlock((ServerLevel) entity.level(), entity.getEyePosition(), 1, 1, 1, 0, 10, "minecraft:end_rod");
 
                     }
 
@@ -899,7 +993,7 @@ public class SpellA1 {
                     if (Math.random() < 0.25) GameUtils.playSound((ServerLevel) entity.level(), entity.position(), 0, 20, "minecraft:entity.goat.ambient");
                     if (Math.random() < 0.1) GameUtils.playSound((ServerLevel) entity.level(), entity.position(), 0, 20, "minecraft:ambient.cave");
 
-                    GameUtils.spawnParticle((ServerLevel) entity.level(), entity.getEyePosition(), 1, 1, 1, 0, 5, "minecraft:campfire_cosy_smoke");
+                    ParticleSpawner.createContinuousEntityBasic(20, 1.0, (ServerLevel) entity.level(), entity, 0, 0, 0, 1, 1, 1, 0, 5, "minecraft:campfire_cosy_smoke");
                     EffectManager.giveBasic(entity, "minecraft:darkness", 1, 60);
 
                     double chance = 0;
@@ -927,7 +1021,7 @@ public class SpellA1 {
 
         }
 
-        private static void give2 (Entity entity, boolean is_negative, boolean is_high_power_mode) {
+        private static void give2 (ServerPlayer player_server, Entity entity, boolean is_negative, boolean is_high_power_mode) {
 
             if (is_negative == false) {
 
@@ -937,7 +1031,7 @@ public class SpellA1 {
 
                         GameUtils.playSound((ServerLevel) entity.level(), entity.position(), 0, 20, "minecraft:entity.zombie_horse.ambient");
                         GameUtils.playSound((ServerLevel) entity.level(), entity.position(), 0, 20, "minecraft:block.amethyst_block.resonate");
-                        GameUtils.spawnParticle((ServerLevel) entity.level(), entity.getEyePosition(), 1, 1, 1, 0, 3, "minecraft:heart");
+                        ParticleSpawner.createSingleBlock((ServerLevel) entity.level(), entity.getEyePosition(), 1, 1, 1, 0, 3, "minecraft:heart");
 
                     }
 
@@ -968,7 +1062,7 @@ public class SpellA1 {
                     }
 
                     EffectManager.giveBasic(entity, "minecraft:nausea", 1, 100);
-                    GameUtils.spawnParticle((ServerLevel) entity.level(), entity.getEyePosition(), 1, 1, 1, 0, 3, "minecraft:falling_water");
+                    GameUtils.spawnParticleBasic((ServerLevel) entity.level(), entity.getEyePosition(), 1, 1, 1, 0, 3, "minecraft:falling_water");
 
                     if (Math.random() < 0.5) {
 
@@ -994,7 +1088,7 @@ public class SpellA1 {
 
         }
 
-        private static void give3 (Entity entity, boolean is_negative, boolean is_high_power_mode) {
+        private static void give3 (ServerPlayer player_server, Entity entity, boolean is_negative, boolean is_high_power_mode) {
 
             if (is_negative == false) {
 
@@ -1003,8 +1097,8 @@ public class SpellA1 {
                     if (EffectManager.has(entity, "minecraft:haste") == false) {
 
                         GameUtils.playSound((ServerLevel) entity.level(), entity.position(), 0, 20, "minecraft:entity.allay.ambient_with_item");
-                        GameUtils.spawnParticle((ServerLevel) entity.level(), entity.getEyePosition(), 1, 1, 1, 0, 5, "minecraft:glow");
-                        GameUtils.spawnParticle((ServerLevel) entity.level(), entity.getEyePosition(), 0, 0, 0, 2, 5, "minecraft:portal");
+                        ParticleSpawner.createSingleBlock((ServerLevel) entity.level(), entity.getEyePosition(), 1, 1, 1, 0, 5, "minecraft:glow");
+                        ParticleSpawner.createSingleBlock((ServerLevel) entity.level(), entity.getEyePosition(), 0, 0, 0, 2, 5, "minecraft:portal");
 
                     }
 
@@ -1031,8 +1125,8 @@ public class SpellA1 {
                     if (EffectManager.has(entity, "minecraft:mining_fatigue") == false) {
 
                         GameUtils.playSound((ServerLevel) entity.level(), entity.position(), 0, 20, "minecraft:entity.allay.ambient_without_item");
-                        GameUtils.spawnParticle((ServerLevel) entity.level(), entity.getEyePosition(), 1, 1, 1, 0, 5, "minecraft:glow");
-                        GameUtils.spawnParticle((ServerLevel) entity.level(), entity.getEyePosition(), 1, 1, 1, 0.1, 5, "minecraft:reverse_portal");
+                        ParticleSpawner.createSingleBlock((ServerLevel) entity.level(), entity.getEyePosition(), 1, 1, 1, 0, 5, "minecraft:glow");
+                        ParticleSpawner.createSingleBlock((ServerLevel) entity.level(), entity.getEyePosition(), 1, 1, 1, 0.1, 5, "minecraft:reverse_portal");
 
                     }
 
@@ -1056,7 +1150,7 @@ public class SpellA1 {
 
         }
 
-        private static void give4 (Entity entity, boolean is_negative, boolean is_high_power_mode) {
+        private static void give4 (ServerPlayer player_server, Entity entity, boolean is_negative, boolean is_high_power_mode) {
 
             if (is_negative == false) {
 
@@ -1067,7 +1161,7 @@ public class SpellA1 {
                         GameUtils.playSound((ServerLevel) entity.level(), entity.position(), 0, 20, "minecraft:entity.stray.step");
                         GameUtils.playSound((ServerLevel) entity.level(), entity.position(), 0, 20, "minecraft:block.beacon.power_select");
                         GameUtils.playSound((ServerLevel) entity.level(), entity.position(), 1, 20, "minecraft:block.beacon.power_select");
-                        GameUtils.spawnParticle((ServerLevel) entity.level(), entity.position().add(0, 1, 0), 1, 1, 1, 0, 20, "minecraft:happy_villager");
+                        ParticleSpawner.createSingleBlock((ServerLevel) entity.level(), entity.getEyePosition(), 1, 1, 1, 0, 20, "minecraft:happy_villager");
 
                     }
 
@@ -1169,7 +1263,7 @@ public class SpellA1 {
                         GameUtils.playSound((ServerLevel) entity.level(), entity.position(), 0, 20, "minecraft:entity.stray.hurt");
                         GameUtils.playSound((ServerLevel) entity.level(), entity.position(), 0, 20, "minecraft:block.beacon.power_select");
                         GameUtils.playSound((ServerLevel) entity.level(), entity.position(), 1, 20, "minecraft:block.beacon.power_select");
-                        GameUtils.spawnParticle((ServerLevel) entity.level(), entity.position().add(0, 1, 0), 1, 1, 1, 0, 20, "minecraft:happy_villager");
+                        ParticleSpawner.createSingleBlock((ServerLevel) entity.level(), entity.getEyePosition(), 1, 1, 1, 0, 20, "minecraft:happy_villager");
 
                     }
 
@@ -1267,7 +1361,7 @@ public class SpellA1 {
 
                             if (entity.level().isRainingAt(entity.blockPosition()) == true) {
 
-                                EntityManager.summonNonSystem((ServerLevel) entity.level(), entity.position(), false, "minecraft:lightning_bolt", "Lightning Bolt", new String[]{}, "");
+                                EntityManager.summonBasic((ServerLevel) entity.level(), entity.position(), "minecraft:lightning_bolt", "Lightning Bolt", new String[]{}, "");
 
                             }
 
@@ -1281,7 +1375,7 @@ public class SpellA1 {
 
         }
 
-        private static void give5 (Entity entity, boolean is_negative, boolean is_high_power_mode) {
+        private static void give5 (ServerPlayer player_server, Entity entity, boolean is_negative, boolean is_high_power_mode) {
 
             if (is_negative == false) {
 
@@ -1292,8 +1386,8 @@ public class SpellA1 {
                         GameUtils.playSound((ServerLevel) entity.level(), entity.position(), 0, 20, "minecraft:entity.warden.roar");
                         GameUtils.playSound((ServerLevel) entity.level(), entity.position(), 0, 20, "minecraft:block.beacon.power_select");
                         GameUtils.playSound((ServerLevel) entity.level(), entity.position(), 0, 20, "minecraft:entity.player.levelup");
-                        GameUtils.spawnParticle((ServerLevel) entity.level(), entity.position().add(0, 1, 0), 1, 1, 1, 0, 20, "minecraft:dripping_honey");
-                        GameUtils.spawnParticle((ServerLevel) entity.level(), entity.position().add(0, 1, 0), 1, 1, 1, 0, 20, "minecraft:happy_villager");
+                        ParticleSpawner.createSingleBlock((ServerLevel) entity.level(), entity.getEyePosition(), 1, 1, 1, 0, 20, "minecraft:dripping_honey");
+                        ParticleSpawner.createSingleBlock((ServerLevel) entity.level(), entity.getEyePosition(), 1, 1, 1, 0, 20, "minecraft:happy_villager");
 
                     }
 
@@ -1322,8 +1416,8 @@ public class SpellA1 {
                         GameUtils.playSound((ServerLevel) entity.level(), entity.position(), 0, 20, "minecraft:entity.warden.roar");
                         GameUtils.playSound((ServerLevel) entity.level(), entity.position(), 0, 20, "minecraft:block.beacon.power_select");
                         GameUtils.playSound((ServerLevel) entity.level(), entity.position(), 0.75, 20, "minecraft:entity.evoker.prepare_attack");
-                        GameUtils.spawnParticle((ServerLevel) entity.level(), entity.position().add(0, 1, 0), 1, 1, 1, 0, 20, "minecraft:dripping_honey");
-                        GameUtils.spawnParticle((ServerLevel) entity.level(), entity.position().add(0, 1, 0), 1, 1, 1, 0, 20, "minecraft:squid_ink");
+                        ParticleSpawner.createSingleBlock((ServerLevel) entity.level(), entity.getEyePosition(), 1, 1, 1, 0, 20, "minecraft:dripping_honey");
+                        ParticleSpawner.createSingleBlock((ServerLevel) entity.level(), entity.getEyePosition(), 1, 1, 1, 0, 20, "minecraft:squid_ink");
 
                     }
 
@@ -1370,7 +1464,7 @@ public class SpellA1 {
 
         }
 
-        private static void give6 (Entity entity, boolean is_negative, boolean is_high_power_mode) {
+        private static void give6 (ServerPlayer player_server, Entity entity, boolean is_negative, boolean is_high_power_mode) {
 
             if (is_negative == false) {
 
@@ -1380,7 +1474,7 @@ public class SpellA1 {
 
                         GameUtils.playSound((ServerLevel) entity.level(), entity.position(), 0.75, 20, "minecraft:entity.illusioner.mirror_move");
                         GameUtils.playSound((ServerLevel) entity.level(), entity.position(), 0.75, 20, "minecraft:block.enchantment_table.use");
-                        GameUtils.spawnParticle((ServerLevel) entity.level(), entity.position().add(0, 1, 0), 1, 1, 1, 0, 20, "minecraft:campfire_signal_smoke");
+                        ParticleSpawner.createSingleBlock((ServerLevel) entity.level(), entity.getEyePosition(), 1, 1, 1, 0, 20, "minecraft:campfire_signal_smoke");
 
                     }
 
@@ -1432,7 +1526,7 @@ public class SpellA1 {
                     if (Math.random() < chance) {
 
                         EffectManager.giveBasic(entity, "minecraft:glowing", 1, 40);
-                        GameUtils.spawnParticle((ServerLevel) entity.level(), entity.position().add(0, 1, 0), 1, 1, 1, 0, 1, "minecraft:firework");
+                        GameUtils.spawnParticleBasic((ServerLevel) entity.level(), entity.position().add(0, 1, 0), 1, 1, 1, 0, 1, "minecraft:firework");
 
                     }
 
@@ -1469,7 +1563,7 @@ public class SpellA1 {
 
                     GameUtils.playSound((ServerLevel) entity.level(), entity.position(), 0, 20, "minecraft:block.enchantment_table.use");
                     GameUtils.playSound((ServerLevel) entity.level(), entity.position(), 0.75, 20, "minecraft:block.beacon.power_select");
-                    GameUtils.spawnParticle((ServerLevel) entity.level(), entity.position().add(0, 1, 0), 1, 1, 1, 0.1, 20, "minecraft:end_rod");
+                    GameUtils.spawnParticleBasic((ServerLevel) entity.level(), entity.position().add(0, 1, 0), 1, 1, 1, 0.1, 20, "minecraft:end_rod");
 
                 }
 
@@ -1510,7 +1604,7 @@ public class SpellA1 {
 
                         GameUtils.playSound((ServerLevel) entity.level(), entity.position(), 0.75, 20, "minecraft:entity.silverfish.ambient");
                         GameUtils.playSound((ServerLevel) entity.level(), entity.position(), 0, 20, "minecraft:entity.illusioner.prepare_blindness");
-                        GameUtils.spawnParticle((ServerLevel) entity.level(), entity.position().add(0, 1, 0), 1, 1, 1, 0, 20, "minecraft:flame");
+                        ParticleSpawner.createSingleBlock((ServerLevel) entity.level(), entity.getEyePosition(), 1, 1, 1, 0, 20, "minecraft:flame");
 
                     }
 
@@ -1529,7 +1623,7 @@ public class SpellA1 {
                                     EntityManager.damage(scan, player_server, 0);
                                     GameUtils.playSound((ServerLevel) entity.level(), scan.position(), 0, 20, "minecraft:entity.skeleton_horse.ambient");
                                     GameUtils.playSound((ServerLevel) entity.level(), scan.position(), 1, 20, "minecraft:entity.blaze.burn");
-                                    GameUtils.spawnParticle((ServerLevel) entity.level(), scan.position().add(0, 1, 0), 1, 1, 1, 0, 20, "minecraft:large_smoke");
+                                    GameUtils.spawnParticleBasic((ServerLevel) entity.level(), scan.position().add(0, 1, 0), 1, 1, 1, 0, 20, "minecraft:large_smoke");
 
                                 }
 
@@ -1545,7 +1639,7 @@ public class SpellA1 {
 
                 GameUtils.playSound((ServerLevel) entity.level(), entity.position(), 0, 20, "minecraft:entity.skeleton_horse.ambient");
                 GameUtils.playSound((ServerLevel) entity.level(), entity.position(), 1, 20, "minecraft:entity.blaze.burn");
-                GameUtils.spawnParticle((ServerLevel) entity.level(), entity.position().add(0, 1, 0), 1, 1, 1, 0, 20, "minecraft:large_smoke");
+                GameUtils.spawnParticleBasic((ServerLevel) entity.level(), entity.position().add(0, 1, 0), 1, 1, 1, 0, 20, "minecraft:large_smoke");
 
                 double chance = 0;
 
@@ -1570,7 +1664,7 @@ public class SpellA1 {
 
         }
 
-        private static void give9 (Entity entity, boolean is_negative, boolean is_high_power_mode) {
+        private static void give9 (ServerPlayer player_server, Entity entity, boolean is_negative, boolean is_high_power_mode) {
 
             if (is_negative == false) {
 
@@ -1586,7 +1680,7 @@ public class SpellA1 {
 
                         GameUtils.playSound((ServerLevel) entity.level(), entity.position(), 1.5, 20, "minecraft:item.trident.thunder");
                         GameUtils.playSound((ServerLevel) entity.level(), entity.position(), 2, 20, "minecraft:item.trident.thunder");
-                        GameUtils.spawnParticle((ServerLevel) entity.level(), entity.position().add(0, 1, 0), 1, 1, 1, 0.1, 20, "minecraft:reverse_portal");
+                        ParticleSpawner.createSingleBlock((ServerLevel) entity.level(), entity.getEyePosition(), 1, 1, 1, 0.1, 20, "minecraft:reverse_portal");
 
                     }
 
@@ -1627,7 +1721,7 @@ public class SpellA1 {
                     }
 
                     EffectManager.giveBasic(entity, "minecraft:slowness", level, 40);
-                    GameUtils.spawnParticle((ServerLevel) entity.level(), entity.position().add(0, 1, 0), 1, 1, 1, 0.1, 1, "minecraft:reverse_portal");
+                    GameUtils.spawnParticleBasic((ServerLevel) entity.level(), entity.position().add(0, 1, 0), 1, 1, 1, 0.1, 1, "minecraft:reverse_portal");
 
                     if (Math.random() < 0.25) {
 
@@ -1641,7 +1735,7 @@ public class SpellA1 {
 
         }
 
-        private static void give10 (Entity entity, boolean is_negative, boolean is_high_power_mode) {
+        private static void give10 (ServerPlayer player_server, Entity entity, boolean is_negative, boolean is_high_power_mode) {
 
             if (is_negative == false) {
 
@@ -1651,7 +1745,7 @@ public class SpellA1 {
 
                         GameUtils.playSound((ServerLevel) entity.level(), entity.position(), 0, 20, "minecraft:entity.player.breath");
                         GameUtils.playSound((ServerLevel) entity.level(), entity.position(), 0, 20, "minecraft:block.enchantment_table.use");
-                        GameUtils.spawnParticle((ServerLevel) entity.level(), entity.position().add(0, 1, 0), 1, 1, 1, 1, 20, "minecraft:enchant");
+                        ParticleSpawner.createSingleBlock((ServerLevel) entity.level(), entity.getEyePosition(), 1, 1, 1, 1, 20, "minecraft:enchant");
 
                     }
 
@@ -1679,7 +1773,7 @@ public class SpellA1 {
 
                         GameUtils.playSound((ServerLevel) entity.level(), entity.position(), 0, 20, "minecraft:entity.wither.ambient");
                         GameUtils.playSound((ServerLevel) entity.level(), entity.position(), 0, 20, "minecraft:block.beacon.power_select");
-                        GameUtils.spawnParticle((ServerLevel) entity.level(), entity.position().add(0, 1, 0), 1, 1, 1, 1, 20, "minecraft:enchant");
+                        ParticleSpawner.createSingleBlock((ServerLevel) entity.level(), entity.getEyePosition(), 1, 1, 1, 1, 20, "minecraft:enchant");
 
                     }
 
@@ -1703,7 +1797,7 @@ public class SpellA1 {
 
         }
 
-        private static void give11 (Entity entity, boolean is_negative, boolean is_high_power_mode) {
+        private static void give11 (ServerPlayer player_server, Entity entity, boolean is_negative, boolean is_high_power_mode) {
 
             if (is_negative == false) {
 
@@ -1713,12 +1807,12 @@ public class SpellA1 {
 
                         GameUtils.playSound((ServerLevel) entity.level(), entity.position(), 0, 20, "minecraft:entity.allay.ambient_with_item");
                         GameUtils.playSound((ServerLevel) entity.level(), entity.position(), 0, 20, "minecraft:ambient.cave");
-                        GameUtils.spawnParticle((ServerLevel) entity.level(), entity.position().add(0, 1, 0), 1, 1, 1, 0.1, 20, "minecraft:cloud");
+                        ParticleSpawner.createSingleBlock((ServerLevel) entity.level(), entity.getEyePosition(), 1, 1, 1, 0.1, 20, "minecraft:cloud");
 
                     }
 
                     EffectManager.giveBasic(entity, "minecraft:slow_falling", 1, 40);
-                    GameUtils.spawnParticle((ServerLevel) entity.level(), entity.position().add(0, 1, 0), 1, 1, 1, 0, 5, "minecraft:instant_effect");
+                    GameUtils.spawnParticleBasic((ServerLevel) entity.level(), entity.position().add(0, 1, 0), 1, 1, 1, 0, 5, "minecraft:instant_effect");
 
                     if (is_high_power_mode == true) {
 
@@ -1726,7 +1820,7 @@ public class SpellA1 {
 
                             EffectManager.giveBasic(entity, "minecraft:levitation", 20, 10);
                             GameUtils.playSound((ServerLevel) entity.level(), entity.position(), (Math.random() * 0.5) + 0.5, 20, "minecraft:entity.ender_dragon.flap");
-                            GameUtils.spawnParticle((ServerLevel) entity.level(), entity.position().add(0, 1, 0), 1, 1, 1, 0.1, 20, "minecraft:cloud");
+                            GameUtils.spawnParticleBasic((ServerLevel) entity.level(), entity.position().add(0, 1, 0), 1, 1, 1, 0.1, 20, "minecraft:cloud");
 
                         }
 
@@ -1742,7 +1836,7 @@ public class SpellA1 {
 
                         GameUtils.playSound((ServerLevel) entity.level(), entity.position(), 0, 20, "minecraft:entity.allay.ambient_without_item");
                         GameUtils.playSound((ServerLevel) entity.level(), entity.position(), 0, 20, "minecraft:ambient.cave");
-                        GameUtils.spawnParticle((ServerLevel) entity.level(), entity.position().add(0, 1, 0), 1, 1, 1, 0.1, 20, "minecraft:cloud");
+                        ParticleSpawner.createSingleBlock((ServerLevel) entity.level(), entity.getEyePosition(), 1, 1, 1, 0.1, 20, "minecraft:cloud");
 
                     }
 
@@ -1759,7 +1853,7 @@ public class SpellA1 {
                     }
 
                     EffectManager.giveBasic(entity, "minecraft:levitation", level, 25);
-                    GameUtils.spawnParticle((ServerLevel) entity.level(), entity.position().add(0, 1, 0), 1, 1, 1, 0, 5, "minecraft:instant_effect");
+                    GameUtils.spawnParticleBasic((ServerLevel) entity.level(), entity.position().add(0, 1, 0), 1, 1, 1, 0, 5, "minecraft:instant_effect");
 
                     if (Math.random() < 0.25) {
 
@@ -1789,12 +1883,12 @@ public class SpellA1 {
 
                         GameUtils.playSound((ServerLevel) entity.level(), entity.position(), 0, 20, "minecraft:entity.dolphin.play");
                         GameUtils.playSound((ServerLevel) entity.level(), entity.position(), 0, 20, "minecraft:entity.allay.ambient_with_item");
-                        GameUtils.spawnParticle((ServerLevel) entity.level(), entity.position().add(0, 1, 0), 1, 1, 1, 0, 20, "minecraft:glow");
+                        ParticleSpawner.createSingleBlock((ServerLevel) entity.level(), entity.getEyePosition(), 1, 1, 1, 0, 20, "minecraft:glow");
 
                     }
 
                     EffectManager.giveBasic(entity, "minecraft:water_breathing", 1, 40);
-                    GameUtils.spawnParticle((ServerLevel) entity.level(), entity.position().add(0, 1, 0), 1, 1, 1, 0, 5, "minecraft:bubble_column_up");
+                    GameUtils.spawnParticleBasic((ServerLevel) entity.level(), entity.position().add(0, 1, 0), 1, 1, 1, 0, 5, "minecraft:bubble_column_up");
 
                     if (is_high_power_mode == true) {
 
@@ -1823,8 +1917,8 @@ public class SpellA1 {
 
                     EffectManager.giveBasic(entity, "minecraft:blindness", 1, 40);
                     EntityManager.damage(entity, player_server, 1);
-                    GameUtils.spawnParticle((ServerLevel) entity.level(), entity.position().add(0, 1, 0), 1, 1, 1, 0, 5, "minecraft:squid_ink");
-                    GameUtils.spawnParticle((ServerLevel) entity.level(), entity.position().add(0, 1, 0), 1, 1, 1, 0, 5, "minecraft:bubble_column_up");
+                    GameUtils.spawnParticleBasic((ServerLevel) entity.level(), entity.position().add(0, 1, 0), 1, 1, 1, 0, 5, "minecraft:squid_ink");
+                    GameUtils.spawnParticleBasic((ServerLevel) entity.level(), entity.position().add(0, 1, 0), 1, 1, 1, 0, 5, "minecraft:bubble_column_up");
 
                     if (Math.random() < 0.5) {
 
@@ -1844,11 +1938,11 @@ public class SpellA1 {
 
         }
 
-        private static void give13 (Entity entity, boolean is_negative, boolean is_high_power_mode) {
+        private static void give13 (ServerPlayer player_server, Entity entity, boolean is_negative, boolean is_high_power_mode) {
 
             if (is_negative == false) {
 
-                GameUtils.spawnParticle((ServerLevel) entity.level(), entity.position().add(0, 1, 0), 1, 1, 1, 0, 1, "minecraft:soul_fire_flame");
+                GameUtils.spawnParticleBasic((ServerLevel) entity.level(), entity.position().add(0, 1, 0), 1, 1, 1, 0, 1, "minecraft:soul_fire_flame");
 
                 int delay = (int) NBTManager.Mob.getNumber(entity, "spell_a1", "ophiuchus_heal_delay");
 
@@ -1877,7 +1971,7 @@ public class SpellA1 {
 
                     EffectManager.giveBasic(entity, "minecraft:instant_health", 1, 1);
                     GameUtils.playSound((ServerLevel) entity.level(), entity.position(), (Math.random() * 1.5) + 0.5, 20, "minecraft:block.amethyst_block.chime");
-                    GameUtils.spawnParticle((ServerLevel) entity.level(), entity.position().add(0, 1, 0), 1, 1, 1, 0.01, 20, "minecraft:fishing");
+                    GameUtils.spawnParticleBasic((ServerLevel) entity.level(), entity.position().add(0, 1, 0), 1, 1, 1, 0.01, 20, "minecraft:fishing");
 
                 }
 
@@ -1887,7 +1981,7 @@ public class SpellA1 {
 
                     if (EffectManager.hasDuration(entity, "minecraft:poison", 40) == false) {
 
-                        GameUtils.spawnParticle((ServerLevel) entity.level(), entity.position().add(0, 1, 0), 1, 1, 1, 0, 1, "minecraft:sculk_soul");
+                        GameUtils.spawnParticleBasic((ServerLevel) entity.level(), entity.position().add(0, 1, 0), 1, 1, 1, 0, 1, "minecraft:sculk_soul");
 
                         if (Math.random() < 0.25) {
 
@@ -1909,13 +2003,13 @@ public class SpellA1 {
                         }
 
                         EffectManager.giveBasic(entity, "minecraft:poison", 5, 10);
-                        GameUtils.spawnParticle((ServerLevel) entity.level(), entity.position().add(0, 1, 0), 1, 1, 1, 1, 20, "minecraft:witch");
+                        GameUtils.spawnParticleBasic((ServerLevel) entity.level(), entity.position().add(0, 1, 0), 1, 1, 1, 1, 20, "minecraft:witch");
 
                     }
 
                 } else {
 
-                    GameUtils.spawnParticle((ServerLevel) entity.level(), entity.position().add(0, 1, 0), 1, 1, 1, 0, 1, "minecraft:sculk_soul");
+                    GameUtils.spawnParticleBasic((ServerLevel) entity.level(), entity.position().add(0, 1, 0), 1, 1, 1, 0, 1, "minecraft:sculk_soul");
 
                     if (Math.random() < 0.25) {
 
@@ -1937,7 +2031,7 @@ public class SpellA1 {
                     }
 
                     EffectManager.giveBasic(entity, "minecraft:instant_damage", 1, 1);
-                    GameUtils.spawnParticle((ServerLevel) entity.level(), entity.position().add(0, 1, 0), 1, 1, 1, 1, 20, "minecraft:witch");
+                    GameUtils.spawnParticleBasic((ServerLevel) entity.level(), entity.position().add(0, 1, 0), 1, 1, 1, 1, 20, "minecraft:witch");
 
                 }
 
@@ -2002,7 +2096,7 @@ public class SpellA1 {
             }
 
             int capacitor = (int) NBTManager.Mob.getNumber(player_server, "spell_a1", "capacitor_" + positive_negative + number);
-            int capacitor_max = (int) NBTManager.Mob.getNumber(player_server, "spell_a1", "capacitor_max_" + positive_negative + number);
+            int capacitor_max = (int) NBTManager.Mob.getNumber(player_server, "spell_a1", "capacitor_" + positive_negative + number + "_max");
 
             if (capacitor == capacitor_max) {
 
@@ -2010,7 +2104,7 @@ public class SpellA1 {
 
             }
 
-            NBTManager.Mob.setNumber(player_server, "spell_a1", "capacitor_max_" + positive_negative + number, capacitor_max + empowered_card_level, true);
+            NBTManager.Mob.setNumber(player_server, "spell_a1", "capacitor_" + positive_negative + number + "_max", capacitor_max + empowered_card_level, true);
 
         }
 

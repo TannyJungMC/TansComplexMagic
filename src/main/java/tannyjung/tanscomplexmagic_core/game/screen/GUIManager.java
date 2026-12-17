@@ -1,6 +1,8 @@
 package tannyjung.tanscomplexmagic_core.game.screen;
 
 import io.netty.buffer.Unpooled;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -10,21 +12,45 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.MenuType;
+import net.neoforged.neoforge.common.extensions.IMenuTypeExtension;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredRegister;
 import org.jetbrains.annotations.NotNull;
 import tannyjung.tanscomplexmagic_core.Core;
 import tannyjung.tanscomplexmagic_core.game.EntityManager;
 import tannyjung.tanscomplexmagic_core.game.NBTManager;
+import tannyjung.tanscomplexmagic_core.outside.NetworkManager;
+import tannyjung.tanscomplexmagic_handcode.HandcodeGUI;
 
 import java.util.*;
 
 public class GUIManager {
 
     public static final List<ServerPlayer> server_player_watching = new ArrayList<>();
-    public static boolean on_refresh_queue = false;
+    private static final Set<ServerPlayer> queue_refresh_player = new HashSet<>();
 
-    public static void refresh () {
+    public static void loop () {
 
-        on_refresh_queue = true;
+        if (queue_refresh_player.isEmpty() == true) {
+
+            return;
+
+        }
+
+        for (ServerPlayer scan : queue_refresh_player) {
+
+            NetworkManager.runClient(scan, "gui", "refresh", new CompoundTag());
+
+        }
+
+        queue_refresh_player.clear();
+
+    }
+
+    public static void setRefreshQueue (ServerPlayer player_server) {
+
+        queue_refresh_player.add(player_server);
 
     }
 
@@ -609,6 +635,99 @@ public class GUIManager {
             NBT.removeListMultiple(player_server, "gui", "board_entity_" + tag + "_list_uuid", list);
             NBT.removeListMultiple(player_server, "gui", "board_entity_" + tag + "_list_id", list);
             NBT.removeListMultiple(player_server, "gui", "board_entity_" + tag + "_list_name", list);
+
+        }
+
+    }
+
+    public static class Register {
+
+        public static final DeferredRegister<MenuType<?>> register = DeferredRegister.create(Registries.MENU, Core.mod_id);
+        public static final DeferredHolder<MenuType<?>, MenuType<GUIContainer>> gui = register.register("gui", () -> IMenuTypeExtension.create(GUIContainer::new));
+
+        private static final Map<String, Map<String, Runnable>> guis = new HashMap<>();
+        private static final Map<String, Map<String, Integer>> index_name_number = new HashMap<>();
+        private static final Map<String, Map<Integer, String>> index_name_text = new HashMap<>();
+
+        public record GUI (String category, String name, Runnable runnable) {}
+
+        public static void register () {
+
+            int number = 0;
+
+            for (GUI scan : HandcodeGUI.register()) {
+
+                number = index_name_number.getOrDefault(scan.category, new HashMap<>()).size() + 1;
+                index_name_number.computeIfAbsent(scan.category, create -> new HashMap<>()).put(scan.name, number);
+                index_name_text.computeIfAbsent(scan.category, create -> new HashMap<>()).put(number, scan.name);
+
+                guis.computeIfAbsent(scan.category, create -> new HashMap<>()).put(scan.name, scan.runnable);
+
+            }
+
+        }
+
+        public static void draw (String category, String name) {
+
+            Map<String, Runnable> map = guis.get(category);
+
+            if (map == null) {
+
+                return;
+
+            }
+
+            Runnable runnable = map.get(name);
+
+            if (runnable == null) {
+
+                return;
+
+            }
+
+            runnable.run();
+
+        }
+
+        public static void syncWidgetValues () {
+
+            for (Map.Entry<String, Map<String, Runnable>> entry1 : guis.entrySet()) {
+
+                for (Map.Entry<String, Runnable> entry2 : entry1.getValue().entrySet()) {
+
+                    entry2.getValue().run();
+
+                }
+
+            }
+
+        }
+
+        public static int getNumberFromName (String category, String name) {
+
+            Map<String, Integer> map = index_name_number.get(category);
+
+            if (map == null) {
+
+                return 0;
+
+            }
+
+            return map.get(name);
+
+        }
+
+        public static String getNameFromNumber (String category, int number) {
+
+            Map<Integer, String> map = index_name_text.get(category);
+
+            if (map == null) {
+
+                return "";
+
+            }
+
+            return Objects.requireNonNullElse(map.get(number), "");
 
         }
 

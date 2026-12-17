@@ -5,10 +5,11 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import tannyjung.tanscomplexmagic_core.game.EntityManager;
 import tannyjung.tanscomplexmagic_core.game.GameUtils;
+import tannyjung.tanscomplexmagic_core.game.ParticleSpawner;
 import tannyjung.tanscomplexmagic_core.outside.*;
 import tannyjung.tanscomplexmagic_core.outside.custom.Config;
 import tannyjung.tanscomplexmagic_core.outside.custom.CustomPack;
-import tannyjung.tanscomplexmagic_core.outside.network.NetworkManager;
+import tannyjung.tanscomplexmagic_core.outside.NetworkManager;
 import tannyjung.tanscomplexmagic_handcode.Handcode;
 
 import java.util.AbstractMap;
@@ -152,7 +153,7 @@ public class Core {
                     GlobalLocking.test();
                     GlobalLocking.lock();
 
-                    DelayedWork.createAsync(20, () -> {
+                    Core.DelayWork.createAsync(20, () -> {
 
                         runnable.run();
                         EntityManager.Population.refresh();
@@ -252,49 +253,96 @@ public class Core {
 
     }
 
-    public static class DelayedWork {
+    public static class DelayWork {
 
-        private static final Collection<AbstractMap.SimpleEntry<Runnable, Integer>> delayed_works = new ConcurrentLinkedQueue<>();
-        private static final ScheduledExecutorService thread_delay = Executors.newScheduledThreadPool(1);
+        public static void createBasicClientPre (int tick, Runnable work) {
 
-        public static void createBasic (int tick, Runnable work) {
+            Storage.work_client_pre.add(new AbstractMap.SimpleEntry<>(work, tick));
 
-            if (tick == 0) {
+        }
 
-                work.run();
+        public static void createBasicClientPost (int tick, Runnable work) {
 
-            } else {
+            Storage.work_client_post.add(new AbstractMap.SimpleEntry<>(work, tick));
 
-                delayed_works.add(new AbstractMap.SimpleEntry<>(work, tick));
+        }
 
-            }
+        public static void createBasicServerPre (int tick, Runnable work) {
+
+            Storage.work_server_pre.add(new AbstractMap.SimpleEntry<>(work, tick));
+
+        }
+
+        public static void createBasicServerPost (int tick, Runnable work) {
+
+            Storage.work_server_post.add(new AbstractMap.SimpleEntry<>(work, tick));
 
         }
 
         public static void createAsync (int tick, Runnable work) {
 
-            if (tick == 0) {
-
-                work.run();
-
-            } else {
-
-                thread_delay.schedule(work, tick * 50L, TimeUnit.MILLISECONDS);
-
-            }
+            Storage.thread.schedule(work, tick * 50L, TimeUnit.MILLISECONDS);
 
         }
+        
+        public static class Storage {
 
-        public static void tick () {
+            private static final Collection<AbstractMap.SimpleEntry<Runnable, Integer>> work_client_pre = new ConcurrentLinkedQueue<>();
+            private static final Collection<AbstractMap.SimpleEntry<Runnable, Integer>> work_client_post = new ConcurrentLinkedQueue<>();
+            private static final Collection<AbstractMap.SimpleEntry<Runnable, Integer>> work_server_pre = new ConcurrentLinkedQueue<>();
+            private static final Collection<AbstractMap.SimpleEntry<Runnable, Integer>> work_server_post = new ConcurrentLinkedQueue<>();
+            private static final ScheduledExecutorService thread = Executors.newScheduledThreadPool(1);
+            
+            public static void tick (boolean is_client, boolean is_post) {
 
-            for (AbstractMap.SimpleEntry<Runnable, Integer> work : delayed_works) {
+                Collection<AbstractMap.SimpleEntry<Runnable, Integer>> works = null;
 
-                work.setValue(work.getValue() - 1);
+                if (is_client == true) {
 
-                if (work.getValue() == 0) {
+                    if (is_post == true) {
+
+                        works = work_client_post;
+
+                    } else {
+
+                        works = work_client_pre;
+
+                    }
+
+                } else {
+
+                    if (is_post == true) {
+
+                        works = work_server_post;
+
+                    } else {
+
+                        works = work_server_pre;
+
+                    }
+
+                }
+
+                int lowest = 0;
+
+                if (is_post == false) {
+
+                    lowest = 1;
+
+                }
+
+                for (AbstractMap.SimpleEntry<Runnable, Integer> work : works) {
+
+                    work.setValue(work.getValue() - 1);
+
+                    if (work.getValue() >= lowest) {
+
+                        continue;
+
+                    }
 
                     work.getKey().run();
-                    delayed_works.remove(work);
+                    works.remove(work);
 
                 }
 
@@ -303,5 +351,5 @@ public class Core {
         }
 
     }
-
+    
 }

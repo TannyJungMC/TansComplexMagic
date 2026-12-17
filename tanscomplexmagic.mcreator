@@ -5664,19 +5664,6 @@
       }
     },
     {
-      "name": "ParticleFireballWhite",
-      "type": "particle",
-      "compiles": true,
-      "locked_code": false,
-      "registry_name": "particle_fireball_white",
-      "metadata": {
-        "files": [
-          "src/main/resources/assets/tanscomplexmagic/particles/particle_fireball_white.json",
-          "src/main/java/tannyjung/tanscomplexmagic/client/particle/ParticleFireballWhiteParticle.java"
-        ]
-      }
-    },
-    {
       "name": "UserBookWhenRightClickAtBlock",
       "type": "procedure",
       "compiles": true,

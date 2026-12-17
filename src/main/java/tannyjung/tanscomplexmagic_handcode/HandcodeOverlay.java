@@ -58,6 +58,14 @@ public class HandcodeOverlay {
 
                     }
 
+                } else if (spell_b.equals("Terra Flattening") == true) {
+
+                    {
+
+                        ScreenDrawing.ComponentOverlay.Text.drawBasic(0.4, "§fMode (" + NBTManager.Mob.getText(ScreenDrawing.player_local, "spell_b4", "mode") + ")");
+
+                    }
+
                 }
 
             }
@@ -94,7 +102,7 @@ public class HandcodeOverlay {
 
                         }
 
-                        ScreenDrawing.ComponentOverlay.Text.drawBasic(0.4, "§fPause All Cards (" + NBTManager.Mob.getLogic(ScreenDrawing.player_local, "spell_a1", "is_pause_all") + ")");
+                        ScreenDrawing.ComponentOverlay.Text.drawBasic(0.4, "§fPause All Cards (" + NBTManager.Mob.getLogic(ScreenDrawing.player_local, "spell_a1", "is_pause") + ")");
                         ScreenDrawing.Position.addZ(2);
                         ScreenDrawing.ComponentOverlay.Text.drawBasic(0.4, "§fRadius (" + (int) NBTManager.Mob.getNumber(ScreenDrawing.player_local, "spell_a1", "radius") + ")");
                         ScreenDrawing.Position.addZ(8);

@@ -16,7 +16,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import tannyjung.tanscomplexmagic_core.Core;
 import tannyjung.tanscomplexmagic_core.game.screen.GUIManager;
-import tannyjung.tanscomplexmagic_core.outside.network.NetworkManager;
+import tannyjung.tanscomplexmagic_core.outside.NetworkManager;
 import tannyjung.tanscomplexmagic_core.outside.OutsideUtils;
 
 import java.util.*;
@@ -209,8 +209,19 @@ public class NBTManager {
 
             if (tag.sizeInBytes() / 1024 < 900) {
 
-                NetworkManager.runClientCore(player_server, "nbt", "sync", tag);
-                GUIManager.refresh();
+                NetworkManager.runClient(player_server, "nbt", "sync", tag);
+
+                for (ServerPlayer scan : GUIManager.server_player_watching) {
+
+                    if (scan == player_server) {
+
+                        continue;
+
+                    }
+
+                    GUIManager.setRefreshQueue(scan);
+
+                }
 
             } else {
 
@@ -424,7 +435,7 @@ public class NBTManager {
                 data.putString("tag_category", category);
                 data.putString("tag_name", name);
                 data.put("tag_value", value);
-                NetworkManager.runClientCore(player_server, "nbt", "list_set", data);
+                NetworkManager.runClient(player_server, "nbt", "list_set", data);
 
             }
 
@@ -464,7 +475,7 @@ public class NBTManager {
                 data.putString("tag_category", category);
                 data.putString("tag_name", name);
                 data.put("tag_value", value);
-                NetworkManager.runClientCore(player_server, "nbt", "list_add", data);
+                NetworkManager.runClient(player_server, "nbt", "list_add", data);
 
             }
 
@@ -528,7 +539,7 @@ public class NBTManager {
                 data.putString("tag_category", category);
                 data.putString("tag_name", name);
                 data.put("tag_value", value);
-                NetworkManager.runClientCore(player_server, "nbt", "list_remove", data);
+                NetworkManager.runClient(player_server, "nbt", "list_remove", data);
 
             }
 
@@ -577,7 +588,11 @@ public class NBTManager {
             */
             CustomData.update(DataComponents.CUSTOM_DATA, item, original -> original.merge(tag_convert));
 
-            GUIManager.refresh();
+            for (ServerPlayer scan : GUIManager.server_player_watching) {
+
+                GUIManager.setRefreshQueue(scan);
+
+            }
 
         }
 

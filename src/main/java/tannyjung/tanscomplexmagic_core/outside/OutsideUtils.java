@@ -2,6 +2,7 @@ package tannyjung.tanscomplexmagic_core.outside;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.phys.Vec3;
 import tannyjung.tanscomplexmagic_core.Core;
 
 import java.io.BufferedInputStream;
@@ -178,7 +179,7 @@ public class OutsideUtils {
 
         }
 
-        public static double shorterDouble (double number, int decimal) {
+        public static double shorterDouble (int decimal, double number) {
 
             double test = Math.pow(10.0, decimal);
             return Math.ceil(number * test) / test;
@@ -490,13 +491,28 @@ public class OutsideUtils {
 
             } else if (bytes < 1048576) {
 
-                return OutsideUtils.Mathematical.shorterDouble((double) bytes / 1024.0, 2) + " KB";
+                return OutsideUtils.Mathematical.shorterDouble(2, (double) bytes / 1024.0) + " KB";
 
             } else {
 
-                return OutsideUtils.Mathematical.shorterDouble((double) bytes / 1048576.0, 2) + " MB";
+                return OutsideUtils.Mathematical.shorterDouble(2, (double) bytes / 1048576.0) + " MB";
 
             }
+
+        }
+
+        public static Vec3 randomSphereVec3 (double radius) {
+
+            double theta = (Math.random() * 2.0) * Math.PI;
+            double cos = (Math.random() * 2.0) - 1.0;
+            double sin = Math.sqrt(1.0 - (cos * cos));
+
+            double r = radius * Math.cbrt(Math.random());
+            double x = r * sin * Math.cos(theta);
+            double y = r * cos;
+            double z = r * sin * Math.sin(theta);
+
+            return new Vec3(x, y, z);
 
         }
 

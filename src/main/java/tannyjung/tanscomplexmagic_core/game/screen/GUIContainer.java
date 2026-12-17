@@ -1,6 +1,7 @@
 package tannyjung.tanscomplexmagic_core.game.screen;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Inventory;
@@ -13,7 +14,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.ItemStackHandler;
-import tannyjung.tanscomplexmagic_core.RegisterGUI;
+import tannyjung.tanscomplexmagic_core.outside.NetworkManager;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -45,7 +46,7 @@ public class GUIContainer extends AbstractContainerMenu {
     };
 
     public GUIContainer(int id, Inventory inv, FriendlyByteBuf extraData) {
-        super(RegisterGUI.gui.get(), id);
+        super(GUIManager.Register.gui.get(), id);
         this.player = inv.player;
         this.world = inv.player.level();
         this.internal = new ItemStackHandler(0);
@@ -86,7 +87,9 @@ public class GUIContainer extends AbstractContainerMenu {
 
         if (player.level().isClientSide == true && player.containerMenu instanceof GUIContainer == false) {
 
-            GUIScreen.close();
+            NetworkManager.runServer("gui", "close", new CompoundTag());
+            GUIScreen.Widget.removeAll();
+            GUIScreen.gui_screen = null;
 
         }
 

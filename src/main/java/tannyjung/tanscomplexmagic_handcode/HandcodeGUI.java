@@ -2,28 +2,26 @@ package tannyjung.tanscomplexmagic_handcode;
 
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.phys.Vec3;
-import tannyjung.tanscomplexmagic_core.RegisterGUI;
+import tannyjung.tanscomplexmagic_core.game.KeyMaker;
 import tannyjung.tanscomplexmagic_core.game.NBTManager;
+import tannyjung.tanscomplexmagic_core.game.screen.GUIManager;
 import tannyjung.tanscomplexmagic_core.game.screen.ScreenDrawing;
 import tannyjung.tanscomplexmagic_core.game.GameUtils;
-import tannyjung.tanscomplexmagic_core.outside.network.NetworkManager;
+import tannyjung.tanscomplexmagic_core.outside.NetworkManager;
 import tannyjung.tanscomplexmagic_core.outside.OutsideUtils;
 import tannyjung.tanscomplexmagic_core.outside.TimeUtils;
-import tannyjung.tanscomplexmagic_handcode.systems.Book;
-import tannyjung.tanscomplexmagic_handcode.systems.Mana;
-import tannyjung.tanscomplexmagic_handcode.systems.SpellA1;
-import tannyjung.tanscomplexmagic_handcode.systems.Utils;
+import tannyjung.tanscomplexmagic_handcode.systems.*;
 
 import java.util.ArrayList;
 import java.util.List;
 
 public class HandcodeGUI {
 
-    public static List<RegisterGUI.GUI> register () {
+    public static List<GUIManager.Register.GUI> register () {
 
-        List<RegisterGUI.GUI> list = new ArrayList<>();
+        List<GUIManager.Register.GUI> list = new ArrayList<>();
 
-        list.add(new RegisterGUI.GUI("book", "Home", () -> {
+        list.add(new GUIManager.Register.GUI("book", "Home", () -> {
 
             generateBackground();
 
@@ -48,7 +46,7 @@ public class HandcodeGUI {
 
         }));
 
-        list.add(new RegisterGUI.GUI("book", "Introduction", () -> {
+        list.add(new GUIManager.Register.GUI("book", "Introduction", () -> {
 
             generateBackground();
 
@@ -61,7 +59,7 @@ public class HandcodeGUI {
 
         }));
 
-        list.add(new RegisterGUI.GUI("book", "Getting Started 1", () -> {
+        list.add(new GUIManager.Register.GUI("book", "Getting Started 1", () -> {
 
             generateBackground();
 
@@ -79,7 +77,7 @@ public class HandcodeGUI {
 
         }));
 
-        list.add(new RegisterGUI.GUI("book", "Getting Started 2", () -> {
+        list.add(new GUIManager.Register.GUI("book", "Getting Started 2", () -> {
 
             generateBackground();
 
@@ -113,7 +111,7 @@ public class HandcodeGUI {
 
         }));
 
-        list.add(new RegisterGUI.GUI("book", "Text Display", () -> {
+        list.add(new GUIManager.Register.GUI("book", "Text Display", () -> {
 
             generateBackground();
 
@@ -136,7 +134,7 @@ public class HandcodeGUI {
 
         }));
 
-        list.add(new RegisterGUI.GUI("book", "Ally List", () -> {
+        list.add(new GUIManager.Register.GUI("book", "Ally List", () -> {
 
             generateBackground();
 
@@ -148,7 +146,7 @@ public class HandcodeGUI {
         // Basic Spells
         {
 
-            list.add(new RegisterGUI.GUI("book", "Basic Spell - Wiki 1", () -> {
+            list.add(new GUIManager.Register.GUI("book", "Basic Spell - Wiki 1", () -> {
 
                 generateBackground();
 
@@ -164,30 +162,30 @@ public class HandcodeGUI {
 
             }));
 
-            list.add(new RegisterGUI.GUI("book", "Basic Spell - Wiki 2", () -> {
+            list.add(new GUIManager.Register.GUI("book", "Basic Spell - Wiki 2", () -> {
 
                 generateBackground();
-                generateBasicSpellWiki(false, "Territory Guardian", 1, new String[]{"The 1st spell in the list. A spell of area guard. Make flying book shoots small fireballs at enemies.", "The book will target nearest enemy in the radius, within its line of sight. Then shoots homing fireballs with medium damage, one at a time. The delay between shots increases by the farther away enemy.", "There are 2 target modes. Attacker and enemy non-player. Attacker mode makes the book attack any non-ally creature that targets you, this including other players but only if they hurt you. While enemy non-player mode makes the book attack any non-ally creature in the type of enemy. Such as zombies, slimes, and pillagers."});
+                generateBasicSpellWiki(false, "Territory Guardian", 1, new String[]{"The 1st spell in the list. A spell of area guard. Make flying book shoots small fireballs at enemies.", "The book will target nearest enemy in the radius, within its line of sight. Then shoots homing fireballs with medium damage, one at a time. The delay between shots increases by the farther away enemy.", "There are 5 target modes. \"Attacker\" for non-ally creatures that target or attack you. \"Prey\" for creatures that you attacked. \"Non-Ally Enemy\" and \"Non-Ally Player\" for creatures in the type of enemy and players, that not your ally. \"Mark\" for creatures in your target mark list."});
                 generateBasicSpellWiki(true, "Shooting Star", 2, new String[]{"The 2nd spell in the list. A spell of temporary light. Create a movable light orb, which follow the book.", "The book turns mana to light. The brightness, radius, and duration of the light is based from the mana you spend. Smallest orb is like mana saving mode, can be useful in emergencies with longest light duration. While biggest orb uses a lot of mana, shortest duration, but can provide illumination over a large area.", "The light will work like a general light source. Can block monsters from spawning in the area, as well as prevent some spawner blocks to work."});
 
             }));
 
-            list.add(new RegisterGUI.GUI("book", "Basic Spell - Wiki 3", () -> {
+            list.add(new GUIManager.Register.GUI("book", "Basic Spell - Wiki 3", () -> {
 
                 generateBackground();
-                generateBasicSpellWiki(false, "Seeking Chain", 1, new String[]{"The 3rd spell in the list. A spell of item collecting and creature pulling."});
+                generateBasicSpellWiki(false, "Seeking Chain", 3, new String[]{"The 3rd spell in the list. A spell of target finding, collecting items, and pulling creatures.", "The book creates a small door which connects to its pocket dimension, then control the chain out. The chain finds nearest target in the area around it, within its line of sight. Then bring them to the door position safely, although they might look like hurt by the walls.", "The door can not be moved, you can only close it by picking up the book, then reopen in other location. Meanwhile, you can move the book freely while the door open, even change chain settings to bring you back.", "This spell have a key binding to activate the chain from far away. It is your \"" + KeyMaker.getKeyDisplayName("Basic Spells", "Seeking Chain", "Activate") + "\" key."});
 
             }));
 
-            list.add(new RegisterGUI.GUI("book", "Basic Spell - Target Mark", () -> {
+            list.add(new GUIManager.Register.GUI("book", "Basic Spell - Target Mark", () -> {
 
                 generateBackground();
                 ScreenDrawing.Position.set(ScreenDrawing.Anchor.Type.CENTER, 8 * -22 + 0, 8 * -12 + 0);
-                ScreenDrawing.ComponentWidget.Board.drawEntity("Target Mark", Utils.Tag.getSystemUser(ScreenDrawing.player_local, "spell_b_target_mark"), "Special list of creatures for basic spells. Some spells support this list as the target selection, and do some actions to creatures in the list.");
+                ScreenDrawing.ComponentWidget.Board.drawEntity("Target Mark", Utils.Tag.getSystemUser(ScreenDrawing.player_local, "spell_b_target_mark"), "Creature mark list for basic spells. Some spells support this list as the target selection, and do some actions to creatures in the list.");
 
             }));
 
-            list.add(new RegisterGUI.GUI("book", "Basic Spell - Settings 1", () -> {
+            list.add(new GUIManager.Register.GUI("book", "Basic Spell - Settings 1", () -> {
 
                 generateBackground();
                 int mana = Mana.get(ScreenDrawing.player_local)[0];
@@ -195,8 +193,7 @@ public class HandcodeGUI {
                 ScreenDrawing.Position.set(ScreenDrawing.Anchor.Type.CENTER, 8 * -22 + 0, 8 * -12 + 0);
                 ScreenDrawing.ComponentOverlay.Text.drawBasic(1, "Select Spell");
                 ScreenDrawing.Position.addZ(8);
-
-                ScreenDrawing.ComponentWidget.Radio.drawBasicTrigger("main", "spell_b", new String[]{"None", "Territory Guardian", "Shooting Star", "Seeking Chain", "Wall of Vines", "Pigeon Post"}, () -> {
+                ScreenDrawing.ComponentWidget.Radio.drawBasicTrigger("main", "spell_b", new String[]{"None", "Territory Guardian", "Shooting Star", "Seeking Chain", "Terra Flattening", "Wall of Vines (Unavailable)", "Pigeon Post (Unavailable)"}, () -> {
 
                     NetworkManager.runServer("gui", "spell_b_restart", new CompoundTag());
 
@@ -211,34 +208,20 @@ public class HandcodeGUI {
                 ScreenDrawing.ComponentOverlay.Text.drawBasic(1, "Territory Guardian Settings");
                 ScreenDrawing.Position.addZ(8);
                 ScreenDrawing.Position.setMark(1);
-                ScreenDrawing.ComponentWidget.Radio.drawTopic("Target", "spell_b1", "target", new String[]{"Attacker", "Non-Ally Player", "Mark"});
-                ScreenDrawing.Position.addZ(8);
-                ScreenDrawing.ComponentWidget.Slider.drawText(160, 10, 100, 10, "spell_b1", "radius", "Radius");
+                ScreenDrawing.ComponentWidget.Radio.drawTopic("Target", "spell_b1", "target", new String[]{"Attacker", "Prey", "Non-Ally Enemy", "Non-Ally Player", "Mark"});
+
+                ScreenDrawing.Position.set(ScreenDrawing.Anchor.Type.CENTER, 8 * 2 + 0, 8 * 5 + 0);
+                ScreenDrawing.ComponentWidget.Slider.drawText(160, 10, SpellB1TerritoryGuardian.MAX_RADIUS, 10, "spell_b1", "radius", "Radius");
                 ScreenDrawing.Position.addZ(4);
-                ScreenDrawing.ComponentWidget.Slider.drawText(160, 0, NBTManager.Mob.getNumber(ScreenDrawing.player_local, "spell_b1", "ammo_max"), 1, "spell_b1", "ammo", "Ammunition");
-                ScreenDrawing.Position.addZ(2);
-                ScreenDrawing.Position.setMark(1);
+                drawCapacitor("Ammunition", "", "spell_b1", "ammo", SpellB1TerritoryGuardian.CAPACITOR_PER_MANA);
 
-                ScreenDrawing.ComponentWidget.ButtonNormal.drawTextLockable(79, true, mana < 1, "+10 / 1 Mana", "+10 / 1 Mana", () -> {
+            }));
 
-                    CompoundTag tag = new CompoundTag();
-                    tag.putInt("mana", 1);
-                    NetworkManager.runServer("gui", "spell_b1_buy", tag);
+            list.add(new GUIManager.Register.GUI("book", "Basic Spell - Settings 2", () -> {
 
-                });
+                generateBackground();
 
-                ScreenDrawing.Position.returnMark(1);
-                ScreenDrawing.Position.addX(81);
-
-                ScreenDrawing.ComponentWidget.ButtonNormal.drawTextLockable(79, true, mana < 10, "+100 / 10 Mana", "+100 / 10 Mana", () -> {
-
-                    CompoundTag tag = new CompoundTag();
-                    tag.putInt("mana", 10);
-                    NetworkManager.runServer("gui", "spell_b1_buy", tag);
-
-                });
-
-                ScreenDrawing.Position.set(ScreenDrawing.Anchor.Type.CENTER, 8 * 2 + 0, 8 * 1 + 6);
+                ScreenDrawing.Position.set(ScreenDrawing.Anchor.Type.CENTER, 8 * -22 + 0, 8 * -12 + 0);
                 ScreenDrawing.ComponentOverlay.Text.drawBasic(1, "Shooting Star Settings");
                 ScreenDrawing.Position.addZ(8);
 
@@ -254,76 +237,37 @@ public class HandcodeGUI {
 
                 ScreenDrawing.ComponentOverlay.Text.drawBasic(ScreenDrawing.NORMAL_FONT_SCALE, "Remaining Time : " + TimeUtils.convertSecondToReadable((long) remaining_time));
 
-                ScreenDrawing.Position.addZ(8);
-                ScreenDrawing.ComponentWidget.Slider.drawText(160, 1, 10, 1, "spell_b2", "level", "Level");
+                ScreenDrawing.Position.set(ScreenDrawing.Anchor.Type.CENTER, 8 * -22 + 0, 8 * 5 + 0);
+                ScreenDrawing.ComponentWidget.Slider.drawText(160, SpellB2ShootingStar.LEVEL_MIN, SpellB2ShootingStar.LEVEL_MAX, 1, "spell_b2", "level", "Level");
                 ScreenDrawing.Position.addZ(4);
-                ScreenDrawing.ComponentWidget.Slider.drawText(160, 0, NBTManager.Mob.getNumber(ScreenDrawing.player_local, "spell_b2", "capacitor_max"), 1, "spell_b2", "capacitor", "Capacitor");
-                ScreenDrawing.Position.addZ(2);
-                ScreenDrawing.Position.setMark(1);
+                drawCapacitor("Capacitor", "", "spell_b2", "capacitor", SpellB2ShootingStar.CAPACITOR_PER_MANA);
 
-                ScreenDrawing.ComponentWidget.ButtonNormal.drawTextLockable(79, true, mana < 1, "+180 / 1 Mana", "+180 / 1 Mana", () -> {
-
-                    CompoundTag tag = new CompoundTag();
-                    tag.putInt("mana", 1);
-                    NetworkManager.runServer("gui", "spell_b2_buy", tag);
-
-                });
-
-                ScreenDrawing.Position.returnMark(1);
-                ScreenDrawing.Position.addX(81);
-
-                ScreenDrawing.ComponentWidget.ButtonNormal.drawTextLockable(79, true, mana < 10, "+1800 / 10 Mana", "+1800 / 10 Mana", () -> {
-
-                    CompoundTag tag = new CompoundTag();
-                    tag.putInt("mana", 10);
-                    NetworkManager.runServer("gui", "spell_b2_buy", tag);
-
-                });
-
-            }));
-
-            list.add(new RegisterGUI.GUI("book", "Basic Spell - Settings 2", () -> {
-
-                generateBackground();
-                int mana = Mana.get(ScreenDrawing.player_local)[0];
-
-                ScreenDrawing.Position.set(ScreenDrawing.Anchor.Type.CENTER, 8 * -22 + 0, 8 * -12 + 0);
+                ScreenDrawing.Position.set(ScreenDrawing.Anchor.Type.CENTER, 8 * 2 + 0, 8 * -12 + 0);
                 ScreenDrawing.ComponentOverlay.Text.drawBasic(1, "Seeking Chain Settings");
                 ScreenDrawing.Position.addZ(8);
                 ScreenDrawing.ComponentOverlay.Text.drawBasic(ScreenDrawing.NORMAL_FONT_SCALE, "Remaining Time : " + TimeUtils.convertSecondToReadable((long) NBTManager.Mob.getNumber(ScreenDrawing.player_local, "spell_b3", "capacitor")));
                 ScreenDrawing.Position.addZ(8);
                 ScreenDrawing.ComponentWidget.Switch.drawText("spell_b3", "is_active", "Activate");
                 ScreenDrawing.Position.addZ(8);
-                ScreenDrawing.ComponentWidget.Radio.drawTopic("Target", "spell_b3", "target", new String[]{"User", "Items and EXP Orbs", "Selected Ally", "Mark"});
+                ScreenDrawing.ComponentWidget.Radio.drawTopic("Target", "spell_b3", "target", new String[]{"User", "Item and Experience Orb", "Selected Ally", "Mark"});
 
-                ScreenDrawing.Position.set(ScreenDrawing.Anchor.Type.CENTER, 8 * -22 + 0, 8 * 3 + 0);
-                ScreenDrawing.ComponentWidget.Slider.drawText(160, 10, 100, 5, "spell_b3", "radius", "Radius");
+                ScreenDrawing.Position.set(ScreenDrawing.Anchor.Type.CENTER, 8 * 2 + 0, 8 * 2 + 5);
+                ScreenDrawing.ComponentWidget.Slider.drawText(160, 10, SpellB3SeekingChain.MAX_RADIUS, 5, "spell_b3", "radius", "Radius");
                 ScreenDrawing.Position.addZ(4);
-                ScreenDrawing.ComponentWidget.Slider.drawText(160, 5, (int) (NBTManager.Mob.getNumber(ScreenDrawing.player_local, "spell_b3", "radius") * 0.75), 1, "spell_b3", "radius_ignore", "Radius Ignore");
+                ScreenDrawing.ComponentWidget.Slider.drawText(160, 5, (int) (NBTManager.Mob.getNumber(ScreenDrawing.player_local, "spell_b3", "radius") * 0.5), 1, "spell_b3", "radius_ignore", "Radius Ignore");
                 ScreenDrawing.Position.addZ(4);
-                ScreenDrawing.ComponentWidget.Slider.drawText(160, 0, NBTManager.Mob.getNumber(ScreenDrawing.player_local, "spell_b3", "capacitor_max"), 1, "spell_b3", "capacitor", "Capacitor");
-                ScreenDrawing.Position.addZ(2);
-                ScreenDrawing.Position.setMark(1);
+                drawCapacitor("Capacitor", "", "spell_b3", "capacitor", SpellB3SeekingChain.CAPACITOR_PER_MANA);
 
-                ScreenDrawing.ComponentWidget.ButtonNormal.drawTextLockable(79, true, mana < 1, "+60 / 1 Mana", "+60 / 1 Mana", () -> {
+            }));
 
-                    CompoundTag tag = new CompoundTag();
-                    tag.putInt("mana", 1);
-                    NetworkManager.runServer("gui", "spell_b3_buy", tag);
+            list.add(new GUIManager.Register.GUI("book", "Basic Spell - Settings 3", () -> {
 
-                });
+                generateBackground();
 
-                ScreenDrawing.Position.returnMark(1);
-                ScreenDrawing.Position.addX(81);
-
-                ScreenDrawing.ComponentWidget.ButtonNormal.drawTextLockable(79, true, mana < 10, "+600 / 10 Mana", "+600 / 10 Mana", () -> {
-
-                    CompoundTag tag = new CompoundTag();
-                    tag.putInt("mana", 10);
-                    NetworkManager.runServer("gui", "spell_b3_buy", tag);
-
-                });
-
+                ScreenDrawing.Position.set(ScreenDrawing.Anchor.Type.CENTER, 8 * -22 + 0, 8 * -12 + 0);
+                ScreenDrawing.ComponentOverlay.Text.drawBasic(1, "Terra Flattening Settings");
+                ScreenDrawing.Position.addZ(8);
+                ScreenDrawing.ComponentWidget.Radio.drawTopic("Mode", "spell_b4", "mode", new String[]{"Set Point A", "Set Point B", "Destroy"});
 
             }));
 
@@ -332,21 +276,21 @@ public class HandcodeGUI {
         // Advanced Spell : False Divination
         {
 
-            list.add(new RegisterGUI.GUI("book", "False Divination - Card Wiki 1", () -> generateAdvancedSpellFalseDivinationCardWiki(1, "Courage and Fear", new String[]{"   The 1st sign of zodiac. Aries is the ram full of courage. The legend is quite complicated, some is the golden ram sent by gods to save two children. After all, the ram becomes a symbol of courage and sacrifice.","   There is low information to tell what is the true power of this sign. Astral magicians said it can give some of courage to people to do something they are scared to do. Some of them discovered it can reduce their fear of height, or even make them not afraid to do illegal acts.", "After my tests, I can bring one of its power into the card. The power to see in the dark, as I am scared of darkness."}, new String[]{"   The card has ability to give people part of his courage to gains fear of darkness. On the other hand, flipping the card will breaks their wall of mind. Give them the test of Aries to facing the fear of darkness.", "   At the end, I would say that this card should be used in a good way. Not to hurt, oppress, or bully others. Hurting people with magic is also Illegal to the laws of magic."})));
-            list.add(new RegisterGUI.GUI("book", "False Divination - Card Wiki 2", () -> generateAdvancedSpellFalseDivinationCardWiki(2, "Hardiness and Worthlessness", new String[]{"   The 2nd sign of zodiac. Taurus is the big strong bull. The legend is that Zeus turned himself into the strong white bull to win the heart of the princess Europa, then carrying her across the sea.", "   Even the history is about love and relationship, but the power of Taurus sign is one of strongest power in the zodiacs. The sign gives power of body protection that can protect the user from almost all physical damages, as though this is the bless of Zeus for the princess Europa.", "   Note that the sign does not giving people body strength, only body protection. Some magicians called it \"Iron Skin\"."}, new String[]{"   The card has ability to share part of Taurus protection to people and other creatures. Can absorbs almost all of incoming damages. While flipping the card not giving them vulnerability, but instead they will receive the feeling of drunken, as if heartbroken.", "   However, this sign seems to use a lot of mana than others, just like how powerful it is."})));
-            list.add(new RegisterGUI.GUI("book", "False Divination - Card Wiki 3", () -> generateAdvancedSpellFalseDivinationCardWiki(3, "Hopeful and Hopeless", new String[]{"   The 3rd sign of zodiac. Gemini is the twins. Some history tell that they is Pollux and Castor. One has the bloodline of god, so he is an immortal. But other one is a mortal, since he is human. After Castor died, Pollux begged his father to give Castor immortality.", "   Gemini sign can make people feel of motivation, increasing their strength by no reason. Some astral magicians said that this sign is one of dangerous signs if use it incorrectly. Even it has the power to give people motivation, but can also give the feeling of discouraged and hopeless to some people."}, new String[]{"   The card has ability to give people feeling of bond, motivation, and energy. If flipping, it will make them feel tired and sometime hopeless."})));
-            list.add(new RegisterGUI.GUI("book", "False Divination - Card Wiki 4", () -> generateAdvancedSpellFalseDivinationCardWiki(4, "Luck and Unluck", new String[]{"   The 4th sign of zodiac. Cancer is the crab. Some history tells that he crushed under the foot of Heracles. Moved by his loyalty, Hera brings him placed in the sky and becomes the Cancer constellation.", "   Many astral magicians said that Cancer is one of weakest signs in the zodiac, with the power of animal attraction. However after my some experiments, I discovered that it might be one of the most powerful sign. While making the card, I found out the true power of it \"Luck\". Sometimes I am very lucky, sometimes nearly die in accidents. Animals come toward you, because luck changes their destination."}, new String[]{"   The card has ability to control luck. Head up card gives good luck, head down card gives bad luck. While bad luck is opposite of good luck, it does not attract animals, but something from the darkness.", "   I would not recommend to use this power of luck, unless it is necessary. Be careful, the result of luck is unstable. Luck may change to unluck, or just no affect to targets."})));
-            list.add(new RegisterGUI.GUI("book", "False Divination - Card Wiki 5", () -> generateAdvancedSpellFalseDivinationCardWiki(5, "", new String[]{"",""}, new String[]{""})));
-            list.add(new RegisterGUI.GUI("book", "False Divination - Card Wiki 6", () -> generateAdvancedSpellFalseDivinationCardWiki(6, "", new String[]{"",""}, new String[]{""})));
-            list.add(new RegisterGUI.GUI("book", "False Divination - Card Wiki 7", () -> generateAdvancedSpellFalseDivinationCardWiki(7, "Fairness and Unfairness", new String[]{"   The 7th sign of zodiac. The scales of justice. The only sign in the zodiac that represented as an object.", "   Libra does not have much information. No one know the true power of it. Some astral magicians discovered that it can detect liars perfectly, some discovered it can change some reality. So they mark this sign as can be dangerous.", "   I bring one of its popular powers into the card. Astral magicians named it \"Fair Fight\". It cleanses buffs and debuffs from all fighters in the arena, to prevent cheating."}, new String[]{"   However, big note for the use of Fair Fight. It seems that Libra somehow control over it. While it is in active, other zodiac cards will not work properly. This seems to be another mysterious power of Libra.", "   Another power I bring into flipped card \"Effect Sharing\". The card will share part of buffs and debuffs from the user to targets. But seems to only work with effects in the type of status, instant effects can not be shared."})));
-            list.add(new RegisterGUI.GUI("book", "False Divination - Card Wiki 8", () -> generateAdvancedSpellFalseDivinationCardWiki(8, "", new String[]{"",""}, new String[]{""})));
-            list.add(new RegisterGUI.GUI("book", "False Divination - Card Wiki 9", () -> generateAdvancedSpellFalseDivinationCardWiki(9, "", new String[]{"",""}, new String[]{""})));
-            list.add(new RegisterGUI.GUI("book", "False Divination - Card Wiki 10", () -> generateAdvancedSpellFalseDivinationCardWiki(10, "", new String[]{"",""}, new String[]{""})));
-            list.add(new RegisterGUI.GUI("book", "False Divination - Card Wiki 11", () -> generateAdvancedSpellFalseDivinationCardWiki(11, "", new String[]{"",""}, new String[]{""})));
-            list.add(new RegisterGUI.GUI("book", "False Divination - Card Wiki 12", () -> generateAdvancedSpellFalseDivinationCardWiki(12, "", new String[]{"",""}, new String[]{""})));
-            list.add(new RegisterGUI.GUI("book", "False Divination - Card Wiki 13", () -> generateAdvancedSpellFalseDivinationCardWiki(13, "", new String[]{"",""}, new String[]{""})));
+            list.add(new GUIManager.Register.GUI("book", "False Divination - Card Wiki 1", () -> generateAdvancedSpellFalseDivinationCardWiki(1, "Courage and Fear", new String[]{"   The 1st sign of zodiac. Aries is the ram full of courage. The legend is quite complicated, some is the golden ram sent by gods to save two children. After all, the ram becomes a symbol of courage and sacrifice.","   There is low information to tell what is the true power of this sign. Astral magicians said it can give some of courage to people to do something they are scared to do. Some of them discovered it can reduce their fear of height, or even make them not afraid to do illegal acts.", "After my tests, I can bring one of its power into the card. The power to see in the dark, as I am scared of darkness."}, new String[]{"   The card has ability to give people part of his courage to gains fear of darkness. On the other hand, flipping the card will breaks their wall of mind. Give them the test of Aries to facing the fear of darkness.", "   At the end, I would say that this card should be used in a good way. Not to hurt, oppress, or bully others. Hurting people with magic is also Illegal to the laws of magic."})));
+            list.add(new GUIManager.Register.GUI("book", "False Divination - Card Wiki 2", () -> generateAdvancedSpellFalseDivinationCardWiki(2, "Hardiness and Worthlessness", new String[]{"   The 2nd sign of zodiac. Taurus is the big strong bull. The legend is that Zeus turned himself into the strong white bull to win the heart of the princess Europa, then carrying her across the sea.", "   Even the history is about love and relationship, but the power of Taurus sign is one of strongest power in the zodiacs. The sign gives power of body protection that can protect the user from almost all physical damages, as though this is the bless of Zeus for the princess Europa.", "   Note that the sign does not giving people body strength, only body protection. Some magicians called it \"Iron Skin\"."}, new String[]{"   The card has ability to share part of Taurus protection to people and other creatures. Can absorbs almost all of incoming damages. While flipping the card not giving them vulnerability, but instead they will receive the feeling of drunken, as if heartbroken.", "   However, this sign seems to use a lot of mana than others, just like how powerful it is."})));
+            list.add(new GUIManager.Register.GUI("book", "False Divination - Card Wiki 3", () -> generateAdvancedSpellFalseDivinationCardWiki(3, "Hopeful and Hopeless", new String[]{"   The 3rd sign of zodiac. Gemini is the twins. Some history tell that they is Pollux and Castor. One has the bloodline of god, so he is an immortal. But other one is a mortal, since he is human. After Castor died, Pollux begged his father to give Castor immortality.", "   Gemini sign can make people feel of motivation, increasing their strength by no reason. Some astral magicians said that this sign is one of dangerous signs if use it incorrectly. Even it has the power to give people motivation, but can also give the feeling of discouraged and hopeless to some people."}, new String[]{"   The card has ability to give people feeling of bond, motivation, and energy. If flipping, it will make them feel tired and sometime hopeless."})));
+            list.add(new GUIManager.Register.GUI("book", "False Divination - Card Wiki 4", () -> generateAdvancedSpellFalseDivinationCardWiki(4, "Luck and Unluck", new String[]{"   The 4th sign of zodiac. Cancer is the crab. Some history tells that he crushed under the foot of Heracles. Moved by his loyalty, Hera brings him placed in the sky and becomes the Cancer constellation.", "   Many astral magicians said that Cancer is one of weakest signs in the zodiac, with the power of animal attraction. However after my some experiments, I discovered that it might be one of the most powerful sign. While making the card, I found out the true power of it \"Luck\". Sometimes I am very lucky, sometimes nearly die in accidents. Animals come toward you, because luck changes their destination."}, new String[]{"   The card has ability to control luck. Head up card gives good luck, head down card gives bad luck. While bad luck is opposite of good luck, it does not attract animals, but something from the darkness.", "   I would not recommend to use this power of luck, unless it is necessary. Be careful, the result of luck is unstable. Luck may change to unluck, or just no affect to targets."})));
+            list.add(new GUIManager.Register.GUI("book", "False Divination - Card Wiki 5", () -> generateAdvancedSpellFalseDivinationCardWiki(5, "", new String[]{"",""}, new String[]{""})));
+            list.add(new GUIManager.Register.GUI("book", "False Divination - Card Wiki 6", () -> generateAdvancedSpellFalseDivinationCardWiki(6, "", new String[]{"",""}, new String[]{""})));
+            list.add(new GUIManager.Register.GUI("book", "False Divination - Card Wiki 7", () -> generateAdvancedSpellFalseDivinationCardWiki(7, "Fairness and Unfairness", new String[]{"   The 7th sign of zodiac. The scales of justice. The only sign in the zodiac that represented as an object.", "   Libra does not have much information. No one know the true power of it. Some astral magicians discovered that it can detect liars perfectly, some discovered it can change some reality. So they mark this sign as can be dangerous.", "   I bring one of its popular powers into the card. Astral magicians named it \"Fair Fight\". It cleanses buffs and debuffs from all fighters in the arena, to prevent cheating."}, new String[]{"   However, big note for the use of Fair Fight. It seems that Libra somehow control over it. While it is in active, other zodiac cards will not work properly. This seems to be another mysterious power of Libra.", "   Another power I bring into flipped card \"Effect Sharing\". The card will share part of buffs and debuffs from the user to targets. But seems to only work with effects in the type of status, instant effects can not be shared."})));
+            list.add(new GUIManager.Register.GUI("book", "False Divination - Card Wiki 8", () -> generateAdvancedSpellFalseDivinationCardWiki(8, "", new String[]{"",""}, new String[]{""})));
+            list.add(new GUIManager.Register.GUI("book", "False Divination - Card Wiki 9", () -> generateAdvancedSpellFalseDivinationCardWiki(9, "", new String[]{"",""}, new String[]{""})));
+            list.add(new GUIManager.Register.GUI("book", "False Divination - Card Wiki 10", () -> generateAdvancedSpellFalseDivinationCardWiki(10, "", new String[]{"",""}, new String[]{""})));
+            list.add(new GUIManager.Register.GUI("book", "False Divination - Card Wiki 11", () -> generateAdvancedSpellFalseDivinationCardWiki(11, "", new String[]{"",""}, new String[]{""})));
+            list.add(new GUIManager.Register.GUI("book", "False Divination - Card Wiki 12", () -> generateAdvancedSpellFalseDivinationCardWiki(12, "", new String[]{"",""}, new String[]{""})));
+            list.add(new GUIManager.Register.GUI("book", "False Divination - Card Wiki 13", () -> generateAdvancedSpellFalseDivinationCardWiki(13, "", new String[]{"",""}, new String[]{""})));
 
-            list.add(new RegisterGUI.GUI("book", "False Divination - Wiki", () -> {
+            list.add(new GUIManager.Register.GUI("book", "False Divination - Wiki", () -> {
 
                 generateBackground();
 
@@ -365,7 +309,7 @@ public class HandcodeGUI {
                 ScreenDrawing.Position.addZ(8);
                 ScreenDrawing.ComponentOverlay.Text.drawBasic(ScreenDrawing.NORMAL_FONT_SCALE, "Current Empower");
                 ScreenDrawing.Position.addZ(4);
-                ScreenDrawing.ComponentOverlay.Text.drawBasic(ScreenDrawing.NORMAL_FONT_SCALE, "- Sign : " + SpellA1.getNameFromNumber((int) NBTManager.Mob.getNumber(ScreenDrawing.player_local, "spell_a1", "empowered_card")));
+                ScreenDrawing.ComponentOverlay.Text.drawBasic(ScreenDrawing.NORMAL_FONT_SCALE, "- Sign : " + SpellA1FalseDivination.getZodiacNameFromNumber((int) NBTManager.Mob.getNumber(ScreenDrawing.player_local, "spell_a1", "empowered_card")));
                 ScreenDrawing.Position.addZ(4);
                 ScreenDrawing.ComponentOverlay.Text.drawBasic(ScreenDrawing.NORMAL_FONT_SCALE, "- Level : " + (int) NBTManager.Mob.getNumber(ScreenDrawing.player_local, "spell_a1", "empowered_card_level"));
                 ScreenDrawing.Position.addZ(4);
@@ -387,37 +331,39 @@ public class HandcodeGUI {
 
             }));
 
-            list.add(new RegisterGUI.GUI("book", "False Divination - Target Mark", () -> {
+            list.add(new GUIManager.Register.GUI("book", "False Divination - Target Mark", () -> {
 
                 generateBackground();
 
                 ScreenDrawing.Position.set(ScreenDrawing.Anchor.Type.CENTER, 8 * -22 + 0, 8 * -12 + 0);
-                ScreenDrawing.ComponentWidget.Board.drawEntity("Target Mark", Utils.Tag.getSystemUser(ScreenDrawing.player_local, "spell_a1_target_mark"), "You can mark specific targets you want to give effects using this list. After adding them, you can enable target mode \"Mark\" in the card settings page.");
+                ScreenDrawing.ComponentWidget.Board.drawEntity("Target Mark", Utils.Tag.getSystemUser(ScreenDrawing.player_local, "spell_a1_target_mark"), "Creature mark list for false divination spell. You can mark specific targets you want to give effects using this list. After adding them, you can enable target mode \"Mark\" in the card settings page.");
 
             }));
 
-            list.add(new RegisterGUI.GUI("book", "False Divination - Settings 1", () -> {
+            list.add(new GUIManager.Register.GUI("book", "False Divination - Settings 1", () -> {
 
                 generateBackground();
 
                 ScreenDrawing.Position.set(ScreenDrawing.Anchor.Type.CENTER, 8 * -22 + 0, 8 * -12 + 0);
                 ScreenDrawing.ComponentOverlay.Text.drawBasic(1, "General Settings");
                 ScreenDrawing.Position.addZ(8);
-                ScreenDrawing.ComponentWidget.Switch.drawText("spell_a1", "is_pause_all", "Pause All Cards");
+                ScreenDrawing.ComponentWidget.Switch.drawText("spell_a1", "is_pause", "Pause All Cards");
                 ScreenDrawing.Position.addZ(2);
                 ScreenDrawing.ComponentWidget.Switch.drawText("spell_a1", "is_overlay_enable", "Show Overlay While Active");
                 ScreenDrawing.Position.addZ(2);
                 ScreenDrawing.ComponentWidget.Switch.drawText("spell_a1", "is_reverse_rotation", "Reverse Rotation");
                 ScreenDrawing.Position.addZ(8);
-                ScreenDrawing.ComponentWidget.Slider.drawText(160, 1, 100, 1, "spell_a1", "radius", "Radius");
+                ScreenDrawing.ComponentWidget.Slider.drawText(160, 1, SpellA1FalseDivination.MAX_RADIUS, 1, "spell_a1", "radius", "Radius");
                 ScreenDrawing.Position.addZ(4);
-                ScreenDrawing.ComponentWidget.Slider.drawText(160, 0, 100, 1, "spell_a1", "radius_touch_ground", "Radius Touch Ground");
+                ScreenDrawing.ComponentWidget.Slider.drawText(160, 0, SpellA1FalseDivination.MAX_RADIUS, 1, "spell_a1", "radius_touch_ground", "Radius Touch Ground");
 
-                ScreenDrawing.Position.set(ScreenDrawing.Anchor.Type.CENTER, 8 * -22 + 0, 8 * 6 + 5);
+                ScreenDrawing.Position.set(ScreenDrawing.Anchor.Type.CENTER, 8 * -22 + 0, 8 * 6 + 2);
 
                 ScreenDrawing.ComponentWidget.ButtonNormal.drawText(160, "Activate Effects", () -> {
 
-                    NetworkManager.runServer("gui", "spell_a1_activate_effects", new CompoundTag());
+                    CompoundTag tag = new CompoundTag();
+                    tag.putBoolean("is_activate", true);
+                    NetworkManager.runServer("gui", "spell_a1_activate_effects", tag);
 
                 });
 
@@ -425,7 +371,9 @@ public class HandcodeGUI {
 
                 ScreenDrawing.ComponentWidget.ButtonNormal.drawText(160, "Deactivate Effects", () -> {
 
-                    NetworkManager.runServer("gui", "spell_a1_deactivate_effect", new CompoundTag());
+                    CompoundTag tag = new CompoundTag();
+                    tag.putBoolean("is_activate", false);
+                    NetworkManager.runServer("gui", "spell_a1_activate_effects", tag);
 
                 });
 
@@ -434,7 +382,9 @@ public class HandcodeGUI {
 
                 ScreenDrawing.ComponentWidget.ButtonNormal.drawText(79, "Activate Cards", () -> {
 
-                    NetworkManager.runServer("gui", "spell_a1_activate_cards", new CompoundTag());
+                    CompoundTag tag = new CompoundTag();
+                    tag.putBoolean("is_activate", true);
+                    NetworkManager.runServer("gui", "spell_a1_activate_cards", tag);
 
                 });
 
@@ -443,59 +393,61 @@ public class HandcodeGUI {
 
                 ScreenDrawing.ComponentWidget.ButtonNormal.drawText(79, "Deactivate Cards", () -> {
 
-                    NetworkManager.runServer("gui", "spell_a1_deactivate_cards", new CompoundTag());
+                    CompoundTag tag = new CompoundTag();
+                    tag.putBoolean("is_activate", false);
+                    NetworkManager.runServer("gui", "spell_a1_activate_cards", tag);
 
                 });
 
-                generateAdvancedSpellFalseDivinationCardSettings(true, "Aries", 1, 60 * 3, 60 * 5);
+                generateAdvancedSpellFalseDivinationCardSettings(true, "Aries", 1, SpellA1FalseDivination.CAPACITY_PER_MANA_1_POSITIVE, SpellA1FalseDivination.CAPACITY_PER_MANA_1_NEGATIVE);
 
             }));
 
-            list.add(new RegisterGUI.GUI("book", "False Divination - Settings 2", () -> {
+            list.add(new GUIManager.Register.GUI("book", "False Divination - Settings 2", () -> {
 
                 generateBackground();
-                generateAdvancedSpellFalseDivinationCardSettings(false, "Taurus", 2, 60 * 1, 60 * 5);
-                generateAdvancedSpellFalseDivinationCardSettings(true, "Gemini", 3, 60 * 2, 60 * 5);
+                generateAdvancedSpellFalseDivinationCardSettings(false, "Taurus", 2, SpellA1FalseDivination.CAPACITY_PER_MANA_2_POSITIVE, SpellA1FalseDivination.CAPACITY_PER_MANA_2_NEGATIVE);
+                generateAdvancedSpellFalseDivinationCardSettings(true, "Gemini", 3, SpellA1FalseDivination.CAPACITY_PER_MANA_3_POSITIVE, SpellA1FalseDivination.CAPACITY_PER_MANA_3_NEGATIVE);
 
             }));
 
-            list.add(new RegisterGUI.GUI("book", "False Divination - Settings 3", () -> {
+            list.add(new GUIManager.Register.GUI("book", "False Divination - Settings 3", () -> {
 
                 generateBackground();
-                generateAdvancedSpellFalseDivinationCardSettings(false, "Cancer", 4, 60 * 3, 60 * 3);
-                generateAdvancedSpellFalseDivinationCardSettings(true, "Leo", 5, 60 * 1, 60 * 4);
+                generateAdvancedSpellFalseDivinationCardSettings(false, "Cancer", 4, SpellA1FalseDivination.CAPACITY_PER_MANA_4_POSITIVE, SpellA1FalseDivination.CAPACITY_PER_MANA_4_NEGATIVE);
+                generateAdvancedSpellFalseDivinationCardSettings(true, "Leo", 5, SpellA1FalseDivination.CAPACITY_PER_MANA_5_POSITIVE, SpellA1FalseDivination.CAPACITY_PER_MANA_5_NEGATIVE);
 
             }));
 
-            list.add(new RegisterGUI.GUI("book", "False Divination - Settings 4", () -> {
+            list.add(new GUIManager.Register.GUI("book", "False Divination - Settings 4", () -> {
 
                 generateBackground();
-                generateAdvancedSpellFalseDivinationCardSettings(false, "Virgo", 6, 60 * 1, 60 * 2);
-                generateAdvancedSpellFalseDivinationCardSettings(true, "Libra", 7, 60 * 1, 60 * 1);
+                generateAdvancedSpellFalseDivinationCardSettings(false, "Virgo", 6, SpellA1FalseDivination.CAPACITY_PER_MANA_6_POSITIVE, SpellA1FalseDivination.CAPACITY_PER_MANA_6_NEGATIVE);
+                generateAdvancedSpellFalseDivinationCardSettings(true, "Libra", 7, SpellA1FalseDivination.CAPACITY_PER_MANA_7_POSITIVE, SpellA1FalseDivination.CAPACITY_PER_MANA_7_NEGATIVE);
 
             }));
 
-            list.add(new RegisterGUI.GUI("book", "False Divination - Settings 5", () -> {
+            list.add(new GUIManager.Register.GUI("book", "False Divination - Settings 5", () -> {
 
                 generateBackground();
-                generateAdvancedSpellFalseDivinationCardSettings(false, "Scorpio", 8, 60 * 3, 60 * 2);
-                generateAdvancedSpellFalseDivinationCardSettings(true, "Sagittarius", 9, 60 * 2, 60 * 4);
+                generateAdvancedSpellFalseDivinationCardSettings(false, "Scorpio", 8, SpellA1FalseDivination.CAPACITY_PER_MANA_8_POSITIVE, SpellA1FalseDivination.CAPACITY_PER_MANA_8_NEGATIVE);
+                generateAdvancedSpellFalseDivinationCardSettings(true, "Sagittarius", 9, SpellA1FalseDivination.CAPACITY_PER_MANA_9_POSITIVE, SpellA1FalseDivination.CAPACITY_PER_MANA_9_NEGATIVE);
 
             }));
 
-            list.add(new RegisterGUI.GUI("book", "False Divination - Settings 6", () -> {
+            list.add(new GUIManager.Register.GUI("book", "False Divination - Settings 6", () -> {
 
                 generateBackground();
-                generateAdvancedSpellFalseDivinationCardSettings(false, "Capricorn", 10, 60 * 1, 60 * 3);
-                generateAdvancedSpellFalseDivinationCardSettings(true, "Aquarius", 11, 60 * 2, 60 * 3);
+                generateAdvancedSpellFalseDivinationCardSettings(false, "Capricorn", 10, SpellA1FalseDivination.CAPACITY_PER_MANA_10_POSITIVE, SpellA1FalseDivination.CAPACITY_PER_MANA_10_NEGATIVE);
+                generateAdvancedSpellFalseDivinationCardSettings(true, "Aquarius", 11, SpellA1FalseDivination.CAPACITY_PER_MANA_11_POSITIVE, SpellA1FalseDivination.CAPACITY_PER_MANA_11_NEGATIVE);
 
             }));
 
-            list.add(new RegisterGUI.GUI("book", "False Divination - Settings 7", () -> {
+            list.add(new GUIManager.Register.GUI("book", "False Divination - Settings 7", () -> {
 
                 generateBackground();
-                generateAdvancedSpellFalseDivinationCardSettings(false, "Pisces", 12, 60 * 2, 60 * 3);
-                generateAdvancedSpellFalseDivinationCardSettings(true, "Ophiuchus", 13, 60 * 1, 60 * 1);
+                generateAdvancedSpellFalseDivinationCardSettings(false, "Pisces", 12, SpellA1FalseDivination.CAPACITY_PER_MANA_12_POSITIVE, SpellA1FalseDivination.CAPACITY_PER_MANA_12_NEGATIVE);
+                generateAdvancedSpellFalseDivinationCardSettings(true, "Ophiuchus", 13, SpellA1FalseDivination.CAPACITY_PER_MANA_13_POSITIVE, SpellA1FalseDivination.CAPACITY_PER_MANA_13_NEGATIVE);
 
             }));
 
@@ -878,7 +830,7 @@ public class HandcodeGUI {
         ScreenDrawing.Position.add(2, 2);
         ScreenDrawing.ComponentOverlay.Image.drawBasic(32, 32, "tanscomplexmagic:textures/block/spell_a1_card" + number + ".png");
         ScreenDrawing.Position.set(ScreenDrawing.Anchor.Type.CENTER, 8 * -18 + 0, 8 * -10 - 3);
-        ScreenDrawing.ComponentOverlay.Text.drawCenteredSideRight(1, SpellA1.getNameFromNumber(number));
+        ScreenDrawing.ComponentOverlay.Text.drawCenteredSideRight(1, SpellA1FalseDivination.getZodiacNameFromNumber(number));
         ScreenDrawing.Position.set(ScreenDrawing.Anchor.Type.CENTER, 8 * -18 + 0, 8 * -9 - 1);
         ScreenDrawing.ComponentOverlay.Text.drawCenteredSideRight(ScreenDrawing.NORMAL_FONT_SCALE, caption);
 
@@ -983,69 +935,48 @@ public class HandcodeGUI {
 
             }
 
-            ScreenDrawing.Position.setZ(26);
-            ScreenDrawing.ComponentWidget.Slider.drawTextWithSuffix(160, 0, NBTManager.Mob.getNumber(ScreenDrawing.player_local, "spell_a1", "capacitor_max_positive" + number), 1, "spell_a1", "capacitor_positive" + number, "Capacitor Positive", empowered_positive);
-            ScreenDrawing.Position.addZ(2);
-            ScreenDrawing.Position.setMark(1);
-            int mana = Mana.get(ScreenDrawing.player_local)[0];
-
-            ScreenDrawing.ComponentWidget.ButtonNormal.drawTextLockable(79, true, mana < 1, "+" + capacitor_per_mana_positive + " / 1 Mana", "+" + capacitor_per_mana_positive + " / 1 Mana", () -> {
-
-                CompoundTag tag = new CompoundTag();
-                tag.putInt("number", number);
-                tag.putString("positive_negative", "positive");
-                tag.putInt("capacitor_per_mana", capacitor_per_mana_positive);
-                tag.putInt("mana", 1);
-                NetworkManager.runServer("gui", "spell_a1_buy", tag);
-
-            });
-
-            ScreenDrawing.Position.returnMark(1);
-            ScreenDrawing.Position.addX(81);
-
-            ScreenDrawing.ComponentWidget.ButtonNormal.drawTextLockable(79, true, mana < 10, "+" + capacitor_per_mana_positive * 10 + " / 10 Mana", "+" + capacitor_per_mana_positive * 10 + " / 10 Mana", () -> {
-
-                CompoundTag tag = new CompoundTag();
-                tag.putInt("number", number);
-                tag.putString("positive_negative", "positive");
-                tag.putInt("capacitor_per_mana", capacitor_per_mana_positive);
-                tag.putInt("mana", 10);
-                NetworkManager.runServer("gui", "spell_a1_buy", tag);
-
-            });
-
-            ScreenDrawing.Position.returnMarkX(1);
             ScreenDrawing.Position.addZ(8);
-            ScreenDrawing.ComponentWidget.Slider.drawTextWithSuffix(160, 0, NBTManager.Mob.getNumber(ScreenDrawing.player_local, "spell_a1", "capacitor_max_negative" + number), 1, "spell_a1", "capacitor_negative" + number, "Capacitor Negative", empowered_negative);
-            ScreenDrawing.Position.addZ(2);
-            ScreenDrawing.Position.setMark(1);
-
-            ScreenDrawing.ComponentWidget.ButtonNormal.drawTextLockable(79, true, mana < 1, "+" + capacitor_per_mana_negative + " / 1 Mana", "+" + capacitor_per_mana_negative + " / 1 Mana", () -> {
-
-                CompoundTag tag = new CompoundTag();
-                tag.putInt("number", number);
-                tag.putString("positive_negative", "negative");
-                tag.putInt("capacitor_per_mana", capacitor_per_mana_positive);
-                tag.putInt("mana", 1);
-                NetworkManager.runServer("gui", "spell_a1_buy", tag);
-
-            });
-
-            ScreenDrawing.Position.returnMark(1);
-            ScreenDrawing.Position.addX(81);
-
-            ScreenDrawing.ComponentWidget.ButtonNormal.drawTextLockable(79, true, mana < 10, "+" + capacitor_per_mana_negative * 10 + " / 10 Mana", "+" + capacitor_per_mana_negative * 10 + " / 10 Mana", () -> {
-
-                CompoundTag tag = new CompoundTag();
-                tag.putInt("number", number);
-                tag.putString("positive_negative", "negative");
-                tag.putInt("capacitor_per_mana", capacitor_per_mana_positive);
-                tag.putInt("mana", 10);
-                NetworkManager.runServer("gui", "spell_a1_buy", tag);
-
-            });
+            drawCapacitor("Capacitor Positive", empowered_positive, "spell_a1", "capacitor_positive" + number, capacitor_per_mana_positive);
+            ScreenDrawing.Position.addZ(4);
+            drawCapacitor("Capacitor Negative", empowered_negative, "spell_a1", "capacitor_negative" + number, capacitor_per_mana_negative);
 
         }
+
+    }
+
+    private static void drawCapacitor (String text, String text_suffix, String nbt_category, String nbt_name, int capacitor_per_mana) {
+
+        int mana = Mana.get(ScreenDrawing.player_local)[0];
+
+        ScreenDrawing.ComponentWidget.Slider.drawTextWithSuffix(160, 0, NBTManager.Mob.getNumber(ScreenDrawing.player_local, nbt_category, nbt_name + "_max"), 1, nbt_category, nbt_name, text, text_suffix);
+        ScreenDrawing.Position.addZ(2);
+        ScreenDrawing.Position.setMark(1);
+
+        ScreenDrawing.ComponentWidget.ButtonNormal.drawTextLockable(79, true, mana < 1, "+" + capacitor_per_mana + " / 1 Mana", "+" + capacitor_per_mana + " / 1 Mana", () -> {
+
+            CompoundTag tag = new CompoundTag();
+            tag.putInt("mana", 1);
+            tag.putString("nbt_category", nbt_category);
+            tag.putString("nbt_name", nbt_name);
+            NetworkManager.runServer("gui", "buy_capacitor", tag);
+
+        });
+
+        ScreenDrawing.Position.setMark(2);
+        ScreenDrawing.Position.returnMark(1);
+        ScreenDrawing.Position.addX(81);
+
+        ScreenDrawing.ComponentWidget.ButtonNormal.drawTextLockable(79, true, mana < 10, "+" + capacitor_per_mana * 10 + " / 10 Mana", "+" + capacitor_per_mana * 10 + " / 10 Mana", () -> {
+
+            CompoundTag tag = new CompoundTag();
+            tag.putInt("mana", 10);
+            tag.putString("nbt_category", nbt_category);
+            tag.putString("nbt_name", nbt_name);
+            NetworkManager.runServer("gui", "buy_capacitor", tag);
+
+        });
+
+        ScreenDrawing.Position.returnMark(2);
 
     }
 

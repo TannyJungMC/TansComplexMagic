@@ -22,6 +22,7 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.biome.Biome;
@@ -136,7 +137,7 @@ public class GameUtils {
 
 	}
 
-	public static void spawnParticle (ServerLevel level_server, Vec3 vec3, double spreadX, double spreadY, double spreadZ, double speed, int count, String id) {
+	private static void spawnParticle (ServerLevel level_server, Vec3 vec3, double spreadX, double spreadY, double spreadZ, double speed, int count, String id) {
 
 		ParticleType<?> particle = level_server.registryAccess().registryOrThrow(Registries.PARTICLE_TYPE).get(ResourceLocation.parse(id));
 
@@ -146,11 +147,24 @@ public class GameUtils {
 
 		}
 
-		for (ServerPlayer player : level_server.players()) {
+		for (ServerPlayer scan : level_server.players()) {
 
-			level_server.sendParticles(player, (ParticleOptions) particle, true, vec3.x, vec3.y, vec3.z, count, spreadX, spreadY, spreadZ, speed);
+			level_server.sendParticles(scan, (ParticleOptions) particle, true, vec3.x, vec3.y, vec3.z, count, spreadX, spreadY, spreadZ, speed);
 
 		}
+
+	}
+
+	public static void spawnParticleBasic (ServerLevel level_server, Vec3 vec3, double spreadX, double spreadY, double spreadZ, double speed, int count, String id) {
+
+		spawnParticle(level_server, vec3, spreadX, spreadY, spreadZ, speed, count, id);
+
+	}
+
+	public static void spawnParticleRay (ServerLevel level_server, Vec3 vec3_from, Vec3 vec3_to, double speed, String id) {
+
+		vec3_to = vec3_to.subtract(vec3_from).normalize();
+		spawnParticle(level_server, vec3_from, vec3_to.x, vec3_to.y, vec3_to.z, speed, 0, id);
 
 	}
 
@@ -184,7 +198,7 @@ public class GameUtils {
 			volume_min = (percent * 0.75) + 0.25;
 			double volume = volume_min * volume_max;
 
-			Core.DelayedWork.createBasic((int) Math.round(distance / 17.0), () -> {
+			Core.DelayWork.createBasicServerPre((int) Math.ceil(distance / 17.0), () -> {
 
 				player_server.connection.send(new ClientboundSoundPacket(Holder.direct(sound), SoundSource.AMBIENT, vec3.x, vec3.y, vec3.z, (float) volume, (float) pitch, level_server.getRandom().nextLong()));
 
@@ -194,71 +208,13 @@ public class GameUtils {
 
 	}
 
-	public static class Space {
+	public static void placeFeature (LevelAccessor level_accessor, BlockPos pos, String id) {
 
-		public static String getDimensionID (ServerLevel level_server) {
-
-			/*
-			(1.20.1) (1.21.1)
-			return level_server.dimension().location().toString();
-			(1.21.8)
-			return level_server.dimension().identifier().toString();
-			*/
-			return level_server.dimension().location().toString();
-
-		}
-
-		public static BlockPos getWorldSpawnPos (LevelAccessor level_accessor) {
-
-			/*
-			(1.20.1)
-			return new BlockPos(level_accessor.getLevelData().getXSpawn(), level_accessor.getLevelData().getYSpawn(), level_accessor.getLevelData().getZSpawn());
-			(1.21.1)
-			return level_accessor.getLevelData().getSpawnPos();
-			*/
-			return level_accessor.getLevelData().getSpawnPos();
-
-		}
-
-		public static int getBuildHeight (LevelAccessor level_accessor, boolean highest) {
-
-			if (highest == true) {
-
-				/*
-				(1.20.1) (1.21.1)
-				return level_accessor.getMaxBuildHeight() - 1;
-				(1.21.8)
-				return level_accessor.getMaxY() - 1;
-				*/
-				return level_accessor.getMaxBuildHeight() - 1;
-
-			} else {
-
-				/*
-				(1.20.1) (1.21.1)
-				return level_accessor.getMinBuildHeight() + 1;
-				(1.21.8)
-				return level_accessor.getMinY() + 1;
-				*/
-				return level_accessor.getMinBuildHeight() + 1;
-
-			}
-
-		}
-
-		public static boolean testChunkStatus (LevelAccessor level_accessor, ChunkPos chunk_pos, ChunkStatus status) {
-
-			return level_accessor.hasChunk(chunk_pos.x, chunk_pos.z) == true && level_accessor.getChunk(chunk_pos.x, chunk_pos.z).getHighestGeneratedStatus().isOrAfter(status) == true;
-
-		}
-
-		public static void placeFeature (LevelAccessor level_accessor, BlockPos pos, String id) {
-
-			WorldGenLevel level_world_gen = (WorldGenLevel) level_accessor;
-			HolderLookup.RegistryLookup<ConfiguredFeature<?, ?>> lookup = level_world_gen.registryAccess().lookupOrThrow(Registries.CONFIGURED_FEATURE);
-			ResourceKey<ConfiguredFeature<?, ?>> key = ResourceKey.create(Registries.CONFIGURED_FEATURE, ResourceLocation.parse(id));
-			ChunkGenerator chunk_generator = level_world_gen.getLevel().getChunkSource().getGenerator();
-			RandomSource random = level_world_gen.getRandom();
+		WorldGenLevel level_world_gen = (WorldGenLevel) level_accessor;
+		HolderLookup.RegistryLookup<ConfiguredFeature<?, ?>> lookup = level_world_gen.registryAccess().lookupOrThrow(Registries.CONFIGURED_FEATURE);
+		ResourceKey<ConfiguredFeature<?, ?>> key = ResourceKey.create(Registries.CONFIGURED_FEATURE, ResourceLocation.parse(id));
+		ChunkGenerator chunk_generator = level_world_gen.getLevel().getChunkSource().getGenerator();
+		RandomSource random = level_world_gen.getRandom();
 
 			/*
 			(1.20.1) (1.21.1)
@@ -266,7 +222,69 @@ public class GameUtils {
 			(1.21.8)
 			lookup.getValueOrThrow(key).place(level_world_gen, chunk_generator, random, pos);
 			*/
-			lookup.getOrThrow(key).value().place(level_world_gen, chunk_generator, random, pos);
+		lookup.getOrThrow(key).value().place(level_world_gen, chunk_generator, random, pos);
+
+	}
+
+	public static class Space {
+
+		public static String getDimensionID (Level level) {
+
+			/*
+			(1.20.1) (1.21.1)
+			return level.dimension().location().toString();
+			(1.21.8)
+			return level.dimension().identifier().toString();
+			*/
+			return level.dimension().location().toString();
+
+		}
+
+		public static BlockPos getWorldSpawnPos (Level level) {
+
+			/*
+			(1.20.1)
+			return new BlockPos(level.getLevelData().getXSpawn(), level.getLevelData().getYSpawn(), level.getLevelData().getZSpawn());
+			(1.21.1)
+			return level.getLevelData().getSpawnPos();
+			*/
+			return level.getLevelData().getSpawnPos();
+
+		}
+
+		public static int getBuildHeightLowest (Level level) {
+
+			/*
+			(1.20.1) (1.21.1)
+			return level.getMinBuildHeight() + 1;
+			(1.21.8)
+			return level.getMinY() + 1;
+			*/
+			return level.getMinBuildHeight() + 1;
+
+		}
+
+		public static int getBuildHeightHighest (Level level) {
+
+			/*
+			(1.20.1) (1.21.1)
+			return level.getMaxBuildHeight() - 1;
+			(1.21.8)
+			return level.getMaxY() - 1;
+			*/
+			return level.getMaxBuildHeight() - 1;
+
+		}
+
+		public static boolean isInsideBuildLimit (Level level, int posY) {
+
+			return getBuildHeightLowest(level) <= posY && getBuildHeightHighest(level) >= posY;
+
+		}
+
+		public static boolean testChunkStatus (Level level, ChunkPos chunk_pos, ChunkStatus status) {
+
+			return level.hasChunk(chunk_pos.x, chunk_pos.z) == true && level.getChunk(chunk_pos.x, chunk_pos.z).getHighestGeneratedStatus().isOrAfter(status) == true;
 
 		}
 
@@ -281,7 +299,7 @@ public class GameUtils {
 
 				if (chunk instanceof ProtoChunk == true) {
 
-					if (Space.testChunkStatus(level_world_gen, chunk_pos, ChunkStatus.CARVERS) == true) {
+					if (Space.testChunkStatus(level_server, chunk_pos, ChunkStatus.CARVERS) == true) {
 
 						return chunk.getHeight(type_normal, pos.getX(), pos.getZ()) + 1;
 
@@ -299,11 +317,7 @@ public class GameUtils {
 
 		}
 
-	}
-
-	public static class Environment {
-
-		public static boolean test (Holder<Biome> biome, String test) {
+		public static boolean testBiome (Holder<Biome> biome, String test) {
 
 			if (test.isEmpty() == true) {
 
@@ -323,7 +337,7 @@ public class GameUtils {
 
 					{
 
-						String biome_centerID = toID(biome);
+						String biome_centerID = getBiomeID(biome);
 
 						for (String split : test.split(" / ")) {
 
@@ -413,24 +427,24 @@ public class GameUtils {
 
 		}
 
-		public static String toID (Holder<Biome> biome) {
+		public static String getBiomeID (Holder<Biome> biome) {
 
 			String return_text = biome.toString().replace("Reference{ResourceKey[minecraft:worldgen/biome / ", "");
 			return return_text.substring(0, return_text.indexOf("]"));
 
 		}
 
-		public static Holder<Biome> getAt (LevelAccessor level_accessor, BlockPos pos) {
+		public static Holder<Biome> getBiomeAt (Level level, BlockPos pos) {
 
 			ChunkPos chunk_pos = new ChunkPos(pos);
 
-			if (Space.testChunkStatus(level_accessor, chunk_pos, ChunkStatus.BIOMES) == true) {
+			if (Space.testChunkStatus(level, chunk_pos, ChunkStatus.BIOMES) == true) {
 
-				return level_accessor.getChunk(chunk_pos.x, chunk_pos.z).getNoiseBiome(pos.getX() >> 2, pos.getY() >> 2, pos.getZ() >> 2);
+				return level.getChunk(chunk_pos.x, chunk_pos.z).getNoiseBiome(pos.getX() >> 2, pos.getY() >> 2, pos.getZ() >> 2);
 
 			} else {
 
-				return level_accessor.getUncachedNoiseBiome(pos.getX() >> 2, pos.getY() >> 2, pos.getZ() >> 2);
+				return level.getUncachedNoiseBiome(pos.getX() >> 2, pos.getY() >> 2, pos.getZ() >> 2);
 
 			}
 

@@ -5,7 +5,6 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
-import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CropBlock;
@@ -21,6 +20,96 @@ import java.util.Arrays;
 import java.util.List;
 
 public class BlockManager {
+
+    public static BlockState fromText (ServerLevel level_server, String data) {
+
+        BlockState block = null;
+
+        // Get Block
+        {
+
+            Block get = null;
+            String id = data;
+
+            if (id.endsWith("}") == true) {
+
+                id = id.substring(0, id.indexOf("{"));
+
+            }
+
+            if (id.endsWith("]") == true) {
+
+                id = id.substring(0, id.indexOf("["));
+
+            }
+
+            get = level_server.registryAccess().registryOrThrow(Registries.BLOCK).get(ResourceLocation.parse(id));
+
+            if (get == null) {
+
+                return Blocks.AIR.defaultBlockState();
+
+            }
+
+            block = get.defaultBlockState();
+
+        }
+
+        if (data.endsWith("}") == true) {
+
+            data = data.substring(0, data.indexOf("{"));
+            // TODO -> Put "{...}" from data into the block
+
+        }
+
+        if (data.endsWith("]") == true) {
+
+            {
+
+                String[] properties = data.substring(data.indexOf("[") + 1, data.length() - 1).split(",");
+
+                for (String scan : properties) {
+
+                    String[] get = scan.split("=");
+                    Property<?> test = block.getBlock().getStateDefinition().getProperty(get[0]);
+
+                    if (test instanceof BooleanProperty == true) {
+
+                        block = PropertyData.setLogic(block, get[0], Boolean.parseBoolean(get[1]));
+
+                    } else if (test instanceof IntegerProperty == true) {
+
+                        block = PropertyData.setNumber(block, get[0], Integer.parseInt(get[1]));
+
+                    } else if (test instanceof EnumProperty<?> == true) {
+
+                        block = PropertyData.setEnum(block, get[0], get[1]);
+
+                    }
+
+                }
+
+            }
+
+        }
+
+        return block;
+
+    }
+
+    public static String[] toText (BlockState block) {
+
+        String[] split = block.toString().substring("Block{".length()).split("}");
+
+        if (split.length == 1) {
+
+            split = new String[]{split[0], ""};
+
+        }
+
+        return split;
+
+    }
 
     public static boolean test (BlockState block, String test) {
 
@@ -161,18 +250,9 @@ public class BlockManager {
 
     private static void place (ServerLevel level_server, BlockPos pos, BlockState block, boolean is_world_gen) {
 
-        // World Height Limit
-        {
+        if (GameUtils.Space.isInsideBuildLimit(level_server, pos.getY()) == false) {
 
-            if (GameUtils.Space.getBuildHeight(level_server, false) > pos.getY()) {
-
-                return;
-
-            } else if (GameUtils.Space.getBuildHeight(level_server, true) < pos.getY()) {
-
-                return;
-
-            }
+            return;
 
         }
 
@@ -211,159 +291,37 @@ public class BlockManager {
 
     }
 
-    private static void remove (ServerLevel level_server, BlockPos pos, boolean is_world_gen) {
+    public static void removeBasic (ServerLevel level_server, BlockPos pos, boolean should_drop) {
 
-        // World Height Limit
-        {
+        if (GameUtils.Space.isInsideBuildLimit(level_server, pos.getY()) == false) {
 
-            if (GameUtils.Space.getBuildHeight(level_server, false) > pos.getY()) {
-
-                return;
-
-            } else if (GameUtils.Space.getBuildHeight(level_server, true) < pos.getY()) {
-
-                return;
-
-            }
+            return;
 
         }
 
-        BlockState block = null;
+        if (should_drop == true) {
 
-        if (level_server.isWaterAt(pos) == true) {
-
-            block = Blocks.WATER.defaultBlockState();
+            level_server.destroyBlock(pos, should_drop);
 
         } else {
 
-            block = Blocks.AIR.defaultBlockState();
+            level_server.removeBlock(pos, false);
 
         }
 
-        int type = 0;
-
-        if (is_world_gen == false) {
-
-            type = 2;
-
-        }
-
-        level_server.setBlock(pos, block, type);
-
-        if (is_world_gen == false) {
-
-            level_server.neighborChanged(pos.above(), level_server.getBlockState(pos.above()).getBlock(), pos);
-
-        }
-
-    }
-
-    public static void removeNormal (ServerLevel level_server, BlockPos pos) {
-
-        remove(level_server, pos, false);
+        level_server.neighborChanged(pos.above(), level_server.getBlockState(pos.above()).getBlock(), pos);
 
     }
 
     public static void removeWorldGen (ServerLevel level_server, BlockPos pos) {
 
-        remove(level_server, pos, true);
+        if (GameUtils.Space.isInsideBuildLimit(level_server, pos.getY()) == false) {
 
-    }
-
-    public static void removeDrop (ServerLevel level_server, BlockPos pos) {
-
-        ItemManager.spawn(level_server, pos.getCenter(), level_server.getBlockState(pos).getBlock().asItem().getDefaultInstance());
-        remove(level_server, pos, false);
-
-    }
-
-    public static BlockState fromText (LevelAccessor level_accessor, String data) {
-
-        BlockState block = null;
-
-        // Get Block
-        {
-
-            Block get = null;
-            String id = data;
-
-            if (id.endsWith("}") == true) {
-
-                id = id.substring(0, id.indexOf("{"));
-
-            }
-
-            if (id.endsWith("]") == true) {
-
-                id = id.substring(0, id.indexOf("["));
-
-            }
-
-            get = level_accessor.registryAccess().registryOrThrow(Registries.BLOCK).get(ResourceLocation.parse(id));
-
-            if (get == null) {
-
-                return Blocks.AIR.defaultBlockState();
-
-            }
-
-            block = get.defaultBlockState();
+            return;
 
         }
 
-        if (data.endsWith("}") == true) {
-
-            data = data.substring(0, data.indexOf("{"));
-            // TODO -> Put "{...}" from data into the block
-
-        }
-
-        if (data.endsWith("]") == true) {
-
-            {
-
-                String[] properties = data.substring(data.indexOf("[") + 1, data.length() - 1).split(",");
-
-                for (String scan : properties) {
-
-                    String[] get = scan.split("=");
-                    Property<?> test = block.getBlock().getStateDefinition().getProperty(get[0]);
-
-                    if (test instanceof BooleanProperty == true) {
-
-                        block = PropertyData.setLogic(block, get[0], Boolean.parseBoolean(get[1]));
-
-                    } else if (test instanceof IntegerProperty == true) {
-
-                        block = PropertyData.setNumber(block, get[0], Integer.parseInt(get[1]));
-
-                    } else if (test instanceof EnumProperty<?> == true) {
-
-                        block = PropertyData.setEnum(block, get[0], get[1]);
-
-                    }
-
-                }
-
-            }
-
-        }
-
-        return block;
-
-    }
-
-    public static String[] toText (BlockState block) {
-
-        String[] split = block.toString().substring("Block{".length()).split("}");
-
-        if (split.length == 1) {
-
-            split = new String[]{split[0], ""};
-
-        }
-
-        return split;
+        level_server.removeBlock(pos, false);
 
     }
 
@@ -444,6 +402,24 @@ public class BlockManager {
             placeNormal(level_server, pos, crop.getStateForAge(age));
 
         }
+
+    }
+
+    public static void setBreakProgress (ServerLevel level_server, BlockPos pos, int progress) {
+
+        if (progress > 9) {
+
+            return;
+
+        }
+
+        level_server.destroyBlockProgress(0, pos, progress);
+
+    }
+
+    public static double getHardness (ServerLevel level_server, BlockPos pos) {
+
+        return level_server.getBlockState(pos).getDestroySpeed(level_server, pos);
 
     }
 

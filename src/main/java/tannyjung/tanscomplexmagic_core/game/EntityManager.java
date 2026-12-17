@@ -10,6 +10,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
@@ -22,7 +23,7 @@ import java.util.function.Consumer;
 
 public class EntityManager {
 
-    private static Entity summon (ServerLevel level_server, Vec3 vec3, boolean is_always_show_name, String id, String name, String[] tags, String custom, boolean is_system) {
+    private static Entity summon (ServerLevel level_server, Vec3 vec3, String id, String name, String[] tags, String custom, boolean is_system) {
 
         EntityType<?> type = level_server.registryAccess().registryOrThrow(Registries.ENTITY_TYPE).get(ResourceLocation.parse(id));
 
@@ -53,12 +54,6 @@ public class EntityManager {
 
         }
 
-        if (is_always_show_name == true) {
-
-            entity.setCustomNameVisible(true);
-
-        }
-
         entity.setCustomName(Component.literal(name));
 
         for (String get : tags) {
@@ -73,45 +68,37 @@ public class EntityManager {
 
     }
 
-    public static Entity summonSystem (ServerLevel level_server, Vec3 vec3, boolean is_always_show_name, String id, String name, String[] tags, String custom) {
+    public static Entity summonBasic (ServerLevel level_server, Vec3 vec3, String id, String name, String[] tags, String custom) {
 
-        return summon(level_server, vec3, is_always_show_name, id, name, tags, custom, true);
-
-    }
-
-    public static Entity summonNonSystem (ServerLevel level_server, Vec3 vec3, boolean is_always_show_name, String id, String name, String[] tags, String custom) {
-
-        return summon(level_server, vec3, is_always_show_name, id, name, tags, custom, false);
+        return summon(level_server, vec3, id, name, tags, custom, false);
 
     }
 
-    private static void summonWorldGen (ServerLevel level_server, Vec3 vec3, String id, String name, String[] tags, String custom, Consumer<Entity> consumer, boolean is_system) {
+    public static Entity summonBasicWithSystemTags (ServerLevel level_server, Vec3 vec3, String id, String name, String[] tags, String custom) {
+
+        return summon(level_server, vec3, id, name, tags, custom, true);
+
+    }
+
+    public static Entity summonMarker (ServerLevel level_server, Vec3 vec3, String name, String[] tags, String custom) {
+
+        return summon(level_server, vec3, "minecraft:marker", name, tags, custom, false);
+
+    }
+
+    public static void summonMarkerWorldGen (ServerLevel level_server, Vec3 vec3, String id, String name, String[] tags, String custom, Consumer<Entity> consumer) {
 
         level_server.getServer().execute(() -> {
 
-            Entity entity = summon(level_server, vec3, false, id, name, tags, custom, is_system);
-
-            if (consumer == null) {
-
-                return;
-
-            }
-
-            consumer.accept(entity);
+            consumer.accept(summon(level_server, vec3, id, name, tags, custom, true));
 
         });
 
     }
 
-    public static void summonWorldGenSystem (ServerLevel level_server, Vec3 vec3, String id, String name, String[] tags, String custom, Consumer<Entity> consumer) {
+    public static Entity summonAnchor (ServerLevel level_server, Vec3 vec3, String name, String[] tags) {
 
-        summonWorldGen(level_server, vec3, id, name, tags, custom, consumer, true);
-
-    }
-
-    public static void summonWorldGenNonSystem (ServerLevel level_server, Vec3 vec3, String id, String name, String[] tags, String custom, Consumer<Entity> consumer) {
-
-        summonWorldGen(level_server, vec3, id, name, tags, custom, consumer, false);
+        return DisplayManager.summonItem(level_server, vec3, 0, 0, 0, 0, false, name, tags, "");
 
     }
 
@@ -139,9 +126,49 @@ public class EntityManager {
 
     }
 
-    public static Entity getTarget (Entity entity) {
+    public static void go (Entity entity, Vec3 vec3, double speed) {
 
         if (entity instanceof Mob mob) {
+
+            mob.getNavigation().moveTo(vec3.x, vec3.y, vec3.z, speed);
+
+        }
+
+    }
+
+    public static void damage (Entity entity_victim, Entity entity_attacker, int amount) {
+
+        entity_victim.hurt(new DamageSource(entity_victim.damageSources().generic().typeHolder(), entity_attacker), amount);
+
+    }
+
+    public static void setAlwaysNameVisible (Entity entity, boolean value) {
+
+        entity.setCustomNameVisible(value);
+
+    }
+
+    public static void addTag (Entity entity, String tag) {
+
+        entity.addTag(tag);
+        EntityManager.Population.forceAdd(entity);
+
+    }
+
+    public static void removeTag (Entity entity, String tag) {
+
+        entity.removeTag(tag);
+        EntityManager.Population.forceRemove(entity, true);
+
+    }
+
+    public static Entity getTarget (Entity entity) {
+
+        if (entity instanceof ServerPlayer player_server) {
+
+            return player_server.getLastHurtMob();
+
+        } else if (entity instanceof Mob mob) {
 
             return mob.getTarget();
 
@@ -169,7 +196,7 @@ public class EntityManager {
 
         if (entity instanceof Mob mob) {
 
-            Entity entity_summon = summon((ServerLevel) entity.level(), entity.position(), false, "minecraft:chicken", "", new String[]{}, "", true);
+            Entity entity_summon = summonBasicWithSystemTags((ServerLevel) entity.level(), entity.position(), "minecraft:chicken", "", new String[]{}, "");
 
             if (entity_summon == null) {
 
@@ -184,41 +211,10 @@ public class EntityManager {
 
     }
 
-    public static void go (Entity entity, Vec3 vec3, double speed) {
-
-        if (entity instanceof Mob mob) {
-
-            mob.getNavigation().moveTo(vec3.x, vec3.y, vec3.z, speed);
-
-        }
-
-    }
-
-    public static void damage (Entity entity_victim, Entity entity_attacker, int amount) {
-
-        entity_victim.hurt(new DamageSource(entity_victim.damageSources().generic().typeHolder(), entity_attacker), amount);
-
-    }
-
-    public static void addTag (Entity entity, String tag) {
-
-        entity.addTag(tag);
-        Population.forceAdd(entity);
-
-    }
-
-    public static void removeTag (Entity entity, String tag) {
-
-        entity.removeTag(tag);
-        Population.forceRemove(entity, true);
-
-    }
-
     public static class Population {
 
-        private record Request(String id, String name, List<String> tags) {}
+        private record Request (String id, String name, List<String> tags) {}
         private static final Map<String, Map<Request, List<Entity>>> population = new HashMap<>();
-        private static final  Map<String, Set<Request>> pause_updatable = new HashMap<>();
 
         public static void refresh () {
 
@@ -233,7 +229,7 @@ public class EntityManager {
 
                 if (request.id.isEmpty() == false) {
 
-                    String id = getID(entity);
+                    String id = EntityManager.getID(entity);
 
                     if (request.id.startsWith("!") == true) {
 
@@ -337,7 +333,8 @@ public class EntityManager {
 
         public static void forceAdd (Entity entity) {
 
-            Map<Request, List<Entity>> map = population.get(GameUtils.Space.getDimensionID((ServerLevel) entity.level()));
+            String dimension = GameUtils.Space.getDimensionID(entity.level());
+            Map<Request, List<Entity>> map = population.get(dimension);
 
             if (map == null) {
 
@@ -361,19 +358,12 @@ public class EntityManager {
 
         public static void forceRemove (Entity entity, boolean is_instant) {
 
-            Map<Request, List<Entity>> map = population.get(GameUtils.Space.getDimensionID((ServerLevel) entity.level()));
+            String dimension = GameUtils.Space.getDimensionID(entity.level());
+            Map<Request, List<Entity>> map = population.get(dimension);
 
             if (map == null) {
 
                 return;
-
-            }
-
-            int tick = 0;
-
-            if (is_instant == false) {
-
-                tick = 1;
 
             }
 
@@ -385,17 +375,17 @@ public class EntityManager {
 
                 }
 
-                Core.DelayedWork.createBasic(tick, () -> {
+                Runnable runnable = () -> entry.getValue().removeIf(scan -> scan.getId() == entity.getId());
 
-                    if (entry.getValue() == null) {
+                if (is_instant == true) {
 
-                        return;
+                    runnable.run();
 
-                    }
+                } else {
 
-                    entry.getValue().removeIf(scan -> scan.getId() == entity.getId());
+                    Core.DelayWork.createBasicServerPre(1, runnable);
 
-                });
+                }
 
             }
 
@@ -542,15 +532,15 @@ public class EntityManager {
 
         }
 
-        public static List<ServerPlayer> filterPlayerServer (List<Entity> entities) {
+        public static List<Player> filterPlayer (List<Entity> entities) {
 
-            List<ServerPlayer> list = new ArrayList<>();
+            List<Player> list = new ArrayList<>();
 
             for (Entity entity : entities) {
 
-                if (entity instanceof ServerPlayer test) {
+                if (entity instanceof Player player) {
 
-                    list.add(test);
+                    list.add(player);
 
                 }
 

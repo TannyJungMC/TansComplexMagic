@@ -1,4 +1,4 @@
-package tannyjung.tanscomplexmagic_core;
+package tannyjung.tanscomplexmagic_core.game;
 
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.BoolArgumentType;
@@ -12,7 +12,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.phys.Vec3;
-import tannyjung.tanscomplexmagic_core.game.GameUtils;
+import tannyjung.tanscomplexmagic_core.Core;
 import tannyjung.tanscomplexmagic_core.outside.custom.TXTFunction;
 import tannyjung.tanscomplexmagic_core.outside.TimeUtils;
 import tannyjung.tanscomplexmagic_core.outside.custom.CustomPackMain;
@@ -22,7 +22,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
-public class RegisterCommand {
+public class CommandMaker {
 
     public record Command (boolean is_for_all_players, Type type, String[] structure, Runnable runnable) {}
     public static ServerLevel level_server = null;

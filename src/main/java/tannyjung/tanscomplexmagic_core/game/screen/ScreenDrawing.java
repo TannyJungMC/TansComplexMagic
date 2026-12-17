@@ -13,7 +13,8 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import tannyjung.tanscomplexmagic_core.Core;
-import tannyjung.tanscomplexmagic_core.outside.network.NetworkManager;
+import tannyjung.tanscomplexmagic_core.outside.FileManager;
+import tannyjung.tanscomplexmagic_core.outside.NetworkManager;
 import tannyjung.tanscomplexmagic_core.outside.OutsideUtils;
 
 import javax.imageio.ImageIO;
@@ -386,7 +387,16 @@ public class ScreenDrawing {
 
                 int posX = Anchor.at_graphicX + Position.posX;
                 int posZ = Anchor.at_graphicZ + Position.posZ;
-                graphic.blit(ResourceLocation.parse(path), posX, posZ, slideX, slideZ, split_sizeX, split_sizeZ, overall_sizeX, overall_sizeZ);
+                ResourceLocation location = ResourceLocation.parse(path);
+
+                if (Minecraft.getInstance().getTextureManager().getTexture(location) == null) {
+
+                    FileManager.writeTXT(Core.path_folder_config + "/status.txt", "Error texture -> " + path, false);
+                    return;
+
+                }
+
+                graphic.blit(location, posX, posZ, slideX, slideZ, split_sizeX, split_sizeZ, overall_sizeX, overall_sizeZ);
 
             }
 
@@ -480,12 +490,12 @@ public class ScreenDrawing {
 
                                     }
 
-                                /*
-                                (1.20.1) (1.21.1)
-                                Minecraft.getInstance().getTextureManager().register(ResourceLocation.parse(id_final), new DynamicTexture(native_image));
-                                (1.21.8)
-                                Minecraft.getInstance().getTextureManager().register(location, new DynamicTexture(() -> "test", native_image));
-                                */
+                                    /*
+                                    (1.20.1) (1.21.1)
+                                    Minecraft.getInstance().getTextureManager().register(ResourceLocation.parse(id_final), new DynamicTexture(native_image));
+                                    (1.21.8)
+                                    Minecraft.getInstance().getTextureManager().register(location, new DynamicTexture(() -> "test", native_image));
+                                    */
                                     Minecraft.getInstance().getTextureManager().register(ResourceLocation.parse(id_final), new DynamicTexture(native_image));
 
                                     Storage.online_status.put(id_final, "available");
@@ -811,7 +821,7 @@ public class ScreenDrawing {
                         extra.putString("nbt_category", nbt_category);
                         extra.putString("nbt_name", nbt_name);
                         extra.putString("nbt_value", value);
-                        NetworkManager.runServerCore("gui", "text_box", extra);
+                        NetworkManager.runServer("gui", "text_box", extra);
 
                     });
 
@@ -900,6 +910,7 @@ public class ScreenDrawing {
                 int posX = Position.posX;
                 int posZ = Position.posZ;
                 String key = posX + "/" + posZ;
+
                 AbstractSliderButton slider = map.get(key);
 
                 if (slider != null) {
@@ -915,45 +926,45 @@ public class ScreenDrawing {
                 // Get Default Value
                 {
 
-                    double value = GUIManager.NBT.getNumber(player_local, nbt_category, nbt_name);
-                    value_default = (value - value_min) / range;
+                        double value = GUIManager.NBT.getNumber(player_local, nbt_category, nbt_name);
+                        value_default = (value - value_min) / range;
 
-                    if (value_default < 0.0 || value_default > 1.0) {
+                        if (value_default < 0.0 || value_default > 1.0) {
 
-                        double set = 0;
+                            double set = 0;
 
-                        if (range == 0 || value_default < 0.0) {
+                            if (range == 0 || value_default < 0.0) {
 
-                            value_default = 0;
-                            set = value_min;
+                                value_default = 0;
+                                set = value_min;
 
-                        } else {
+                            } else {
 
-                            value_default = 1.0;
-                            set = value_max;
+                                value_default = 1.0;
+                                set = value_max;
+
+                            }
+
+                            CompoundTag extra = new CompoundTag();
+                            extra.putString("nbt_category", nbt_category);
+                            extra.putString("nbt_name", nbt_name);
+                            extra.putDouble("nbt_value", set);
+                            NetworkManager.runServer("gui", "slider", extra);
 
                         }
 
-                        CompoundTag extra = new CompoundTag();
-                        extra.putString("nbt_category", nbt_category);
-                        extra.putString("nbt_name", nbt_name);
-                        extra.putDouble("nbt_value", set);
-                        NetworkManager.runServerCore("gui", "slider", extra);
-
                     }
-
-                }
 
                 slider = new AbstractSliderButton(Anchor.at_screenX + posX, Anchor.at_screenZ + posZ, length, 6, Component.empty(), value_default) {
 
                     private double value_current = value_min - 1;
 
                     @Override
-                    protected void updateMessage () {
+                    protected void updateMessage() {
                     }
 
                     @Override
-                    protected void applyValue () {
+                    protected void applyValue() {
 
                         double value = this.value * range;
 
@@ -984,14 +995,14 @@ public class ScreenDrawing {
                     }
 
                     @Override
-                    public void onRelease (double p_93609_, double p_93610_) {
+                    public void onRelease(double p_93609_, double p_93610_) {
 
                         super.onRelease(p_93609_, p_93610_);
                         CompoundTag extra = new CompoundTag();
                         extra.putString("nbt_category", nbt_category);
                         extra.putString("nbt_name", nbt_name);
                         extra.putDouble("nbt_value", value_current);
-                        NetworkManager.runServerCore("gui", "slider", extra);
+                        NetworkManager.runServer("gui", "slider", extra);
 
                     }
 
@@ -1134,7 +1145,7 @@ public class ScreenDrawing {
                     CompoundTag tag = new CompoundTag();
                     tag.putString("nbt_category", nbt_category);
                     tag.putString("nbt_name", nbt_name);
-                    NetworkManager.runServerCore("gui", "switch", tag);
+                    NetworkManager.runServer("gui", "switch", tag);
 
                 };
 
@@ -1224,7 +1235,7 @@ public class ScreenDrawing {
                             extra.putString("nbt_category", nbt_category);
                             extra.putString("nbt_name", nbt_name);
                             extra.putString("nbt_value", nbt_values[0]);
-                            NetworkManager.runServerCore("gui", "radio", extra);
+                            NetworkManager.runServer("gui", "radio", extra);
 
                         }
 
@@ -1258,7 +1269,7 @@ public class ScreenDrawing {
                         extra.putString("nbt_category", nbt_category);
                         extra.putString("nbt_name", nbt_name);
                         extra.putString("nbt_value", scan_final);
-                        NetworkManager.runServerCore("gui", "radio", extra);
+                        NetworkManager.runServer("gui", "radio", extra);
 
                         if (runnable != null) {
 
@@ -1456,10 +1467,10 @@ public class ScreenDrawing {
 
                     ScreenDrawing.Position.addZ(6);
                     temporary_number = ScreenDrawing.Position.posZ;
-                    ScreenDrawing.ComponentWidget.ButtonNormal.drawText(40, "Refresh", () -> NetworkManager.runServerCore("gui", "board_entity_refresh", extra));
+                    ScreenDrawing.ComponentWidget.ButtonNormal.drawText(40, "Refresh", () -> NetworkManager.runServer("gui", "board_entity_refresh", extra));
                     ScreenDrawing.Position.addX(120);
                     ScreenDrawing.Position.setZ(temporary_number);
-                    ScreenDrawing.ComponentWidget.ButtonNormal.drawText(40, "Clear", () -> NetworkManager.runServerCore("gui", "board_entity_clear", extra));
+                    ScreenDrawing.ComponentWidget.ButtonNormal.drawText(40, "Clear", () -> NetworkManager.runServer("gui", "board_entity_clear", extra));
 
                     ScreenDrawing.Position.set(ScreenDrawing.Anchor.type, posX, posZ);
 
@@ -1480,10 +1491,10 @@ public class ScreenDrawing {
                     ScreenDrawing.Position.setZ(posZ);
                     ScreenDrawing.Position.add(80, 22);
                     posZ = ScreenDrawing.Position.posZ;
-                    ScreenDrawing.ComponentWidget.ButtonNormal.drawText(39, "Remove", () -> NetworkManager.runServerCore("gui", "board_entity_remove", extra));
+                    ScreenDrawing.ComponentWidget.ButtonNormal.drawText(39, "Remove", () -> NetworkManager.runServer("gui", "board_entity_remove", extra));
                     ScreenDrawing.Position.setZ(posZ);
                     ScreenDrawing.Position.addX(41);
-                    ScreenDrawing.ComponentWidget.ButtonNormal.drawText(39, "Add", () -> NetworkManager.runServerCore("gui", "board_entity_add", extra));
+                    ScreenDrawing.ComponentWidget.ButtonNormal.drawText(39, "Add", () -> NetworkManager.runServer("gui", "board_entity_add", extra));
 
                 }
 

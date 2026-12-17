@@ -30,6 +30,7 @@ import java.util.Comparator;
 
 import it.unimi.dsi.fastutil.ints.IntObjectPair;
 import it.unimi.dsi.fastutil.ints.IntObjectImmutablePair;
+import tannyjung.tanscomplexmagic_core.game.EventCenter;
 
 @Mod("tanscomplexmagic")
 public class TanscomplexmagicMod {
@@ -49,7 +50,7 @@ public class TanscomplexmagicMod {
 		TanscomplexmagicModVariables.ATTACHMENT_TYPES.register(modEventBus);
 		TanscomplexmagicModParticleTypes.REGISTRY.register(modEventBus);
 		// Start of user code block mod init
-		tannyjung.tanscomplexmagic_core.game.events.EventCenter.bus(modEventBus);
+		EventCenter.bus(modEventBus);
 		// End of user code block mod init
 	}
 
